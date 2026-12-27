@@ -1,0 +1,40 @@
+using EPiServer.Core;
+using Microsoft.Extensions.Logging;
+
+namespace Neoteric.Barebone;
+
+internal static partial class Log
+{
+    [LoggerMessage(1, LogLevel.Error, "Failed to write {Property} of {Type}; it is left empty")]
+    public static partial void PropertyFailed(ILogger logger, Exception exception, string property, string type);
+
+    [LoggerMessage(2, LogLevel.Error, "Failed to write content area item {Item}; it is left out")]
+    public static partial void ItemFailed(ILogger logger, Exception exception, object? item);
+
+    [LoggerMessage(3, LogLevel.Warning, "{Type} {Reference} contains itself; the inner one is left out")]
+    public static partial void CycleBroken(ILogger logger, string type, ContentReference? reference);
+
+    [LoggerMessage(4, LogLevel.Warning, "{Type} is nested more than {MaxDepth} levels deep; it is left out")]
+    public static partial void TooDeep(ILogger logger, string type, int maxDepth);
+
+    [LoggerMessage(5, LogLevel.Warning, "{Type}.{Property} is left out: there is no converter for {PropertyType}. Add one, or mark the property [JsonIgnore]")]
+    public static partial void PropertyUnsupported(ILogger logger, string type, string property, string propertyType);
+
+    [LoggerMessage(6, LogLevel.Error, "Failed to create the page context for {Type}; it is null in the props")]
+    public static partial void ContextFailed(ILogger logger, Exception exception, string type);
+
+    [LoggerMessage(7, LogLevel.Error, "Failed to render {Component} on the server; it is left to the browser")]
+    public static partial void ServerRenderFailed(ILogger logger, Exception exception, string component);
+
+    [LoggerMessage(8, LogLevel.Warning, "Rendering {Component} on the server took more than {Timeout}; it is left to the browser")]
+    public static partial void ServerRenderTimedOut(ILogger logger, string component, TimeSpan timeout);
+
+    [LoggerMessage(9, LogLevel.Error, "Barebone is misconfigured, or its TypeScript could not be written")]
+    public static partial void StartupFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(10, LogLevel.Information, "Wrote TypeScript definitions to {Path}")]
+    public static partial void TypeScriptWritten(ILogger logger, string path);
+
+    [LoggerMessage(11, LogLevel.Error, "Failed to write composition node {Key}; it is left out")]
+    public static partial void CompositionNodeFailed(ILogger logger, Exception exception, string? key);
+}

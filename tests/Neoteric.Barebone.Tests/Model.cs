@@ -1,0 +1,153 @@
+using System.Globalization;
+using System.Text.Json.Serialization;
+using EPiServer.Core;
+using EPiServer.DataAnnotations;
+using EPiServer.SpecializedProperties;
+using Neoteric.Barebone.Json;
+using Neoteric.Barebone.TypeScript;
+
+namespace Neoteric.Barebone.Tests;
+
+// A small site. The assembly is scanned, so everything here takes part in every test.
+
+public enum Theme
+{
+    Light,
+    Dark
+}
+
+public class ArticlePage : PageData
+{
+    public virtual string? Heading { get; set; }
+    public virtual int SortOrder { get; set; }
+    public virtual double? Rating { get; set; }
+    public virtual Theme Theme { get; set; }
+    public virtual XhtmlString? MainBody { get; set; }
+    public virtual ContentReference? Related { get; set; }
+    public virtual LinkItemCollection? Links { get; set; }
+    public virtual IList<string>? Tags { get; set; }
+    public virtual ContentArea? MainArea { get; set; }
+    public virtual HeroBlock? Hero { get; set; }
+
+    [PropsConverter(typeof(ImageMapper))]
+    public virtual ContentReference? Image { get; set; }
+
+    [JsonPropertyName("seoTitle")]
+    public virtual string? MetaTitle { get; set; }
+
+    [JsonIgnore]
+    public virtual string? InternalNote { get; set; }
+
+    [Ignore]
+    public virtual string? NotStored { get; set; }
+
+    public string Shout => (Heading ?? "").ToUpperInvariant();
+}
+
+public class NewsPage : ArticlePage
+{
+    public override string? Heading
+    {
+        get => base.Heading ?? "No heading";
+        set => base.Heading = value;
+    }
+}
+
+/// <summary>A generic type with a converter of its own, which decides its TypeScript as well.</summary>
+[PropsConverter(typeof(TextsConverter<>))]
+public record Texts<TResources>(string Prefix);
+
+public class TextsConverter<TResources> : PropsConverter<Texts<TResources>>
+{
+    public override void Write(PropsWriter writer, Texts<TResources> value, PropsScope scope)
+    {
+        writer.WriteStartObject();
+        foreach (var property in typeof(TResources).GetProperties())
+        {
+            writer.WriteName(property.Name);
+            writer.WriteString(value.Prefix + property.Name);
+        }
+
+        writer.WriteEndObject();
+    }
+
+    public override string TypeScript(TypeScriptTypes types) =>
+        $"{{ {string.Join("; ", typeof(TResources).GetProperties().Select(property => $"{property.Name}: string"))} }}";
+}
+
+public class PlainPage : PageData
+{
+    public virtual string? Heading { get; set; }
+    public virtual ContentArea? MainArea { get; set; }
+}
+
+public class HeroBlock : BlockData
+{
+    public virtual string? Title { get; set; }
+    public virtual ContentArea? Nested { get; set; }
+}
+
+public class SharedBlock : HeroBlock, IContent
+{
+    public ContentReference ContentLink { get; set; } = ContentReference.EmptyReference;
+    public ContentReference ParentLink { get; set; } = ContentReference.EmptyReference;
+    public string Name { get; set; } = "";
+    public Guid ContentGuid { get; set; }
+    public bool IsDeleted { get; set; }
+}
+
+public class BrokenBlock : BlockData
+{
+    public virtual string Before { get; set; } = "before";
+    public virtual IEnumerable<string> Fails => Enumerable.Range(0, 3).Select(i => i < 2 ? "partial" : throw new InvalidOperationException("Boom"));
+    public virtual string After { get; set; } = "after";
+}
+
+public record Image(string? Src, string Alt);
+
+public class ImageMapper : PropsMapper<ContentReference, Image>
+{
+    public override Image? Map(ContentReference value, PropsScope scope) => new(scope.UrlTo(value), "An image");
+}
+
+public record Stats(int WordCount, ContentReference? Source, Stats? Parent = null);
+
+/// <summary>Stands in for a service that belongs to a request.</summary>
+public class RequestState
+{
+    public int Extra { get; set; }
+}
+
+public class ArticleStats(RequestState request) : PropsExtension<ArticlePage, Stats>
+{
+    public override string Name => "stats";
+
+    public override Stats? GetValue(ArticlePage content, PropsScope scope) => 
+        new((content.Heading?.Length ?? 0) + request.Extra, content.Related);
+}
+
+public record Teaser(string? Title, string Kind);
+
+public class ArticleTeaser : PageTeaser<ArticlePage, Teaser>
+{
+    public override Teaser Create(ArticlePage page, PropsScope scope) => new(page.Heading, "article");
+}
+
+public class NewsTeaser : PageTeaser<NewsPage, Teaser>
+{
+    public override Teaser Create(NewsPage page, PropsScope scope) => new(page.Heading, "news");
+}
+
+public record MenuItem(string Text, IReadOnlyList<MenuItem> Children);
+
+public record SiteContext(string SiteName, IReadOnlyList<MenuItem> Menu, IReadOnlyDictionary<string, string> Texts);
+
+public class SiteContextSource : PageContext<SiteContext>
+{
+    public static AsyncLocal<bool> Fail { get; } = new();
+
+    public override ValueTask<SiteContext?> CreateAsync(PageData page, CancellationToken cancellationToken) =>
+        Fail.Value
+            ? throw new InvalidOperationException("No settings")
+            : new(new SiteContext("Site", [new("Home", [new("Child", [])])], new Dictionary<string, string> { ["readMore"] = "Les mer" }));
+}

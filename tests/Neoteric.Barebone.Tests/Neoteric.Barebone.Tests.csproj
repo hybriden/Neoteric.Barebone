@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- The packages are built for .NET 10, and have to run on later versions too. -->
+    <TargetFramework />
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <!-- NU1608: NSubstitute needs a newer Castle.Core than CMS 12 asks for. Only the tests are affected. -->
+    <NoWarn>$(NoWarn);CA1304;CA1707;CA1822;CA1861;CA2012;NU1608</NoWarn>
+    <!-- CS0618: PageReference is on its way out in CMS 13, but the only choice in CMS 12. -->
+    <NoWarn Condition="'$(CmsVersion)' == '13'">$(NoWarn);CS0618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Cms13/**" Condition="'$(CmsVersion)' != '13'" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
+    <PackageReference Include="NSubstitute" Version="5.3.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Neoteric.Barebone/Neoteric.Barebone.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

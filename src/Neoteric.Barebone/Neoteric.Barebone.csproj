@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Turns Optimizely CMS content into React props: UTF-8 JSON and matching TypeScript from a single contract.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="EPiServer.CMS.AspNetCore.Templating" Version="$(CmsPackageVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Cms12/**" Condition="'$(CmsVersion)' != '12'" />
+    <Compile Remove="Cms13/**" Condition="'$(CmsVersion)' != '13'" />
+    <InternalsVisibleTo Include="Neoteric.Barebone.Tests" />
+    <InternalsVisibleTo Include="Neoteric.Barebone.Node.Tests" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

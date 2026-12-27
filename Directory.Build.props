@@ -1,0 +1,24 @@
+<Project>
+  <PropertyGroup>
+    <!-- One codebase, one package line per CMS version. The first part of the version says which CMS it is for. -->
+    <CmsVersion Condition="'$(CmsVersion)' == ''">13</CmsVersion>
+    <CmsPackageVersion Condition="'$(CmsPackageVersion)' == '' and '$(CmsVersion)' == '12'">[12.22.4,13)</CmsPackageVersion>
+    <CmsPackageVersion Condition="'$(CmsPackageVersion)' == '' and '$(CmsVersion)' == '13'">[13.0.2,14)</CmsPackageVersion>
+    <VersionPrefix>$(CmsVersion).0.0</VersionPrefix>
+    <DefineConstants>$(DefineConstants);CMS$(CmsVersion)</DefineConstants>
+    <!-- Kept apart, so that building for one version never picks up what was built for the other. -->
+    <BaseIntermediateOutputPath>obj/cms$(CmsVersion)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin/cms$(CmsVersion)/</BaseOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The CMS itself brings in packages with known vulnerabilities. Keep saying so, but do not stop the build. -->
+    <WarningsNotAsErrors>NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+  </PropertyGroup>
+</Project>
