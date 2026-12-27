@@ -1,41 +1,137 @@
 # Neoteric.Barebone
 
-Turns Optimizely CMS 12 and 13 content into props for your components: UTF-8 JSON, and TypeScript definitions that match
-it. Works with any component framework. The front-end examples below happen to use React.
+**Build Optimizely sites with modern components, without writing the plumbing.**
 
-Each content type is compiled once into a *contract*, a flat list of members that know how to write themselves. The JSON
-and the TypeScript both come from that contract, so they cannot disagree.
+You model content in C#. You build components in TypeScript. Barebone is everything in between: it turns any page or block
+into props, writes the TypeScript types to match, and renders on the server if you want it to. No view models, no mapping
+code, no API to maintain.
 
-Runs on .NET 10 and 11. The first part of the version says which CMS it is for:
+The content type you already have:
 
-| Package | CMS |
+```csharp
+public class ArticlePage : PageData
+{
+    public virtual string? Heading { get; set; }
+    public virtual ContentReference? Image { get; set; }
+    public virtual ContentArea? MainArea { get; set; }
+}
+```
+
+The types Barebone writes for you:
+
+```ts
+export interface ArticlePage {
+    heading: string | null;
+    image: string | null; // The URL
+    mainArea: ContentAreaItem[];
+    // ...
+}
+```
+
+The component you write:
+
+```tsx
+import type * as Cms from './content';
+
+export const ArticlePage = ({ heading, image, mainArea }: Cms.PageProps<Cms.ArticlePage>) => (
+    <article>
+        <h1>{heading}</h1>
+        {image && <img src={image} alt="" />}
+        <ContentArea items={mainArea} />
+    </article>
+);
+```
+
+That is all of it. Add a property in C#, start the site, and it is in your component with the right type.
+
+## Why you will like it
+
+- **Nothing to map.** Links become URLs, content areas become typed lists, rich text becomes clean HTML. Blocks inside
+  blocks inside blocks just work.
+- **Types you can trust.** The JSON and the TypeScript come from the same definition, so they cannot drift apart. Rename a
+  property and the compiler shows you every component that used it.
+- **Fast enough to forget about.** A page with 12 blocks is converted in about 13 microseconds. [See the numbers](#performance).
+- **Safe by default.** Unpublished pages, content the visitor may not read and links that would end in a 404 are left out
+  before they reach the browser.
+- **Hard to break.** If one property or block fails, it is logged and left out. The rest of the page is still shown.
+- **Editors keep their tools.** On-page editing, personalization, display options and Visual Builder are supported.
+- **Your front end, your choice.** The output is plain JSON and HTML, with no ties to a framework. The examples
+  use React, which is also the one we have tested.
+- **CMS 12 and CMS 13 with the same API.** Upgrade the CMS without rewriting how you render it.
+
+## Use it for
+
+| You want to | Barebone gives you |
 |---|---|
-| 12.x | 12.22.4 or later |
-| 13.x | 13.0.2 or later |
+| Build a new site with components instead of Razor views | One controller, one view, and a typed component per content type |
+| Move an existing site over gradually | [Single components](#show-a-component-in-any-razor-view) inside the Razor views you have, one at a time |
+| Get good SEO and a fast first view | [Server rendering](#server-side-rendering) with a few lines of setup |
+| Handle traffic peaks | Fast conversion, an HTML cache, and a fallback to the browser when the server is busy |
+| Stop front-end bugs caused by content model changes | [Generated types](#generated-typescript) that fail the build instead of the page |
+| Get ready for CMS 13 and Visual Builder | The same code on both versions, and [compositions as a tree](#visual-builder-cms-13) |
 
-They are built from the same code and have the same API, so moving a site to CMS 13 only means changing the version.
+It is made for components that are served by the CMS site itself. If your front end is a separate application that fetches
+content over an API, a delivery API such as Optimizely Graph is a better fit.
 
-## Getting started
+## Performance
+
+Content is written straight to UTF-8 JSON, by code prepared once per content type. There is no object graph to build and no
+intermediate string.
+
+| Turning content into props | Time | Memory |
+|---|---|---|
+| Page with 12 blocks and rich text | **13 µs** | 19 KB |
+| Page with 40 blocks and 30 links in rich text | **about 45 µs** | 61 KB |
+
+| Rendering the 12-block page to HTML in Node | Time |
+|---|---|
+| Rendered | **0.13 ms** |
+| From the cache | **0.002 ms** |
+| With four processes | **about 25,000 renders a second** |
+
+**On a real site**, full pages came out at 500–600 a second, rendered on the server and with nothing cached. With 500
+simultaneous visitors, not one request failed. When too many renders are waiting, the browser takes over.
+
+<sub>Measured on one 24-thread PC with .NET 10 and Node 24. The first two tables are medians, with the CMS's own work (database,
+access checks, URLs) replaced by stand-ins, so they show what Barebone itself costs. The site figures include everything, with
+the load generator on the same PC. Your own numbers will differ, so measure.</sub>
+
+## Get started
+
+**1. Install** the version for your CMS. It needs .NET 10 or 11.
+
+| CMS | Version |
+|---|---|
+| 12.22.4 or later | `12.x` |
+| 13.0.2 or later | `13.x` |
+
+```
+dotnet add package Neoteric.Barebone --version 12.*
+```
+
+The packages are not on nuget.org yet. `build.ps1` builds them into `artifacts`, which you can use as a package source.
+
+**2. Register it.** The TypeScript file is written when the site starts:
 
 ```csharp
 builder.Services.AddBarebone(options =>
 {
-    // Only needed for content types outside the web project.
-    options.Assemblies.Add(typeof(ArticlePage).Assembly);
-
     if (builder.Environment.IsDevelopment())
         options.TypeScriptPath = "ClientApp/src/content.ts";
 });
 ```
 
-One controller is enough for every page type:
+If your content types are in another project than the site, add it with
+`options.Assemblies.Add(typeof(ArticlePage).Assembly)`.
+
+**3. Add one controller and one view**, for every page type you have and will ever make:
 
 ```csharp
 [TemplateDescriptor(Inherited = true)]
 public class DefaultPageController(IViewFactory views) : PageController<PageData>
 {
     public async Task<IActionResult> Index(PageData currentPage) =>
-        View("~/Views/Component.cshtml", await views.CreateAsync(currentPage, cancellationToken: HttpContext.RequestAborted));
+        View("~/Views/Component.cshtml", await views.CreateAsync(currentPage));
 }
 ```
 
@@ -46,9 +142,12 @@ public class DefaultPageController(IViewFactory views) : PageController<PageData
 <component-view view="Model" tag="main" />
 ```
 
-And in the browser:
+**4. Start your components** in the browser. `components` is your own list, by content type name:
 
 ```tsx
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { components } from './components'; // { ArticlePage, HeroBlock, ... }
+
 for (const element of document.querySelectorAll<HTMLElement>('[data-view]')) {
     const Component = components[element.dataset.view!];
     const props = JSON.parse(element.nextElementSibling!.textContent!);
@@ -58,142 +157,209 @@ for (const element of document.querySelectorAll<HTMLElement>('[data-view]')) {
 }
 ```
 
-Content areas are discriminated unions, so `switch (item.componentName)` narrows `item.content`:
+That is the whole setup, for the entire site.
+
+## Recipes
+
+### Show the blocks in a content area
+
+Each item says which component it wants. A page in a content area asks for a teaser, so `ArticlePage` becomes `ArticleTeaser`:
 
 ```tsx
-import type { ArticlePage, PageProps } from './content';
+import type { ContentAreaItem } from './content';
 
-export function ArticlePage({ heading, mainArea, context }: PageProps<ArticlePage>) { /* ... */ }
-```
-
-## What is written
-
-Every public property of the content type, including computed ones, in camel case. Leave one out with `[JsonIgnore]` or the
-CMS's `[Ignore]`, and rename one with `[JsonPropertyName]`.
-
-| .NET | JSON |
-|---|---|
-| Strings, numbers, booleans, dates, GUIDs, enums | The obvious thing. Enums are written by name, or as numbers with `options.EnumsAsNumbers` |
-| `ContentReference`, `Url` | A URL, or `null` if the visitor may not see the target or it has no page of its own (no template, so a 404) |
-| `LinkItem` | `{ href, text, title, target }`, or `null` likewise |
-| `XhtmlString` | HTML. Links to hidden content are removed, and blocks become `<component-island>` |
-| `ContentArea` | `[{ componentName, content, displayOption?, contentUrl? }]` |
-| Blocks | Their own props |
-| `CategoryList` | The display names |
-| Lists, dictionaries, your own classes | Recursively, by the same rules. A list of key-value pairs stays a list |
-
-A missing list is `[]`, never `null`. Links to hidden content are absent from lists.
-
-With `options.OmitNulls`, props without a value are left out rather than `null`, and optional in TypeScript. The default
-values of a component then apply to them. Check for them with `!value`, not `value === null`.
-
-Pages also get `contentLink`, `parentLink`, `startPublish`, `changed` and `locale`; media gets `url`. In edit mode there is
-`ope`, the names of the CMS properties, for `data-epi-edit`.
-
-If a property fails, it is logged and left empty. The rest of the page is unaffected. The same goes for items in a content
-area. Shared blocks that contain each other are cut off where they repeat.
-
-## Extending
-
-Extensions, teasers and the page context are found in `options.Assemblies` and registered for you, as scoped services.
-Converters are singletons, so they can only depend on singletons. TypeScript follows from the type arguments.
-
-**Add a prop** to a type and everything derived from it:
-
-```csharp
-public class ArticleExtras(IAuthorService authors) : PropsExtension<ArticlePage, Author>
-{
-    public override string Name => "author"; // Defaults to customContent.
-    public override Author? GetValue(ArticlePage content, PropsScope scope) => authors.Find(content.AuthorId);
+export function ContentArea({ items }: { items: ContentAreaItem[] }) {
+    return items.map((item, index) => {
+        const Component = components[item.componentName];
+        return Component && <Component key={index} {...item.content} />;
+    });
 }
 ```
 
-**Replace a page** in content areas. Without a teaser, the page's own props are written, minus its content areas:
+### Make a teaser for a page
+
+Choose what is sent when a page is shown in a content area. Without this, you get the page's own props, minus its content
+areas:
 
 ```csharp
+public record Teaser(string? Heading, string? Image);
+
 public class ArticleTeaser : PageTeaser<ArticlePage, Teaser>
 {
     public override Teaser Create(ArticlePage page, PropsScope scope) => new(page.Heading, scope.UrlTo(page.Image));
 }
 ```
 
-**Share data** between pages, as `context`. This is the one place that is asynchronous:
+There is nothing to register. Barebone finds the class, and the TypeScript follows.
+
+### Add a prop that is not in the CMS
+
+Constructors can take any service you have:
 
 ```csharp
-public class SiteContextSource(ISettings settings) : PageContext<SiteContext>
+public class ReadingTime(IReadingTimes times) : PropsExtension<ArticlePage, int>
 {
-    public override async ValueTask<SiteContext?> CreateAsync(PageData page, CancellationToken cancellationToken) =>
-        new(await settings.GetMenuAsync(cancellationToken));
+    public override string Name => "readingMinutes";
+    public override int GetValue(ArticlePage page, PropsScope scope) => times.MinutesFor(page);
 }
 ```
 
-**Convert a type differently**, for one property or everywhere:
+It applies to every type derived from `ArticlePage` too. Extend `PageData` to reach all pages.
+
+### Share the menu, footer or settings with every page
+
+Every page gets the result as `context`. This is the place for anything asynchronous:
 
 ```csharp
+public record SiteContext(string SiteName, IReadOnlyList<LinkItem> Menu);
+
+public class SiteContextSource(IMenuService menu) : PageContext<SiteContext>
+{
+    public override async ValueTask<SiteContext?> CreateAsync(PageData page, CancellationToken cancellationToken) =>
+        new("My site", await menu.GetAsync(cancellationToken));
+}
+```
+
+### Send data from a controller
+
+Search results, form state, anything. It arrives as `customContent`:
+
+```csharp
+View("~/Views/Component.cshtml", await views.CreateAsync(currentPage, model: results));
+```
+
+```csharp
+options.AddTypeScriptModel<SearchResults>(); // Then use PageProps<SearchPage, SearchResults>
+```
+
+### Show a component in any Razor view
+
+Ideal for a header, or for moving a site over bit by bit:
+
+```csharp
+ComponentView header = views.Create("Header", new HeaderModel("My site"));
+```
+
+```html
+<component-view view="header" />
+```
+
+### Send more than a URL for an image
+
+Map any type to a model of your own, for one property or for the whole site:
+
+```csharp
+public record Image(string Src, string? Alt);
+
 public class ImageMapper(IContentLoader loader) : PropsMapper<ContentReference, Image>
 {
     public override Image? Map(ContentReference value, PropsScope scope) =>
         scope.UrlTo(value) is { } src ? new Image(src, loader.Get<ImageFile>(value).AltText) : null;
 }
-
-[PropsConverter(typeof(ImageMapper))]       // One property
-public virtual ContentReference? Image { get; set; }
-
-options.AddConverter<MoneyMapper>();        // Everywhere
 ```
-
-Derive from `PropsConverter<T>` to write the JSON yourself. On a class of your own, `[PropsConverter]` applies wherever it is
-used, and a generic class can name an open generic converter.
-
-**Pass a model** from a controller, such as search results. It becomes `customContent`:
 
 ```csharp
-await views.CreateAsync(currentPage, model: results);
-options.AddTypeScriptModel<SearchResults>(); // PageProps<SearchPage, SearchResults>
+[PropsConverter(typeof(ImageMapper))]       // For one property
+public virtual ContentReference? Photo { get; set; }
 ```
-
-`options.AddTypeScriptModels(types)` takes many at once.
-
-**Render something that is not content**, such as a header, from any model:
 
 ```csharp
-ComponentView header = views.Create("Header", new HeaderModel(menu));
+options.AddConverter<ImageMapper>();        // For every property of that type
 ```
 
-**In tests**, stand in for `IViewFactory` and return `new ComponentView("Article", new Props("{}"u8.ToArray()), [])`.
+Mappers live as long as the site, so they can only use singleton services. For full control of the JSON, derive from
+`PropsConverter<T>` instead.
 
-**Component names** come from `options.ComponentName` and `options.TeaserName`. **Link visibility** is decided by
-`IContentVisibility`; register your own before calling `AddBarebone` to replace it.
+### Hide or rename a property
 
-**Localized texts** are an extension like any other. With the CMS's own `LocalizationService`, for the texts under
-`/article` in your language files:
+```csharp
+[JsonIgnore]
+public virtual string? InternalNote { get; set; }
+
+[JsonPropertyName("intro")]
+public virtual string? MainIntro { get; set; }
+```
+
+### Translate texts
+
+With the CMS's own `LocalizationService`, for the texts under `/article` in your language files:
 
 ```csharp
 public class ArticleTexts(LocalizationService localization) : PropsExtension<ArticlePage, IDictionary<string, string>>
 {
-    public override string Name => "resources";
-    public override IDictionary<string, string> GetValue(ArticlePage content, PropsScope scope) =>
+    public override string Name => "texts";
+    public override IDictionary<string, string> GetValue(ArticlePage page, PropsScope scope) =>
         localization.GetAllStringsByCulture("/article", scope.Language)
             .ToDictionary(text => text.Key.Split('/')[^1], text => text.Value);
 }
 ```
 
-## Server-side rendering
+### Let editors click to edit
 
-Add [Neoteric.Barebone.Node](src/Neoteric.Barebone.Node/README.md):
+In edit mode, `ope` lists the CMS properties behind the props. It is absent for visitors:
 
-```csharp
-builder.Services.AddBareboneNode(options => options.Entry = "ClientApp/dist/entry-server.js");
+```tsx
+<h1 data-epi-edit={ope && 'Heading'}>{heading}</h1>
 ```
 
-Or register an `IServerRenderer` of your own. If it fails, or takes longer than `options.ServerRenderTimeout`, the browser
-renders instead.
+### Use blocks inside rich text
 
-## Style sheets
+A block in rich text becomes `<component-island>`, so it can be a real component too. With html-react-parser:
 
-If your bundler gives each component its own style sheet, the page must link the ones it uses. Otherwise it is drawn without
-them first, and the layout jumps. `view.Component` and `view.NestedComponents` list the components. A second tag helper on
-the same element collects them, and the layout, which runs after the page, looks them up in the bundler's manifest:
+```tsx
+import parse, { Element } from 'html-react-parser';
+
+export const RichText = ({ html }: { html: string }) => parse(html, {
+    replace: node => {
+        if (!(node instanceof Element) || node.name !== 'component-island') return;
+        const Component = components[node.attribs['data-component']];
+        return <Component {...JSON.parse(node.attribs['data-props'])} />;
+    }
+});
+```
+
+### Test your controllers
+
+`IViewFactory` is an interface, so it is easy to replace. Return this from it:
+
+```csharp
+new ComponentView("ArticlePage", new Props("{}"u8.ToArray()), []);
+```
+
+## Server-side rendering
+
+Visitors and search engines get finished HTML, and your components take over in the browser. Add
+[Neoteric.Barebone.Node](src/Neoteric.Barebone.Node/README.md) and point it to your bundle:
+
+```csharp
+builder.Services.AddBareboneNode(options =>
+{
+    options.Entry = "ClientApp/dist/entry-server.js";
+    options.CacheMegabytes = 64; // Optional: the same props are only rendered once
+});
+```
+
+```tsx
+// ClientApp/src/entry-server.tsx
+import { renderToString } from 'react-dom/server';
+import { components } from './components';
+
+export function render(component: string, props: object) {
+    const Component = components[component];
+    return Component ? renderToString(<Component {...props} />) : null; // null leaves it to the browser
+}
+```
+
+Your views stay as they are. Node is started, watched and restarted for you, and there is no port to open. **It is kept
+apart from your site:** if a component hangs or crashes Node, the site keeps running and the browser renders it instead.
+
+It also works on Optimizely DXP, and changes show without a rebuild in development. Its
+[README](src/Neoteric.Barebone.Node/README.md) covers both. Prefer something else? Register your own `IServerRenderer`.
+
+### Avoid a flash of unstyled content
+
+If your bundler makes one style sheet per component, link the ones the page uses in `<head>`. A second tag helper on the same
+element collects their names, and the layout, which runs after the page, looks them up in the bundler's manifest:
 
 ```csharp
 public class UsedComponents : HashSet<string>; // builder.Services.AddScoped<UsedComponents>();
@@ -211,30 +377,16 @@ public class UsedComponentsTagHelper(UsedComponents used) : TagHelper
 }
 ```
 
-## Blocks in rich text
-
-They are written as `<component-island data-component="HeroBlock" data-props="{...}">`, for the front end to replace with real
-components. That way the page is rendered on the server once, not once per block, and the blocks hydrate. With
-html-react-parser:
-
-```tsx
-parse(html, {
-    replace: node => {
-        if (!(node instanceof Element) || node.name !== 'component-island') return;
-        const Component = components[node.attribs['data-component']];
-        return <Component {...JSON.parse(node.attribs['data-props'])} />;
-    }
-});
-```
-
 ## Visual Builder (CMS 13)
 
-An experience gets a `composition` prop: its sections, rows, columns and components as a tree. So does a shared section when it
-is shown by itself. Parts the visitor may not see are left out.
+An experience gets a `composition` prop: its sections, rows, columns and components as a tree. One small component renders
+whatever the editor puts together:
 
 ```tsx
+import type { CompositionNode } from './content';
+
 function Composition({ node }: { node: CompositionNode }) {
-    const children = node.nodes.map(child => <Composition key={child.key} node={child} />);
+    const children = node.nodes.map((child, index) => <Composition key={child.key ?? index} node={child} />);
     const Component = node.item && components[node.item.componentName];
 
     return (
@@ -245,13 +397,52 @@ function Composition({ node }: { node: CompositionNode }) {
 }
 ```
 
-The styles an editor has picked are in `displayTemplateKey` and `displaySettings`.
+The styles the editor has picked are in `displayTemplateKey` and `displaySettings`. Parts the visitor may not see are left
+out. A shared section gets the same prop when it is shown by itself.
 
-## Safety
+## Reference
 
-Props escape `<`, so they are safe inside a `<script>` element. They are not encoded for attributes: let Razor do that.
+### Generated TypeScript
+
+The file has an interface for every content type and every class they use. `ContentAreaItem` is a union of everything that can
+be in a content area, so `if (item.componentName === 'HeroBlock')` gives you a typed `item.content`. The file is only written
+when something has changed.
+
+### What becomes what
+
+Every public property is included, also computed ones, in camel case.
+
+| C# | JSON |
+|---|---|
+| Text, numbers, booleans, dates, GUIDs | As you would expect |
+| Enums | Their name, or the number with `options.EnumsAsNumbers` |
+| `ContentReference`, `Url` | A URL, or `null` if the visitor cannot open it |
+| `LinkItem` | `{ href, text, title, target }`, or `null` likewise |
+| `XhtmlString` | HTML, without links to hidden content |
+| `ContentArea` | `[{ componentName, content, displayOption?, contentUrl? }]` |
+| Blocks, lists, dictionaries, your own classes | Their contents, by the same rules |
+| `CategoryList` | The display names |
+
+- A missing list is `[]`, never `null`, so you can always call `map`.
+- Pages also get `contentLink`, `parentLink`, `startPublish`, `changed` and `locale`. Media gets `url`.
+- Links to hidden content are left out of lists.
+- Shared blocks that contain each other are cut off where they repeat.
+- Props are safe inside a `<script>` element. In an attribute, let Razor encode them.
+
+### Options
+
+| Option | Default | |
+|---|---|---|
+| `Assemblies` | The site | Where your content types, teasers, extensions and page context are |
+| `TypeScriptPath` | Off | Where to write the types |
+| `OmitNulls` | Off | Leaves out empty props, so the default values of your components apply |
+| `EnumsAsNumbers` | Off | Writes enums as numbers |
+| `ServerRenderTimeout` | 5 s | How long to wait before leaving a component to the browser |
+| `ComponentName`, `TeaserName` | The type's name | How components are named |
+
+`IContentVisibility` decides what a visitor may see. Register your own before `AddBarebone` to change it.
 
 ## Building
 
-`build.ps1` tests and packs for both CMS versions. For just one, pass `-p:CmsVersion=12` or `13` to `dotnet`; 13 is the default.
-What differs between them is in the `Cms12` and `Cms13` folders.
+`build.ps1` tests and packs for both CMS versions, on .NET 10 and 11. For just one, pass `-p:CmsVersion=12` or `13` to `dotnet`;
+13 is the default. What differs between them is in the `Cms12` and `Cms13` folders.
