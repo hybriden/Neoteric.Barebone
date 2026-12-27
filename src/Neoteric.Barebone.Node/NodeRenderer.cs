@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Security.Cryptography;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace Neoteric.Barebone.Node;
@@ -20,7 +19,7 @@ internal sealed class NodeRenderer(NodePool pool, NodeOptions options) : IServer
         if (_cache is null)
             return pool.RenderAsync(view).WaitAsync(cancellationToken);
 
-        var key = CacheKey.For(view);
+        var key = new CacheKey(view);
         if (_cache.TryGetValue(key, out string? html))
             return Task.FromResult(html);
 
@@ -42,7 +41,7 @@ internal sealed class NodeRenderer(NodePool pool, NodeOptions options) : IServer
                 cache.Set(key, html, new MemoryCacheEntryOptions
                 {
                     AbsoluteExpirationRelativeToNow = options.CacheDuration,
-                    Size = html.Length * sizeof(char)
+                    Size = html.Length * sizeof(char) + key.Size
                 });
             }
 
@@ -55,20 +54,33 @@ internal sealed class NodeRenderer(NodePool pool, NodeOptions options) : IServer
     }
 
     /// <remarks>
-    /// The hash is a cryptographic one because props can hold what visitors type, and nobody should be able to craft
-    /// props that are mistaken for someone else's.
+    /// The props themselves are compared, and not just a hash of them. They can hold what visitors type, and nobody should be
+    /// able to craft props that are mistaken for someone else's.
     /// </remarks>
-    private readonly record struct CacheKey(string Component, UInt128 High, UInt128 Low)
+    private sealed class CacheKey : IEquatable<CacheKey>
     {
-        public static CacheKey For(ComponentView view)
-        {
-            Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
-            SHA256.HashData(view.Props.Utf8Json.Span, hash);
+        private readonly string _component;
+        private readonly ReadOnlyMemory<byte> _props;
+        private readonly int _hash;
 
-            return new CacheKey(
-                view.Component,
-                System.Buffers.Binary.BinaryPrimitives.ReadUInt128LittleEndian(hash),
-                System.Buffers.Binary.BinaryPrimitives.ReadUInt128LittleEndian(hash[16..]));
+        public CacheKey(ComponentView view)
+        {
+            _component = view.Component;
+            _props = view.Props.Utf8Json;
+
+            var hash = new HashCode();
+            hash.Add(_component);
+            hash.AddBytes(_props.Span);
+            _hash = hash.ToHashCode();
         }
+
+        public int Size => _props.Length;
+
+        public bool Equals(CacheKey? other) =>
+            other is not null && _hash == other._hash && _component == other._component && _props.Span.SequenceEqual(other._props.Span);
+
+        public override bool Equals(object? obj) => Equals(obj as CacheKey);
+
+        public override int GetHashCode() => _hash;
     }
 }

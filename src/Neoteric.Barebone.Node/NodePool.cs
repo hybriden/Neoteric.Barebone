@@ -1,25 +1,36 @@
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace Neoteric.Barebone.Node;
 
-/// <summary>Keeps a number of Node processes running, and hands them renders.</summary>
+/// <summary>Keeps a number of Node processes running, and shares the renders between them.</summary>
 /// <remarks>
-/// Each process has a thread of its own. A render that hangs or crashes takes one process with it, which is replaced
-/// while the others carry on.
+/// A render goes straight to a process that has nothing to do, and otherwise waits in line. One that hangs or crashes takes
+/// its process with it, which is replaced while the others carry on.
 /// </remarks>
-internal sealed class NodePool(NodeOptions options, IHostEnvironment environment, ILogger<NodePool> logger)
-    : IHostedService, IDisposable
+internal sealed class NodePool : IHostedService, IDisposable
 {
-    private static readonly TimeSpan MaxStartDelay = TimeSpan.FromSeconds(30);
-
-    private readonly BlockingCollection<RenderJob> _jobs = new(options.QueueLimit);
+    private readonly NodeOptions _options;
+    private readonly ILogger _logger;
+    private readonly NodeWorker[] _workers;
+    private readonly BlockingCollection<RenderJob> _jobs = [];
     private readonly CancellationTokenSource _stopping = new();
     private readonly List<Thread> _threads = [];
 
     // Processes that are running, or that have yet to fail to. With none, waiting for one would only delay the page.
     private int _available;
+    private uint _turn;
+
+    public NodePool(NodeOptions options, IHostEnvironment environment, ILogger<NodePool> logger)
+    {
+        _options = options;
+        _logger = logger;
+        _workers = new NodeWorker[options.Processes];
+        for (var i = 0; i < _workers.Length; i++)
+            _workers[i] = new NodeWorker(this, options, environment, logger);
+    }
 
     private bool IsAvailable => Volatile.Read(ref _available) > 0 && !_stopping.IsCancellationRequested;
 
@@ -30,111 +41,100 @@ internal sealed class NodePool(NodeOptions options, IHostEnvironment environment
             return null;
 
         var job = new RenderJob(view);
-        if (!_jobs.TryAdd(job))
+        if (!TryRenderNow(job))
         {
-            Log.QueueFull(logger, view.Component, options.QueueLimit);
-            return null;
-        }
+            if (_jobs.Count >= _options.QueueLimit)
+            {
+                Log.QueueFull(_logger, view.Component, _options.QueueLimit);
+                return null;
+            }
 
-        // The last process may have failed just before the job was added, with nobody left to take it.
-        if (!IsAvailable)
-            FailWaiting();
+            Return(job);
+        }
 
         return await job.Html.ConfigureAwait(false);
     }
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        _available = options.Processes;
+        _available = _workers.Length;
 
-        for (var i = 0; i < options.Processes; i++)
+        for (var i = 0; i < _workers.Length; i++)
         {
-            var thread = new Thread(Run) { IsBackground = true, Name = $"Barebone Node {i + 1}" };
-            _threads.Add(thread);
-            thread.Start();
+            var worker = _workers[i];
+            Start($"Barebone Node {i + 1}", () => worker.Read(_stopping.Token));
+            Start($"Barebone Node {i + 1} queue", () => worker.Write(_stopping.Token));
         }
 
         return Task.CompletedTask;
+
+        void Start(string name, ThreadStart run)
+        {
+            var thread = new Thread(run) { IsBackground = true, Name = name };
+            _threads.Add(thread);
+            thread.Start();
+        }
     }
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         await _stopping.CancelAsync().ConfigureAwait(false);
 
-        // A thread in the middle of a render finishes it first, which takes no longer than the render timeout.
+        // What Node is working on is finished first, which takes no longer than the render timeout.
         await Task.Run(() => _threads.ForEach(thread => thread.Join()), CancellationToken.None)
             .WaitAsync(cancellationToken).ConfigureAwait(false);
         FailWaiting();
     }
 
-    public void Dispose() => _stopping.Cancel();
-
-    private void Run()
+    public void Dispose()
     {
-        var failures = 0;
-
-        while (!_stopping.IsCancellationRequested)
-        {
-            try
-            {
-                using var process = NodeProcess.Start(options, environment.ContentRootPath, environment.IsDevelopment(), logger);
-
-                if (failures > 0)
-                    Interlocked.Increment(ref _available);
-                failures = 0;
-
-                Serve(process);
-            }
-            catch (OperationCanceledException)
-            {
-                return;
-            }
-            catch (Exception exception)
-            {
-                if (failures++ == 0 && Interlocked.Decrement(ref _available) <= 0)
-                    FailWaiting();
-
-                var delay = TimeSpan.FromSeconds(Math.Min(Math.Pow(2, failures - 1), MaxStartDelay.TotalSeconds));
-                Log.StartFailed(logger, exception, options.Entry, delay);
-                _stopping.Token.WaitHandle.WaitOne(delay);
-            }
-        }
+        _stopping.Cancel();
+        foreach (var worker in _workers)
+            worker.Dispose();
     }
 
-    /// <summary>Renders until the process is lost.</summary>
-    private void Serve(NodeProcess process)
-    {
-        foreach (var job in _jobs.GetConsumingEnumerable(_stopping.Token))
-        {
-            try
-            {
-                job.Complete(process.Render(job.View, options.RenderTimeout));
-            }
-            catch (NodeRenderException exception)
-            {
-                job.Fail(exception);
-            }
-            catch (TimeoutException exception)
-            {
-                job.Fail(exception);
-                return;
-            }
-            catch (Exception exception)
-            {
-                Log.ProcessLost(logger, exception, job.View.Component);
+    /// <summary>Waits for a job.</summary>
+    /// <exception cref="OperationCanceledException">The site is stopping.</exception>
+    public RenderJob Take(CancellationToken stopping) => _jobs.Take(stopping);
 
-                // Perhaps it was not this component's fault. If it was, it does not get to take down a third process.
-                if (job.IsRetry || !Retry(job))
-                    job.Fail(exception);
-                return;
-            }
-        }
+    /// <summary>Takes a job, if one is waiting.</summary>
+    public bool TryTake([NotNullWhen(true)] out RenderJob? job) => _jobs.TryTake(out job);
+
+    /// <summary>Puts a job in line, for any process to take.</summary>
+    public void Return(RenderJob job)
+    {
+        _jobs.Add(job);
+
+        // The last process may have failed just before the job was added, with nobody left to take it.
+        if (!IsAvailable)
+            FailWaiting();
     }
 
-    private bool Retry(RenderJob job)
+    /// <summary>A process could not be started, or did not stay alive.</summary>
+    public void OnFailed()
     {
-        job.IsRetry = true;
-        return _jobs.TryAdd(job);
+        if (Interlocked.Decrement(ref _available) <= 0)
+            FailWaiting();
+    }
+
+    /// <summary>A process that had failed has been started after all.</summary>
+    public void OnRecovered() => Interlocked.Increment(ref _available);
+
+    private bool TryRenderNow(RenderJob job)
+    {
+        // Those who came first go first.
+        if (_jobs.Count > 0)
+            return false;
+
+        // In turn, so that every process has warmed up when it is needed.
+        var turn = Interlocked.Increment(ref _turn);
+        for (var i = 0u; i < _workers.Length; i++)
+        {
+            if (_workers[(turn + i) % _workers.Length].TryRender(job))
+                return true;
+        }
+
+        return false;
     }
 
     private void FailWaiting()

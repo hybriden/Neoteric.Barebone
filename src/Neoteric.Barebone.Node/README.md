@@ -3,9 +3,11 @@
 Server-side rendering for Neoteric.Barebone. Your components run in Node processes that are started, watched and
 replaced for you.
 
-- **Fast.** The props go to Node as the bytes Barebone already wrote, over stdin and stdout. There is no port to open.
-- **Hard to bring down.** A render that hangs is killed, and one that crashes Node costs only itself. If Node cannot run at
-  all, pages are served without delay and the browser renders them.
+- **Fast.** The props go to Node as the bytes Barebone already wrote, over stdin and stdout, and a busy process gets its next
+  renders in advance. Four processes render about 50,000 pages with 12 blocks a second on Linux. There is no port to open.
+- **Hard to bring down.** A render that hangs is killed, and one that crashes Node costs only itself: any others the process
+  had been given are rendered again. Every answer is numbered, so no visitor can be sent what was meant for another. If Node
+  cannot run at all, pages are served without delay and the browser renders them.
 - **Any bundler.** All it needs is a module that exports `render`.
 
 ## Getting started

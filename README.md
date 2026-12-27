@@ -63,7 +63,9 @@ time goes into what people see and use.
 **Something else suits you better when**
 
 - the same content feeds an app, other sites or several channels
-- the front-end team needs to release without releasing the CMS, or wants all of a framework such as Next.js
+- the front end must be released on its own schedule. With Barebone it normally ships with the CMS, and separating the two is
+  up to you
+- you want what a framework such as Next.js does beyond components, like its routing and server components
 - your Razor views do the job. A site with little interaction may never need more
 - your site cannot move to .NET 10 yet
 
@@ -146,18 +148,22 @@ intermediate string.
 | Page with 12 blocks and rich text | **13 µs** | 19 KB |
 | Page with 40 blocks and 30 links in rich text | **about 45 µs** | 61 KB |
 
-| Rendering the 12-block page to HTML in Node | Time |
-|---|---|
-| Rendered | **0.13 ms** |
-| From the cache | **0.002 ms** |
-| With four processes | **about 25,000 renders a second** |
+| Rendering the 12-block page to HTML in Node | Windows | Linux |
+|---|---|---|
+| One at a time | **0.07 ms** | **0.18 ms** |
+| Under load, with four processes | **70,000 a second** | **50,000 a second** |
+| From the cache | **0.0005 ms** | |
 
-**On a real site**, full pages came out at 500–600 a second, rendered on the server and with nothing cached. With 500
-simultaneous visitors, not one request failed. When too many renders are waiting, the browser takes over.
+The busier it gets, the better it works: a process that is busy gets its next renders in advance, so it rarely waits for work.
 
-<sub>Measured on one 24-thread PC with .NET 10 and Node 24. The first two tables are medians, with the CMS's own work (database,
-access checks, URLs) replaced by stand-ins, so they show what Barebone itself costs. The site figures include everything, with
-the load generator on the same PC. Your own numbers will differ, so measure.</sub>
+**On a real site**, full pages came out at about 640 a second, rendered on the server and with nothing cached. With 500
+simultaneous visitors, not one request failed. Rendering was a small part of the work: all of Node used one processor core,
+and the rest of the site thirteen. When too many renders are waiting, the browser takes over.
+
+<sub>Measured on one 24-thread PC with .NET 10 and Node 24, and Linux in Docker on the same PC. The first two
+tables are medians, with the CMS's own work (database, access checks, URLs) replaced by stand-ins, so they show what Barebone
+itself costs. The site figures include everything, with the load generator on the same PC. Your own numbers will differ, so
+measure.</sub>
 
 ## Get started
 

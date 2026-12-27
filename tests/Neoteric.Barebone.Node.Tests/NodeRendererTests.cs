@@ -161,6 +161,62 @@ public sealed class NodeRendererTests : IAsyncLifetime
         Assert.Contains(results, html => html is not null);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4)]
+    public async Task Everyone_gets_their_own_html_under_load(int processes)
+    {
+        var renderer = await StartAsync(options => (options.Processes, options.QueueLimit) = (processes, 1000));
+
+        await UnderLoadAsync(renderer, count: 20_000, async i =>
+        {
+            // Now and then something slow, broken or too large for a pipe gets in between.
+            var text = $"{i} æøå {(i % 500 == 0 ? new string('x', 200_000) : "")}";
+            if (i % 101 == 0)
+                Assert.Contains("broken", (await Assert.ThrowsAsync<NodeRenderException>(() => Render(renderer, "Broken"))).Message, StringComparison.Ordinal);
+            else if (i % 499 == 0)
+                Assert.Equal(text, await Render(renderer, "Async", new { text }));
+            else
+                Assert.Equal($"<p>{text}</p>", await Render(renderer, "Echo", new { text }));
+        });
+    }
+
+    [Theory]
+    [InlineData("Endless", typeof(TimeoutException))]
+    [InlineData("Exit", typeof(EndOfStreamException))]
+    [InlineData("Rogue", typeof(InvalidDataException))]
+    public async Task A_component_that_ruins_a_process_does_not_affect_the_others(string component, Type expected)
+    {
+        var renderer = await StartAsync(options =>
+            (options.Processes, options.QueueLimit, options.RenderTimeout) = (2, 1000, TimeSpan.FromMilliseconds(500)));
+
+        await UnderLoadAsync(renderer, count: 10_000, async i =>
+        {
+            if (i == 5_000)
+                Assert.IsAssignableFrom(expected, await Assert.ThrowsAnyAsync<Exception>(() => Render(renderer, component)));
+            else
+                Assert.Equal($"<p>{i}</p>", await Render(renderer, "Echo", new { text = i }));
+        });
+    }
+
+    [Fact]
+    public async Task A_process_that_dies_while_idle_is_replaced()
+    {
+        var renderer = await StartAsync();
+        var before = Pid(await Render(renderer, "ExitSoon"));
+
+        await WaitUntil(() => HasExited(before));
+
+        Assert.NotEqual(before, Pid(await Render(renderer, "Count")));
+    }
+
+    [Fact]
+    public async Task What_is_printed_through_an_imported_stdout_goes_to_the_log_as_well()
+    {
+        Assert.Equal("ok", await Render(await StartAsync(), "Imported"));
+        await WaitUntil(() => _log.Contains("from imported stdout"));
+    }
+
     [Fact]
     public async Task Without_a_cache_everything_is_rendered()
     {
@@ -226,6 +282,20 @@ public sealed class NodeRendererTests : IAsyncLifetime
 
         await WaitUntil(() => HasExited(pid));
         Assert.Null(await Render(renderer, "Count"));
+    }
+
+    /// <summary>Enough at the same time for renders to be queued, and sent several at once.</summary>
+    private static async Task UnderLoadAsync(IServerRenderer renderer, int count, Func<int, Task> check)
+    {
+        for (var i = 0; i < 1000; i++)
+            await Render(renderer, "Echo", new { text = "warming up" });
+
+        var next = -1;
+        await Task.WhenAll(Enumerable.Range(0, 64).Select(_ => Task.Run(async () =>
+        {
+            for (var i = Interlocked.Increment(ref next); i < count; i = Interlocked.Increment(ref next))
+                await check(i);
+        })));
     }
 
     private static int Pid(string? html) => int.Parse(html!.Split(':')[0], null);
