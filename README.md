@@ -165,14 +165,16 @@ ComponentView header = views.Create("Header", new HeaderModel(menu));
 **Component names** come from `options.ComponentName` and `options.TeaserName`. **Link visibility** is decided by
 `IContentVisibility`; register your own before calling `AddBarebone` to replace it.
 
-**Localized texts** are an extension like any other. With DbLocalizationProvider:
+**Localized texts** are an extension like any other. With the CMS's own `LocalizationService`, for the texts under
+`/article` in your language files:
 
 ```csharp
-public class ArticleTexts(ILocalizationProvider localization) : PropsExtension<ArticlePage, IDictionary<string, string>>
+public class ArticleTexts(LocalizationService localization) : PropsExtension<ArticlePage, IDictionary<string, string>>
 {
     public override string Name => "resources";
-    public override IDictionary<string, string>? GetValue(ArticlePage content, PropsScope scope) =>
-        localization.ToDictionary(typeof(ArticleResources), scope.Language);
+    public override IDictionary<string, string> GetValue(ArticlePage content, PropsScope scope) =>
+        localization.GetAllStringsByCulture("/article", scope.Language)
+            .ToDictionary(text => text.Key.Split('/')[^1], text => text.Value);
 }
 ```
 
