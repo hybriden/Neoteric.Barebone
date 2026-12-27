@@ -109,7 +109,8 @@ the load generator on the same PC. Your own numbers will differ, so measure.</su
 dotnet add package Neoteric.Barebone --version 12.*
 ```
 
-The packages are not on nuget.org yet. `build.ps1` builds them into `artifacts`, which you can use as a package source.
+The packages are on Optimizely's own NuGet feed, `https://api.nuget.optimizely.com/v3/index.json`, which your site already uses
+for the CMS.
 
 **2. Register it.** The TypeScript file is written when the site starts:
 
@@ -329,7 +330,7 @@ new ComponentView("ArticlePage", new Props("{}"u8.ToArray()), []);
 ## Server-side rendering
 
 Visitors and search engines get finished HTML, and your components take over in the browser. Add
-[Neoteric.Barebone.Node](src/Neoteric.Barebone.Node/README.md) and point it to your bundle:
+[Neoteric.Barebone.Node](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md) and point it to your bundle:
 
 ```csharp
 builder.Services.AddBareboneNode(options =>
@@ -354,7 +355,7 @@ Your views stay as they are. Node is started, watched and restarted for you, and
 apart from your site:** if a component hangs or crashes Node, the site keeps running and the browser renders it instead.
 
 It also works on Optimizely DXP, and changes show without a rebuild in development. Its
-[README](src/Neoteric.Barebone.Node/README.md) covers both. Prefer something else? Register your own `IServerRenderer`.
+[README](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md) covers both. Prefer something else? Register your own `IServerRenderer`.
 
 ### Avoid a flash of unstyled content
 
@@ -446,3 +447,7 @@ Every public property is included, also computed ones, in camel case.
 
 `build.ps1` tests and packs for both CMS versions, on .NET 10 and 11. For just one, pass `-p:CmsVersion=12` or `13` to `dotnet`;
 13 is the default. What differs between them is in the `Cms12` and `Cms13` folders.
+
+## Licence
+
+[MIT](https://github.com/hybriden/Neoteric.Barebone/blob/main/LICENSE)

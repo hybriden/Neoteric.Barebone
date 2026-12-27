@@ -21,4 +21,12 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
   </PropertyGroup>
+  <PropertyGroup>
+    <Authors>Neoteric</Authors>
+    <Copyright>Copyright (c) 2026 Neoteric</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/hybriden/Neoteric.Barebone</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/hybriden/Neoteric.Barebone</RepositoryUrl>
+    <PackageTags>Optimizely;OptimizelyCMS;CMS$(CmsVersion);components;TypeScript;SSR;React</PackageTags>
+  </PropertyGroup>
 </Project>
