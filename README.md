@@ -109,8 +109,8 @@ the load generator on the same PC. Your own numbers will differ, so measure.</su
 dotnet add package Neoteric.Barebone --version 12.*
 ```
 
-The packages are on Optimizely's own NuGet feed, `https://api.nuget.optimizely.com/v3/index.json`, which your site already uses
-for the CMS.
+The packages have been submitted to Optimizely's own NuGet feed, `https://api.nuget.optimizely.com/v3/index.json`, and are
+waiting for approval. Until then, `build.ps1` builds them into `artifacts`, which you can use as a package source.
 
 **2. Register it.** The TypeScript file is written when the site starts:
 
