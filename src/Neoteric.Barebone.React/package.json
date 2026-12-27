@@ -1,0 +1,67 @@
+{
+  "name": "neoteric-barebone-react",
+  "version": "0.1.0",
+  "description": "React for Neoteric.Barebone: finds your components, starts them, and renders content areas, rich text and Visual Builder.",
+  "license": "MIT",
+  "author": "Neoteric",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hybriden/Neoteric.Barebone.git",
+    "directory": "src/Neoteric.Barebone.React"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./dist/index.js",
+    "./client": "./dist/client.js",
+    "./server": "./dist/server.js",
+    "./dev": "./dist/dev.js"
+  },
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "lint": "oxlint --type-aware --deny-warnings --report-unused-disable-directives",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "check": "pnpm build && pnpm typecheck && pnpm lint && pnpm fmt:check && pnpm test",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "html-react-parser": "^6.1.15"
+  },
+  "devDependencies": {
+    "@types/jsdom": "*",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.0.0",
+    "jsdom": "^31.3.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "1.97.0",
+    "oxlint-plugin-node-security": "6.5.1",
+    "oxlint-tsgolint": "7.0.2009",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.6"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19",
+    "vite": ">=7"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
+  "packageManager": "pnpm@10.28.1",
+  "pnpm": {
+    "overrides": {
+      "@interlace/eslint-devkit": "2.5.7"
+    }
+  }
+}

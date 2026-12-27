@@ -1,0 +1,231 @@
+{
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "react"],
+  "jsPlugins": ["oxlint-plugin-node-security"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "eqeqeq": [
+      "error",
+      "always",
+      {
+        "null": "ignore"
+      }
+    ],
+    "no-var": "error",
+    "prefer-const": "error",
+    "no-empty": "error",
+    "array-callback-return": "error",
+    "no-self-compare": "error",
+    "import/no-cycle": "error",
+    "no-eval": "error",
+    "no-new-func": "error",
+    "no-script-url": "error",
+    "typescript/no-implied-eval": "error",
+    "no-proto": "error",
+    "import/no-dynamic-require": "error",
+    "unicorn/no-new-buffer": "error",
+    "unicorn/require-post-message-target-origin": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "node:child_process",
+            "importNames": ["exec", "execSync"],
+            "message": "exec runs the text in a shell. Use spawn or execFile, with the arguments as a list."
+          },
+          {
+            "name": "child_process",
+            "importNames": ["exec", "execSync"],
+            "message": "exec runs the text in a shell. Use spawn or execFile, with the arguments as a list."
+          },
+          {
+            "name": "node:vm",
+            "message": "vm is not a sandbox. Do not run code from text."
+          },
+          {
+            "name": "vm",
+            "message": "vm is not a sandbox. Do not run code from text."
+          }
+        ]
+      }
+    ],
+    "no-restricted-properties": [
+      "error",
+      {
+        "property": "innerHTML",
+        "message": "Text becomes HTML without being checked. Use textContent, or build the elements with createElement."
+      },
+      {
+        "property": "outerHTML",
+        "message": "Text becomes HTML without being checked. Use textContent, or build the elements with createElement."
+      },
+      {
+        "property": "insertAdjacentHTML",
+        "message": "Text becomes HTML without being checked. Use insertAdjacentText, or build the elements with createElement."
+      },
+      {
+        "object": "document",
+        "property": "write",
+        "message": "Text becomes HTML without being checked. Build the elements with createElement."
+      }
+    ],
+    "react/no-danger": "error",
+    "react/jsx-no-script-url": "error",
+    "react/jsx-no-target-blank": "error",
+    "react/iframe-missing-sandbox": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/no-floating-promises": [
+      "error",
+      {
+        "allowForKnownSafeCalls": [
+          {
+            "from": "package",
+            "name": ["test", "it", "describe", "suite"],
+            "package": "node:test"
+          }
+        ]
+      }
+    ],
+    "typescript/no-misused-promises": [
+      "error",
+      {
+        "checksVoidReturn": {
+          "attributes": false
+        }
+      }
+    ],
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      {
+        "considerDefaultExhaustiveForUnions": true
+      }
+    ],
+    "typescript/return-await": "error",
+    "typescript/only-throw-error": "error",
+    "typescript/prefer-promise-reject-errors": "error",
+    "typescript/use-unknown-in-catch-callback-variable": "error",
+    "typescript/require-array-sort-compare": "error",
+    "typescript/restrict-plus-operands": "error",
+    "typescript/no-deprecated": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/no-unsafe-enum-comparison": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-unsafe-type-assertion": "error",
+    "no-nested-ternary": "error",
+    "complexity": ["error", 20],
+    "max-depth": ["error", 4],
+    "max-lines": [
+      "error",
+      {
+        "max": 1000,
+        "skipBlankLines": true,
+        "skipComments": true
+      }
+    ],
+    "node-security/detect-child-process": "error",
+    "node-security/detect-eval-with-expression": "error",
+    "node-security/detect-non-literal-fs-filename": "error",
+    "node-security/detect-suspicious-dependencies": "error",
+    "node-security/lock-file": "error",
+    "node-security/no-arbitrary-file-access": "error",
+    "node-security/no-buffer-overread": "error",
+    "node-security/no-cryptojs": "error",
+    "node-security/no-cryptojs-weak-random": "error",
+    "node-security/no-data-in-temp-storage": "error",
+    "node-security/no-deprecated-buffer": "error",
+    "node-security/no-deprecated-cipher-method": "error",
+    "node-security/no-dynamic-algorithm-selection": "error",
+    "node-security/no-dynamic-command-string": "error",
+    "node-security/no-dynamic-dependency-loading": "error",
+    "node-security/no-dynamic-require": "error",
+    "node-security/no-ecb-mode": "error",
+    "node-security/no-env-injection": "error",
+    "node-security/no-hardcoded-tmp-path": "error",
+    "node-security/no-insecure-http-parser": "error",
+    "node-security/no-insecure-key-derivation": "error",
+    "node-security/no-insecure-rsa-padding": "error",
+    "node-security/no-legacy-tls-version": "error",
+    "node-security/no-math-random-crypto": "error",
+    "node-security/no-modulo-biased-random": "error",
+    "node-security/no-path-resolved-command": "error",
+    "node-security/no-permissive-file-mode": "error",
+    "node-security/no-self-signed-certs": "error",
+    "node-security/no-sha1-hash": "error",
+    "node-security/no-shell-injection": "error",
+    "node-security/no-short-key-size": "error",
+    "node-security/no-ssrf": "error",
+    "node-security/no-static-iv": "error",
+    "node-security/no-timing-unsafe-compare": "error",
+    "node-security/no-toctou-vulnerability": "error",
+    "node-security/no-unanchored-ws-origin-check": "error",
+    "node-security/no-unbounded-decompression": "error",
+    "node-security/no-unsafe-buffer-alloc": "error",
+    "node-security/no-unsafe-dynamic-require": "error",
+    "node-security/no-weak-cipher-algorithm": "error",
+    "node-security/no-weak-dh-parameters": "error",
+    "node-security/no-weak-hash-algorithm": "error",
+    "node-security/no-zip-slip": "error",
+    "node-security/prefer-native-crypto": "error",
+    "node-security/require-aead-tag-verification": "error",
+    "node-security/require-dependency-integrity": "error",
+    "node-security/require-emitter-error-handler": "error",
+    "node-security/require-secure-credential-storage": "error",
+    "node-security/require-secure-deletion": "error",
+    "node-security/require-storage-encryption": "error",
+    "node-security/require-stream-error-handler": "error",
+    "node-security/require-ws-message-authorization": "error"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.js", "**/*.mjs", "**/*.cjs"],
+      "env": {
+        "browser": true,
+        "node": true,
+        "es2024": true
+      },
+      "rules": {
+        "no-undef": "error",
+        "typescript/no-misused-promises": "off",
+        "typescript/no-base-to-string": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off"
+      }
+    },
+    {
+      "files": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.spec.ts",
+        "**/test/**",
+        "**/tests/**",
+        "**/e2e/**"
+      ],
+      "rules": {
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off",
+        "typescript/no-non-null-assertion": "off",
+        "typescript/no-unsafe-type-assertion": "off",
+        "typescript/unbound-method": "off",
+        "complexity": "off",
+        "max-lines": "off",
+        "node-security/require-secure-credential-storage": "off",
+        "node-security/require-secure-deletion": "off"
+      }
+    }
+  ],
+  "ignorePatterns": ["dist"]
+}
