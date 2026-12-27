@@ -6,7 +6,7 @@ namespace Neoteric.Barebone.Node;
 /// <summary>Registers the Node renderer.</summary>
 public static class ServiceCollectionExtensions
 {
-    /// <summary>Renders React components on the server, in Node.</summary>
+    /// <summary>Renders components on the server, in Node.</summary>
     /// <param name="services">The services to add to.</param>
     /// <param name="configure">Sets at least <see cref="NodeOptions.Entry"/>.</param>
     /// <returns>The same services.</returns>
@@ -21,7 +21,7 @@ public static class ServiceCollectionExtensions
 
         services.TryAddSingleton(options);
         services.TryAddSingleton<NodePool>();
-        services.TryAddSingleton<IReactServerRenderer, NodeRenderer>();
+        services.TryAddSingleton<IServerRenderer, NodeRenderer>();
         services.AddHostedService(provider => provider.GetRequiredService<NodePool>());
 
         return services;

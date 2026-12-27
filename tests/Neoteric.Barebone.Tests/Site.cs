@@ -96,8 +96,8 @@ internal sealed class Site
         return JsonSerializer.Deserialize<JsonElement>(view.Props.Utf8Json.Span);
     }
 
-    public ValueTask<ReactView> ViewAsync(IContentData content, object? model = null) =>
-        Services.GetRequiredService<IReactViewFactory>().CreateAsync(content, model);
+    public ValueTask<ComponentView> ViewAsync(IContentData content, object? model = null) =>
+        Services.GetRequiredService<IViewFactory>().CreateAsync(content, model);
 
     public static T Page<T>(int id, Action<T>? configure = null) where T : PageData, new()
     {

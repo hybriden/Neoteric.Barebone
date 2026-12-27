@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Server-side rendering for Neoteric.Barebone: React in supervised Node processes, with an optional cache.</Description>
+    <Description>Server-side rendering for Neoteric.Barebone: your components in supervised Node processes, with an optional cache.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>

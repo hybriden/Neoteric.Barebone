@@ -55,8 +55,8 @@ public class RichTextTests
 
         var html = await RenderAsync(Site.Text("<p>a</p>"), Fragment(block), Site.Text("<p>b</p>"));
 
-        const string Start = "<p>a</p><react-island data-component=\"SharedBlock\" data-props=\"";
-        const string End = "\"></react-island><p>b</p>";
+        const string Start = "<p>a</p><component-island data-component=\"SharedBlock\" data-props=\"";
+        const string End = "\"></component-island><p>b</p>";
         Assert.StartsWith(Start, html, StringComparison.Ordinal);
         Assert.EndsWith(End, html, StringComparison.Ordinal);
 

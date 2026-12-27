@@ -23,7 +23,7 @@ public sealed class NodeRendererTests : IAsyncLifetime
         }
     }
 
-    private async Task<IReactServerRenderer> StartAsync(Action<NodeOptions>? configure = null)
+    private async Task<IServerRenderer> StartAsync(Action<NodeOptions>? configure = null)
     {
         var builder = Host.CreateEmptyApplicationBuilder(new() { ContentRootPath = AppContext.BaseDirectory });
         builder.Services.AddSingleton<ILogger<NodePool>>(_log);
@@ -37,13 +37,13 @@ public sealed class NodeRendererTests : IAsyncLifetime
         var host = builder.Build();
         _hosts.Add(host);
         await host.StartAsync();
-        return host.Services.GetRequiredService<IReactServerRenderer>();
+        return host.Services.GetRequiredService<IServerRenderer>();
     }
 
-    private static ReactView View(string component, object? props = null) =>
-        new(component, new ReactProps(JsonSerializer.SerializeToUtf8Bytes(props ?? new { })), []);
+    private static ComponentView View(string component, object? props = null) =>
+        new(component, new Props(JsonSerializer.SerializeToUtf8Bytes(props ?? new { })), []);
 
-    private static Task<string?> Render(IReactServerRenderer renderer, string component, object? props = null) =>
+    private static Task<string?> Render(IServerRenderer renderer, string component, object? props = null) =>
         renderer.RenderAsync(View(component, props), CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(20));
 
     [Theory]
@@ -68,7 +68,7 @@ public sealed class NodeRendererTests : IAsyncLifetime
         Assert.Equal("", await Render(await StartAsync(), "Nothing"));
 
     [Fact]
-    public async Task Runs_the_production_build_of_react_unless_in_development() =>
+    public async Task Runs_in_production_mode_unless_in_development() =>
         Assert.Equal("production", await Render(await StartAsync(), "Environment"));
 
     [Fact]

@@ -8,7 +8,7 @@ namespace Neoteric.Barebone.Conversion;
 
 /// <summary>
 /// Writes rich text as an HTML string: URLs are resolved, links to hidden content are taken out, and blocks become
-/// <c>&lt;react-island data-component data-props&gt;</c> elements for the front end to render.
+/// <c>&lt;component-island data-component data-props&gt;</c> elements for the front end to render.
 /// </summary>
 internal sealed class XhtmlConverter : PropsConverter<XhtmlString>
 {
@@ -89,11 +89,11 @@ internal sealed class XhtmlConverter : PropsConverter<XhtmlString>
 
         scope.Leave();
 
-        html.Append("<react-island data-component=\"");
+        html.Append("<component-island data-component=\"");
         html.AppendAttributeValue(component);
         html.Append("\" data-props=\"");
         html.AppendAttributeValue(Encoding.UTF8.GetString(props.Written));
-        html.Append("\"></react-island>");
+        html.Append("\"></component-island>");
     }
 
     /// <summary>

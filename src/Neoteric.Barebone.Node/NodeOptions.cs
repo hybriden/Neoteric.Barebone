@@ -1,6 +1,6 @@
 namespace Neoteric.Barebone.Node;
 
-/// <summary>How React is rendered in Node.</summary>
+/// <summary>How components are rendered in Node.</summary>
 public sealed class NodeOptions
 {
     /// <summary>

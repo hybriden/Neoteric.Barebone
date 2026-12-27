@@ -16,11 +16,11 @@ public sealed class BareboneOptions
     public ISet<Assembly> Assemblies { get; } =
         Assembly.GetEntryAssembly() is { } entry ? new HashSet<Assembly> { entry } : [];
 
-    /// <summary>Names the React component for a content type. Defaults to the type's name.</summary>
+    /// <summary>Names the component for a content type. Defaults to the type's name.</summary>
     public Func<Type, string> ComponentName { get; set; } = static type => type.Name;
 
     /// <summary>
-    /// Names the React component for a page type in a content area.
+    /// Names the component for a page type in a content area.
     /// By default <c>ArticlePage</c> becomes <c>ArticleTeaser</c>.
     /// </summary>
     public Func<Type, string> TeaserName { get; set; } = static type =>
@@ -37,7 +37,7 @@ public sealed class BareboneOptions
 
     /// <summary>
     /// Leaves out props without a value, instead of writing them as <c>null</c>, and makes them optional in TypeScript.
-    /// The default values of a React component then apply to them, since those only replace <c>undefined</c>.
+    /// The default values of a component then apply to them, since those only replace <c>undefined</c>.
     /// </summary>
     public bool OmitNulls { get; set; }
 
@@ -55,7 +55,7 @@ public sealed class BareboneOptions
 
     /// <summary>
     /// Includes a model in the TypeScript definitions. Only needed for models no content type refers to,
-    /// such as those a controller passes to <see cref="IReactViewFactory.CreateAsync"/>.
+    /// such as those a controller passes to <see cref="IViewFactory.CreateAsync"/>.
     /// </summary>
     /// <typeparam name="TModel">The model.</typeparam>
     /// <returns>These options.</returns>

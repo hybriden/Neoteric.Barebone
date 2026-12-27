@@ -1,6 +1,7 @@
 # Neoteric.Barebone.Node
 
-Server-side rendering for Neoteric.Barebone. React runs in Node processes that are started, watched and replaced for you.
+Server-side rendering for Neoteric.Barebone. Your components run in Node processes that are started, watched and
+replaced for you.
 
 - **Fast.** The props go to Node as the bytes Barebone already wrote, over stdin and stdout. There is no port to open.
 - **Hard to bring down.** A render that hangs is killed, and one that crashes Node costs only itself. If Node cannot run at
@@ -17,7 +18,7 @@ builder.Services.AddBareboneNode(options =>
 });
 ```
 
-`<react-view>` now renders on the server. The entry:
+`<component-view>` now renders on the server. The entry, here with React:
 
 ```tsx
 // ClientApp/src/entry-server.tsx
@@ -30,7 +31,7 @@ export function render(component: string, props: object) {
 }
 ```
 
-It may also be `async`, for example to use `prerender` from `react-dom/static`, which waits for Suspense.
+It may also be `async`, for example to use React's `prerender` from `react-dom/static`, which waits for Suspense.
 
 ### Production
 

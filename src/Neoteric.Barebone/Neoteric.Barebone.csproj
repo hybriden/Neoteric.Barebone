@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Turns Optimizely CMS content into React props: UTF-8 JSON and matching TypeScript from a single contract.</Description>
+    <Description>Turns Optimizely CMS content into props for your components: UTF-8 JSON and matching TypeScript from a single contract.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>

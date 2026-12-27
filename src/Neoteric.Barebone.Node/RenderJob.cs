@@ -1,12 +1,12 @@
 namespace Neoteric.Barebone.Node;
 
 /// <summary>A component waiting to be rendered.</summary>
-internal sealed class RenderJob(ReactView view)
+internal sealed class RenderJob(ComponentView view)
 {
     // Continuations must not run on the worker's thread, which has the next job to get on with.
     private readonly TaskCompletionSource<string> _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    public ReactView View { get; } = view;
+    public ComponentView View { get; } = view;
 
     public Task<string> Html => _completion.Task;
 

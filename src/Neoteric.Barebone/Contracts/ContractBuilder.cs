@@ -31,7 +31,7 @@ internal sealed class ContractBuilder(
             [.. scan.Teasers.Select(type => (PageTeaser)scope.ServiceProvider.GetRequiredService(type))]);
     });
 
-    private static readonly string[] ReservedNames = [PropsContract.EditableName, ReactViewFactory.ContextName];
+    private static readonly string[] ReservedNames = [PropsContract.EditableName, ViewFactory.ContextName];
 
     public PropsContract Build(Type type)
     {

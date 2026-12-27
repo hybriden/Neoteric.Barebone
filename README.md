@@ -1,6 +1,7 @@
 # Neoteric.Barebone
 
-Turns Optimizely CMS 12 and 13 content into React props: UTF-8 JSON, and TypeScript definitions that match it.
+Turns Optimizely CMS 12 and 13 content into props for your components: UTF-8 JSON, and TypeScript definitions that match
+it. Works with any component framework. The front-end examples below happen to use React.
 
 Each content type is compiled once into a *contract*, a flat list of members that know how to write themselves. The JSON
 and the TypeScript both come from that contract, so they cannot disagree.
@@ -31,28 +32,28 @@ One controller is enough for every page type:
 
 ```csharp
 [TemplateDescriptor(Inherited = true)]
-public class DefaultPageController(IReactViewFactory views) : PageController<PageData>
+public class DefaultPageController(IViewFactory views) : PageController<PageData>
 {
     public async Task<IActionResult> Index(PageData currentPage) =>
-        View("~/Views/React.cshtml", await views.CreateAsync(currentPage, cancellationToken: HttpContext.RequestAborted));
+        View("~/Views/Component.cshtml", await views.CreateAsync(currentPage, cancellationToken: HttpContext.RequestAborted));
 }
 ```
 
 ```html
-@model Neoteric.Barebone.ReactView
+@model Neoteric.Barebone.ComponentView
 @addTagHelper *, Neoteric.Barebone
 
-<react-view view="Model" tag="main" />
+<component-view view="Model" tag="main" />
 ```
 
 And in the browser:
 
 ```tsx
-for (const element of document.querySelectorAll<HTMLElement>('[data-react-component]')) {
-    const Component = components[element.dataset.reactComponent!];
+for (const element of document.querySelectorAll<HTMLElement>('[data-view]')) {
+    const Component = components[element.dataset.view!];
     const props = JSON.parse(element.nextElementSibling!.textContent!);
 
-    if ('reactServer' in element.dataset) hydrateRoot(element, <Component {...props} />);
+    if ('viewServer' in element.dataset) hydrateRoot(element, <Component {...props} />);
     else createRoot(element).render(<Component {...props} />);
 }
 ```
@@ -75,7 +76,7 @@ CMS's `[Ignore]`, and rename one with `[JsonPropertyName]`.
 | Strings, numbers, booleans, dates, GUIDs, enums | The obvious thing. Enums are written by name, or as numbers with `options.EnumsAsNumbers` |
 | `ContentReference`, `Url` | A URL, or `null` if the visitor may not see the target or it has no page of its own (no template, so a 404) |
 | `LinkItem` | `{ href, text, title, target }`, or `null` likewise |
-| `XhtmlString` | HTML. Links to hidden content are removed, and blocks become `<react-island>` |
+| `XhtmlString` | HTML. Links to hidden content are removed, and blocks become `<component-island>` |
 | `ContentArea` | `[{ componentName, content, displayOption?, contentUrl? }]` |
 | Blocks | Their own props |
 | `CategoryList` | The display names |
@@ -84,7 +85,7 @@ CMS's `[Ignore]`, and rename one with `[JsonPropertyName]`.
 A missing list is `[]`, never `null`. Links to hidden content are absent from lists.
 
 With `options.OmitNulls`, props without a value are left out rather than `null`, and optional in TypeScript. The default
-values of a React component then apply to them. Check for them with `!value`, not `value === null`.
+values of a component then apply to them. Check for them with `!value`, not `value === null`.
 
 Pages also get `contentLink`, `parentLink`, `startPublish`, `changed` and `locale`; media gets `url`. In edit mode there is
 `ope`, the names of the CMS properties, for `data-epi-edit`.
@@ -156,10 +157,10 @@ options.AddTypeScriptModel<SearchResults>(); // PageProps<SearchPage, SearchResu
 **Render something that is not content**, such as a header, from any model:
 
 ```csharp
-ReactView header = views.Create("Header", new HeaderModel(menu));
+ComponentView header = views.Create("Header", new HeaderModel(menu));
 ```
 
-**In tests**, stand in for `IReactViewFactory` and return `new ReactView("Article", new ReactProps("{}"u8.ToArray()), [])`.
+**In tests**, stand in for `IViewFactory` and return `new ComponentView("Article", new Props("{}"u8.ToArray()), [])`.
 
 **Component names** come from `options.ComponentName` and `options.TeaserName`. **Link visibility** is decided by
 `IContentVisibility`; register your own before calling `AddBarebone` to replace it.
@@ -183,7 +184,7 @@ Add [Neoteric.Barebone.Node](src/Neoteric.Barebone.Node/README.md):
 builder.Services.AddBareboneNode(options => options.Entry = "ClientApp/dist/entry-server.js");
 ```
 
-Or register an `IReactServerRenderer` of your own. If it fails, or takes longer than `options.ServerRenderTimeout`, the browser
+Or register an `IServerRenderer` of your own. If it fails, or takes longer than `options.ServerRenderTimeout`, the browser
 renders instead.
 
 ## Style sheets
@@ -195,10 +196,10 @@ the same element collects them, and the layout, which runs after the page, looks
 ```csharp
 public class UsedComponents : HashSet<string>; // builder.Services.AddScoped<UsedComponents>();
 
-[HtmlTargetElement("react-view", Attributes = "view")]
+[HtmlTargetElement("component-view", Attributes = "view")]
 public class UsedComponentsTagHelper(UsedComponents used) : TagHelper
 {
-    public required ReactView View { get; set; }
+    public required ComponentView View { get; set; }
 
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
@@ -210,14 +211,14 @@ public class UsedComponentsTagHelper(UsedComponents used) : TagHelper
 
 ## Blocks in rich text
 
-They are written as `<react-island data-component="HeroBlock" data-props="{...}">`, for the front end to replace with real
+They are written as `<component-island data-component="HeroBlock" data-props="{...}">`, for the front end to replace with real
 components. That way the page is rendered on the server once, not once per block, and the blocks hydrate. With
 html-react-parser:
 
 ```tsx
 parse(html, {
     replace: node => {
-        if (!(node instanceof Element) || node.name !== 'react-island') return;
+        if (!(node instanceof Element) || node.name !== 'component-island') return;
         const Component = components[node.attribs['data-component']];
         return <Component {...JSON.parse(node.attribs['data-props'])} />;
     }

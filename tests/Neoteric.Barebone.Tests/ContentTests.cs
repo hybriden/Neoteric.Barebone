@@ -91,7 +91,7 @@ public class ContentTests
     {
         var site = new Site(options => options.OmitNulls = true);
 
-        var props = site.Services.GetRequiredService<IReactViewFactory>()
+        var props = site.Services.GetRequiredService<IViewFactory>()
             .Create("X", new { A = (string?)null, B = "b", C = (int?)null, D = (string[]?)null, E = new { F = (string?)null }, G = new Dictionary<string, string?> { ["h"] = null, ["i"] = "i" } }).Props;
 
         Assert.Equal("""{"b":"b","d":[],"e":{},"g":{"i":"i"}}""", props.ToString());
@@ -102,7 +102,7 @@ public class ContentTests
     {
         var model = new { Dictionary = new Dictionary<string, int> { ["a"] = 1 }, Pairs = new KeyValuePair<string, int>[] { new("a", 1), new("a", 2) } };
 
-        var props = _site.Services.GetRequiredService<IReactViewFactory>().Create("X", model).Props;
+        var props = _site.Services.GetRequiredService<IViewFactory>().Create("X", model).Props;
 
         Assert.Equal("""{"dictionary":{"a":1},"pairs":[{"key":"a","value":1},{"key":"a","value":2}]}""", props.ToString());
     }
@@ -110,7 +110,7 @@ public class ContentTests
     [Fact]
     public void A_type_can_name_its_own_converter()
     {
-        var props = _site.Services.GetRequiredService<IReactViewFactory>().Create("X", new { Texts = new Texts<Teaser>("t:") }).Props;
+        var props = _site.Services.GetRequiredService<IViewFactory>().Create("X", new { Texts = new Texts<Teaser>("t:") }).Props;
 
         Assert.Equal("""{"texts":{"Title":"t:Title","Kind":"t:Kind"}}""", props.ToString());
     }
@@ -262,7 +262,7 @@ public class ContentTests
     {
         _site.Add(Site.Page<PlainPage>(7));
 
-        var view = _site.Services.GetRequiredService<IReactViewFactory>()
+        var view = _site.Services.GetRequiredService<IViewFactory>()
             .Create("Header", new Stats(3, new ContentReference(7)));
 
         Assert.Equal("Header", view.Component);
@@ -272,7 +272,7 @@ public class ContentTests
     [Fact]
     public void Dictionary_keys_can_be_anything_with_one_obvious_text()
     {
-        var props = _site.Services.GetRequiredService<IReactViewFactory>().Create("Keys", new
+        var props = _site.Services.GetRequiredService<IViewFactory>().Create("Keys", new
         {
             Ids = new Dictionary<Guid, string> { [Guid.Empty] = "a" },
             Years = new Dictionary<int, string> { [2026] = "b" },
@@ -292,7 +292,7 @@ public class ContentTests
         _site.Services.GetRequiredService<RequestState>().Extra = 10;
 
         var json = await _site.RenderAsync(page);
-        var view = await other.ServiceProvider.GetRequiredService<IReactViewFactory>().CreateAsync(page);
+        var view = await other.ServiceProvider.GetRequiredService<IViewFactory>().CreateAsync(page);
 
         Assert.Equal(13, json.GetProperty("stats").GetProperty("wordCount").GetInt32());
         Assert.Contains("\"wordCount\":3", view.Props.ToString(), StringComparison.Ordinal);
@@ -349,9 +349,9 @@ public class ContentTests
         public List<Node> Children { get; } = [];
     }
 
-    private static JsonElement Parse(ReactProps props) => JsonSerializer.Deserialize<JsonElement>(props.Utf8Json.Span);
+    private static JsonElement Parse(Props props) => JsonSerializer.Deserialize<JsonElement>(props.Utf8Json.Span);
 
-    private static void AssertJson(string expected, ReactProps actual) => AssertJson(expected, Parse(actual));
+    private static void AssertJson(string expected, Props actual) => AssertJson(expected, Parse(actual));
 
     private static void AssertJson(string expected, JsonElement actual) =>
         Assert.True(JsonElement.DeepEquals(JsonSerializer.Deserialize<JsonElement>(expected), actual), actual.ToString());

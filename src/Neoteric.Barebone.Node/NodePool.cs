@@ -24,7 +24,7 @@ internal sealed class NodePool(NodeOptions options, IHostEnvironment environment
     private bool IsAvailable => Volatile.Read(ref _available) > 0 && !_stopping.IsCancellationRequested;
 
     /// <summary>Renders a component, or returns <c>null</c> if that is better left to the browser.</summary>
-    public async Task<string?> RenderAsync(ReactView view)
+    public async Task<string?> RenderAsync(ComponentView view)
     {
         if (!IsAvailable)
             return null;

@@ -82,7 +82,7 @@ internal sealed class NodeProcess : IDisposable
     /// <exception cref="NodeRenderException">The component failed. The process is fine.</exception>
     /// <exception cref="TimeoutException">The component took too long. The process is gone.</exception>
     /// <exception cref="IOException">The process died.</exception>
-    public string Render(ReactView view, TimeSpan timeout)
+    public string Render(ComponentView view, TimeSpan timeout)
     {
         var props = view.Props.Utf8Json.Span;
         var componentLength = Encoding.UTF8.GetByteCount(view.Component);

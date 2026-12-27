@@ -10,7 +10,7 @@ namespace Neoteric.Barebone;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Adds <see cref="IReactViewFactory"/>, along with the extensions, teasers and page context found in
+    /// Adds <see cref="IViewFactory"/>, along with the extensions, teasers and page context found in
     /// <see cref="BareboneOptions.Assemblies"/>.
     /// </summary>
     /// <param name="services">The services to add to.</param>
@@ -42,7 +42,7 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<CmsBridge>();
         services.TryAddScoped<LinkResolver>();
         services.TryAddScoped<IContentVisibility, ContentVisibility>();
-        services.TryAddScoped<IReactViewFactory, ReactViewFactory>();
+        services.TryAddScoped<IViewFactory, ViewFactory>();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, BareboneStartup>());
 
         return services;

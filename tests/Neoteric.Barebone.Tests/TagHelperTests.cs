@@ -9,19 +9,19 @@ namespace Neoteric.Barebone.Tests;
 
 public class TagHelperTests
 {
-    private readonly IReactServerRenderer _renderer = Substitute.For<IReactServerRenderer>();
+    private readonly IServerRenderer _renderer = Substitute.For<IServerRenderer>();
 
     private async Task<string> RenderAsync(CancellationToken aborted = default)
     {
         var view = await new Site().ViewAsync(new HeroBlock { Title = "</script>ø" + new string('x', 10_000) });
-        var helper = new ReactViewTagHelper(
-            new BareboneOptions { ServerRenderTimeout = TimeSpan.FromMilliseconds(50) }, NullLogger<ReactViewTagHelper>.Instance, _renderer)
+        var helper = new ComponentViewTagHelper(
+            new BareboneOptions { ServerRenderTimeout = TimeSpan.FromMilliseconds(50) }, NullLogger<ComponentViewTagHelper>.Instance, _renderer)
         {
             View = view,
             Tag = "main",
             ViewContext = new ViewContext { HttpContext = new DefaultHttpContext { RequestAborted = aborted } }
         };
-        var output = new TagHelperOutput("react-view", [], (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent()));
+        var output = new TagHelperOutput("component-view", [], (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent()));
 
         await helper.ProcessAsync(new TagHelperContext([], new Dictionary<object, object>(), "id"), output);
 
@@ -37,7 +37,7 @@ public class TagHelperTests
 
         var html = await RenderAsync();
 
-        Assert.StartsWith("""<main data-react-component="HeroBlock" data-react-server=""><h1>Hi</h1></main><script type="application/json">{"title":"\u003c/script>øxxx""", html, StringComparison.Ordinal);
+        Assert.StartsWith("""<main data-view="HeroBlock" data-view-server=""><h1>Hi</h1></main><script type="application/json">{"title":"\u003c/script>øxxx""", html, StringComparison.Ordinal);
         Assert.EndsWith("}</script>", html, StringComparison.Ordinal);
         Assert.Equal(html.LastIndexOf("</script>", StringComparison.Ordinal), html.IndexOf("</script>", StringComparison.Ordinal));
     }
@@ -46,14 +46,14 @@ public class TagHelperTests
     public async Task Leaves_the_component_to_the_browser_when_the_renderer_fails()
     {
         _renderer.RenderAsync(default!, default).ReturnsForAnyArgs<Task<string?>>(_ => throw new InvalidOperationException("Boom"));
-        Assert.StartsWith("""<main data-react-component="HeroBlock"></main>""", await RenderAsync(), StringComparison.Ordinal);
+        Assert.StartsWith("""<main data-view="HeroBlock"></main>""", await RenderAsync(), StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task Does_not_wait_for_a_renderer_that_ignores_the_timeout()
     {
         _renderer.RenderAsync(default!, default).ReturnsForAnyArgs(new TaskCompletionSource<string?>().Task);
-        Assert.StartsWith("""<main data-react-component="HeroBlock"></main>""", await RenderAsync(), StringComparison.Ordinal);
+        Assert.StartsWith("""<main data-view="HeroBlock"></main>""", await RenderAsync(), StringComparison.Ordinal);
     }
 
     [Fact]

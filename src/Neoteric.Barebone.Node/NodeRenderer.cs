@@ -5,7 +5,7 @@ using Microsoft.Extensions.Caching.Memory;
 namespace Neoteric.Barebone.Node;
 
 /// <summary>Renders components in Node, remembering the result if there is a cache.</summary>
-internal sealed class NodeRenderer(NodePool pool, NodeOptions options) : IReactServerRenderer, IDisposable
+internal sealed class NodeRenderer(NodePool pool, NodeOptions options) : IServerRenderer, IDisposable
 {
     private readonly MemoryCache? _cache = options.CacheMegabytes > 0
         ? new MemoryCache(new MemoryCacheOptions { SizeLimit = options.CacheMegabytes * 1024L * 1024L })
@@ -13,7 +13,7 @@ internal sealed class NodeRenderer(NodePool pool, NodeOptions options) : IReactS
 
     private readonly ConcurrentDictionary<CacheKey, Lazy<Task<string?>>> _rendering = [];
 
-    public Task<string?> RenderAsync(ReactView view, CancellationToken cancellationToken)
+    public Task<string?> RenderAsync(ComponentView view, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(view);
 
@@ -31,7 +31,7 @@ internal sealed class NodeRenderer(NodePool pool, NodeOptions options) : IReactS
 
     public void Dispose() => _cache?.Dispose();
 
-    private async Task<string?> RenderAndStoreAsync(MemoryCache cache, CacheKey key, ReactView view)
+    private async Task<string?> RenderAndStoreAsync(MemoryCache cache, CacheKey key, ComponentView view)
     {
         try
         {
@@ -60,7 +60,7 @@ internal sealed class NodeRenderer(NodePool pool, NodeOptions options) : IReactS
     /// </remarks>
     private readonly record struct CacheKey(string Component, UInt128 High, UInt128 Low)
     {
-        public static CacheKey For(ReactView view)
+        public static CacheKey For(ComponentView view)
         {
             Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
             SHA256.HashData(view.Props.Utf8Json.Span, hash);

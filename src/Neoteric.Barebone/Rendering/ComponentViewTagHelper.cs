@@ -11,17 +11,17 @@ using Neoteric.Barebone.Json;
 namespace Neoteric.Barebone;
 
 /// <summary>
-/// Renders a <see cref="ReactView"/> as an element for React to mount in, followed by a script element with the props.
+/// Renders a <see cref="ComponentView"/> as an element for the front end to mount in, followed by a script element with the props.
 /// </summary>
 /// <param name="options">The options.</param>
 /// <param name="logger">The logger.</param>
 /// <param name="renderer">Renders on the server, if registered.</param>
-[HtmlTargetElement("react-view", Attributes = "view")]
-public sealed class ReactViewTagHelper(
-    BareboneOptions options, ILogger<ReactViewTagHelper> logger, IReactServerRenderer? renderer = null) : TagHelper
+[HtmlTargetElement("component-view", Attributes = "view")]
+public sealed class ComponentViewTagHelper(
+    BareboneOptions options, ILogger<ComponentViewTagHelper> logger, IServerRenderer? renderer = null) : TagHelper
 {
     /// <summary>The view to render.</summary>
-    public required ReactView View { get; set; }
+    public required ComponentView View { get; set; }
 
     /// <summary>The element to render it in.</summary>
     public string Tag { get; set; } = "div";
@@ -43,11 +43,11 @@ public sealed class ReactViewTagHelper(
 
         output.TagName = Tag;
         output.TagMode = TagMode.StartTagAndEndTag;
-        output.Attributes.SetAttribute("data-react-component", View.Component);
+        output.Attributes.SetAttribute("data-view", View.Component);
 
         if (!string.IsNullOrEmpty(html))
         {
-            output.Attributes.SetAttribute("data-react-server", "");
+            output.Attributes.SetAttribute("data-view-server", "");
             output.Content.SetHtmlContent(html);
         }
 
@@ -57,7 +57,7 @@ public sealed class ReactViewTagHelper(
             .AppendHtml("</script>");
     }
 
-    private async Task<string?> RenderAsync(IReactServerRenderer renderer)
+    private async Task<string?> RenderAsync(IServerRenderer renderer)
     {
         var aborted = ViewContext.HttpContext.RequestAborted;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(aborted);
@@ -84,7 +84,7 @@ public sealed class ReactViewTagHelper(
     }
 
     /// <summary>Copies props to the response without first making a string of them.</summary>
-    private sealed class PropsContent(ReactProps props) : IHtmlContent
+    private sealed class PropsContent(Props props) : IHtmlContent
     {
         public void WriteTo(TextWriter writer, HtmlEncoder encoder)
         {

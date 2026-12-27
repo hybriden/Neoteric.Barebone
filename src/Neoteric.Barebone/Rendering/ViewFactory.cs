@@ -7,20 +7,20 @@ using Neoteric.Barebone.Json;
 
 namespace Neoteric.Barebone;
 
-internal sealed class ReactViewFactory(
+internal sealed class ViewFactory(
     PropsContracts contracts,
     LinkResolver links,
     CmsBridge cms,
     IServiceProvider services,
     IContextModeResolver contextMode,
     IContentLanguageAccessor currentLanguage,
-    ILogger<ReactViewFactory> logger,
-    PageContext? pageContext = null) : IReactViewFactory
+    ILogger<ViewFactory> logger,
+    PageContext? pageContext = null) : IViewFactory
 {
     public const string ContextName = "context";
     public const string ModelName = "customContent";
 
-    public async ValueTask<ReactView> CreateAsync(
+    public async ValueTask<ComponentView> CreateAsync(
         IContentData content, object? model = null, string? component = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(content);
@@ -55,10 +55,10 @@ internal sealed class ReactViewFactory(
 
         writer.WriteEndObject();
 
-        return new ReactView(component ?? contract.Component, new ReactProps(writer.Written.ToArray()), scope.Components);
+        return new ComponentView(component ?? contract.Component, new Props(writer.Written.ToArray()), scope.Components);
     }
 
-    public ReactView Create(string component, object model, CancellationToken cancellationToken = default)
+    public ComponentView Create(string component, object model, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrEmpty(component);
         ArgumentNullException.ThrowIfNull(model);
@@ -69,7 +69,7 @@ internal sealed class ReactViewFactory(
         using var writer = new PropsWriter();
         scope.Write(writer, model);
 
-        return new ReactView(component, new ReactProps(writer.Written.ToArray()), scope.Components);
+        return new ComponentView(component, new Props(writer.Written.ToArray()), scope.Components);
     }
 
     private async ValueTask<object?> CreateContextAsync(PageContext source, PageData page, CancellationToken cancellationToken)
