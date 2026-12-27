@@ -11,10 +11,10 @@ replaced for you.
 ## Getting started
 
 ```csharp
-builder.Services.AddBarebone();
-builder.Services.AddBareboneNode(options =>
+services.AddBarebone();
+services.AddBareboneNode(options =>
 {
-    options.Entry = builder.Environment.IsDevelopment() ? "ClientApp/ssr.dev.mjs" : "ClientApp/dist/entry-server.js";
+    options.Entry = environment.IsDevelopment() ? "ClientApp/ssr.dev.mjs" : "ClientApp/dist/entry-server.js";
 });
 ```
 
@@ -75,7 +75,11 @@ Set `options.Processes = 1` and a longer `options.RenderTimeout` with it, since 
 
 ### Optimizely DXP
 
-DXP installs Node if `dxpPlatformSettings.json`, in the root of the code package, asks for it:
+**Check with Optimizely first.** They have described Node on DXP for CMS 12, but as something they do not directly support. We
+have found nothing from them about CMS 13, and have not tested on DXP ourselves. If Node is missing, pages are still served and
+the browser renders them.
+
+DXP is meant to install Node when `dxpPlatformSettings.json`, in the root of the code package, asks for it:
 
 ```json
 {

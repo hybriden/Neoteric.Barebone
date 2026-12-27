@@ -44,6 +44,71 @@ export const ArticlePage = ({ heading, image, mainArea }: Cms.PageProps<Cms.Arti
 
 That is all of it. Add a property in C#, start the site, and it is in your component with the right type.
 
+## When to use it
+
+Optimizely is good at letting editors build pages. Modern front-end tools are good at making those pages a pleasure to use.
+You should not have to give up one to get the other, or spend your days on the code in between.
+
+That code is rarely hard. There is just a lot of it: a view model for every block, a mapping for every property, a type
+written twice, and a bug the day the two stop agreeing. Nobody visits a site because of it. Barebone does that part, so your
+time goes into what people see and use.
+
+**It is a good choice when**
+
+- your Optimizely site shows its own pages, and you want to build them with components
+- the same people, or people who sit close together, work on both the content types and the front end
+- pages depend on who is looking: personalization, access rights, or changes that must show the moment they are published
+- you have an existing site to improve, and would rather do it one component at a time than start over
+
+**Something else suits you better when**
+
+- the same content feeds an app, other sites or several channels
+- the front-end team needs to release without releasing the CMS, or wants all of a framework such as Next.js
+- your Razor views do the job. A site with little interaction may never need more
+- your site cannot move to .NET 10 yet
+
+### On CMS 12
+
+You do not have to wait for CMS 13 to work this way. Everything here except Visual Builder works on CMS 12, with the search
+you already have and without Graph. Your content types, controllers and editors carry on as before.
+
+It is also a calm way to prepare. Barebone has the same API on both versions, so when you do upgrade, you change the package
+version and your components come along. So do teasers and extensions, unless they use a part of the CMS that has changed.
+You get the benefit now, not after the upgrade.
+
+The one thing to sort out first is .NET 10. [CMS 12 supports it](https://docs.optimizely.com/cms-12/docs/system-requirements-for-optimizely),
+and Microsoft ended support for .NET 8 in November 2026, so it is a move worth making anyway.
+
+### On CMS 13
+
+Pages work the same way, and so do experiences from Visual Builder. Neither needs Graph. Search & Navigation is gone, though,
+so search needs Graph or another provider. Content Manager, external content, DAM assets, content variations and AI on site
+content need Graph as well. Many sites will therefore want both.
+
+### And Optimizely Graph?
+
+It is not one or the other. The question is who puts the page together.
+
+**If the CMS does, use Barebone for the pages**, and Graph, if you have it, for what it is good at: search, large listings and
+content from other systems. The content of a page is already in the CMS, so there is no copy to wait for and no query to write.
+Personalization works as editors expect. On CMS 13, it [does not on headless sites](https://docs.optimizely.com/cms-13/docs/audiences).
+Search results can be [sent to a component](#send-data-from-a-controller) like any other data, wherever they come from.
+
+**If another application does, use Graph for all of it.** That is a good way to build when you need several channels or
+independent teams. You take on a second application to run, and get the freedom that comes with it.
+
+On CMS 12, Graph is an add-on, and its queries change with CMS 13. Unless you need it today, Optimizely's advice is to
+[wait with Graph until you upgrade](https://docs.optimizely.com/cms-13/docs/faqs-for-cms-13). Your pages do not have to wait with it.
+
+Optimizely says its focus is on a more decoupled architecture, but also that it has
+[no plans to drop MVC or Razor](https://docs.optimizely.com/cms-13/docs/faqs-for-cms-13), which is what Barebone builds on. And
+if you do move to a separate front end one day, components that only take props are the easiest part to bring along.
+
+### Not sure?
+
+Try it on one component, such as the header. It takes a few lines, the rest of the site stays as it is, and you will soon know
+whether it suits you.
+
 ## Why you will like it
 
 - **Nothing to map.** Links become URLs, content areas become typed lists, rich text becomes clean HTML. Blocks inside
@@ -54,12 +119,13 @@ That is all of it. Add a property in C#, start the site, and it is in your compo
 - **Safe by default.** Unpublished pages, content the visitor may not read and links that would end in a 404 are left out
   before they reach the browser.
 - **Hard to break.** If one property or block fails, it is logged and left out. The rest of the page is still shown.
-- **Editors keep their tools.** On-page editing, personalization, display options and Visual Builder are supported.
+- **Editors keep their tools.** Personalization, display options and Visual Builder are supported, and components can be
+  marked for on-page editing, which CMS 13 has off by default.
 - **Your front end, your choice.** The output is plain JSON and HTML, with no ties to a framework. The examples
   use React, which is also the one we have tested.
 - **CMS 12 and CMS 13 with the same API.** Upgrade the CMS without rewriting how you render it.
 
-## Use it for
+## What you can do with it
 
 | You want to | Barebone gives you |
 |---|---|
@@ -69,9 +135,6 @@ That is all of it. Add a property in C#, start the site, and it is in your compo
 | Handle traffic peaks | Fast conversion, an HTML cache, and a fallback to the browser when the server is busy |
 | Stop front-end bugs caused by content model changes | [Generated types](#generated-typescript) that fail the build instead of the page |
 | Get ready for CMS 13 and Visual Builder | The same code on both versions, and [compositions as a tree](#visual-builder-cms-13) |
-
-It is made for components that are served by the CMS site itself. If your front end is a separate application that fetches
-content over an API, a delivery API such as Optimizely Graph is a better fit.
 
 ## Performance
 
@@ -102,25 +165,37 @@ the load generator on the same PC. Your own numbers will differ, so measure.</su
 
 | CMS | Version |
 |---|---|
-| 12.22.4 or later | `12.x` |
+| 12.22.4 or later (Optimizely recommends 12.24.0 or later on .NET 10) | `12.x` |
 | 13.0.2 or later | `13.x` |
 
 ```
 dotnet add package Neoteric.Barebone --version 12.*
 ```
 
-The packages have been submitted to Optimizely's own NuGet feed, `https://api.nuget.optimizely.com/v3/index.json`, and are
-waiting for approval. Until then, `build.ps1` builds them into `artifacts`, which you can use as a package source.
+The packages are distributed through Optimizely's own NuGet feed, `https://api.nuget.optimizely.com/v3/index.json`. A new
+version shows up there once Optimizely has approved it. Until then, `build.ps1` builds it into `artifacts`, which you can use
+as a package source.
 
-**2. Register it.** The TypeScript file is written when the site starts:
+**2. Register it.** The TypeScript file is written when the site starts. On CMS 12, in `Startup.cs`:
 
 ```csharp
-builder.Services.AddBarebone(options =>
+public class Startup(IWebHostEnvironment environment)
 {
-    if (builder.Environment.IsDevelopment())
-        options.TypeScriptPath = "ClientApp/src/content.ts";
-});
+    public void ConfigureServices(IServiceCollection services)
+    {
+        // ... what you already have, such as services.AddCms()
+
+        services.AddBarebone(options =>
+        {
+            if (environment.IsDevelopment())
+                options.TypeScriptPath = "ClientApp/src/content.ts";
+        });
+    }
+}
 ```
+
+On CMS 13, the same goes in `Program.cs` if that is where you set up the site, with `builder.Services` and
+`builder.Environment`. The rest of the examples write `services` for both.
 
 If your content types are in another project than the site, add it with
 `options.Assemblies.Add(typeof(ArticlePage).Assembly)`.
@@ -333,7 +408,7 @@ Visitors and search engines get finished HTML, and your components take over in 
 [Neoteric.Barebone.Node](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md) and point it to your bundle:
 
 ```csharp
-builder.Services.AddBareboneNode(options =>
+services.AddBareboneNode(options =>
 {
     options.Entry = "ClientApp/dist/entry-server.js";
     options.CacheMegabytes = 64; // Optional: the same props are only rendered once
@@ -354,8 +429,9 @@ export function render(component: string, props: object) {
 Your views stay as they are. Node is started, watched and restarted for you, and there is no port to open. **It is kept
 apart from your site:** if a component hangs or crashes Node, the site keeps running and the browser renders it instead.
 
-It also works on Optimizely DXP, and changes show without a rebuild in development. Its
-[README](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md) covers both. Prefer something else? Register your own `IServerRenderer`.
+In development, changes show without a rebuild. The [README](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md)
+covers that, and what to check before you use it on Optimizely DXP. Without Node, everything else still works, and the browser
+does the rendering. Prefer something else? Register your own `IServerRenderer`.
 
 ### Avoid a flash of unstyled content
 
@@ -363,7 +439,7 @@ If your bundler makes one style sheet per component, link the ones the page uses
 element collects their names, and the layout, which runs after the page, looks them up in the bundler's manifest:
 
 ```csharp
-public class UsedComponents : HashSet<string>; // builder.Services.AddScoped<UsedComponents>();
+public class UsedComponents : HashSet<string>; // services.AddScoped<UsedComponents>();
 
 [HtmlTargetElement("component-view", Attributes = "view")]
 public class UsedComponentsTagHelper(UsedComponents used) : TagHelper
