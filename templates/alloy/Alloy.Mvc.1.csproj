@@ -30,6 +30,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources/Translations/**" />
     <Content Update="nuget.config" CopyToPublishDirectory="Never" />
+    <!-- So that Visual Studio shows the components. -->
+    <None Include="ClientApp/**" Exclude="ClientApp/node_modules/**;ClientApp/dist/**" />
   </ItemGroup>
 
   <!-- The components are built along with the site when it is published. While developing, Vite serves them as they are. -->
@@ -40,10 +42,17 @@
   <!-- Stops the build if a component does not fit the content, such as when a property has been renamed. -->
   <ItemGroup>
     <ClientSource Include="ClientApp/src/**;ClientApp/package.json;ClientApp/tsconfig.json" Visible="false" />
+    <!-- Without these, Visual Studio does not build when only a component has changed. -->
+    <UpToDateCheckInput Include="@(ClientSource)" Set="Client" />
+    <UpToDateCheckBuilt Include="$(IntermediateOutputPath)client.stamp" Set="Client" />
   </ItemGroup>
   <Target Name="CheckClient" AfterTargets="Build" DependsOnTargets="InstallClient" Inputs="@(ClientSource)" Outputs="$(IntermediateOutputPath)client.stamp">
     <Exec Command="npx tsc --pretty false" WorkingDirectory="ClientApp" />
     <Touch Files="$(IntermediateOutputPath)client.stamp" AlwaysCreate="true" />
+  </Target>
+  <!-- Stops the build if a content type has no component. -->
+  <Target Name="CheckComponents" AfterTargets="Build">
+    <Exec Command="node ClientApp/check-components.mjs" />
   </Target>
   <Target Name="BuildClient" BeforeTargets="ComputeFilesToPublish" DependsOnTargets="InstallClient">
     <Exec Command="npm run build" WorkingDirectory="ClientApp" />

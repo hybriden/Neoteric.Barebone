@@ -29,7 +29,7 @@
       <FromAlloy Include="$(Alloy)wwwroot/gfx/*" To="wwwroot/gfx/" />
       <FromAlloy Remove="@(FromAlloy)" Condition="Exists('$(OwnFiles)%(FromAlloy.To)%(Filename)%(Extension)')" />
 
-      <FromBarebone Include="barebone/ClientApp/ssr.dev.mjs;barebone/ClientApp/tsconfig.json;barebone/ClientApp/vite.config.ts" To="ClientApp/" />
+      <FromBarebone Include="barebone/ClientApp/check-components.mjs;barebone/ClientApp/ssr.dev.mjs;barebone/ClientApp/tsconfig.json;barebone/ClientApp/vite.config.ts" To="ClientApp/" />
       <FromBarebone Include="barebone/ClientApp/src/components.ts;barebone/ClientApp/src/entry-server.ts" To="ClientApp/src/" />
       <FromBarebone Include="barebone/nuget.config;NOTICE.txt;LICENSE-Apache-2.0.txt" To="" />
 

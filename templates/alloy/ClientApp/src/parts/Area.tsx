@@ -34,7 +34,7 @@ export function Area({ items, aside, plain }: Props) {
 const widthOf = ({ displayOption }: ContentAreaItem) => (displayOption ? [displayOption, columns[displayOption]] : []);
 
 function typeClass(item: ContentAreaItem) {
-    return item.componentName === "PageTeaser" || item.componentName === "ContactTeaser"
+    return "pageType" in item.content
         ? `${item.content.pageType.toLowerCase()} teaserblock`
         : item.componentName.toLowerCase();
 }

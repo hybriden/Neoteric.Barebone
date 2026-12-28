@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json.schemastore.org/ide.host",
+  "order": 110,
+  "symbolInfo": [
+    {
+      "id": "cms",
+      "name": {
+        "text": "Optimizely CMS"
+      },
+      "isVisible": true
+    }
+  ]
+}

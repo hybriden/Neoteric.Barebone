@@ -60,7 +60,7 @@ dotnet run
 ```
 
 This gives you a CMS 13 site with React, server rendering and a few pages. For CMS 12, add `--cms 12` to the second line. The name you
-give the site is also used for its namespace and its database, which is created the first time it starts, using SQL Server LocalDB.
+give the site is also its namespace. It gets its own database the first time it starts, using SQL Server LocalDB.
 
 Open https://localhost:5000 and create your user at `/Util/Register`. Sign in at `/Optimizely/CMS`, or `/episerver/cms` on CMS 12.
 
@@ -567,7 +567,8 @@ You can put the props in a `<script>` element as they are. If you put them in an
 | `Assets.BaseUrl` | `/dist/` | Where the built files are served from |
 | `Assets.DevServer` | Off | Uses Vite's development server instead |
 | `ServerRenderTimeout` | 5 s | How long to wait before leaving a component to the browser |
-| `ComponentName`, `TeaserName` | The type's name | How components are named |
+| `ComponentName` | The type's name | The component for a content type |
+| `TeaserName` | `ArticlePage` becomes `ArticleTeaser` | The component for a page in a content area |
 
 `IContentVisibility` decides what a visitor can see. To change the rules, register your own before you call `AddBarebone`.
 

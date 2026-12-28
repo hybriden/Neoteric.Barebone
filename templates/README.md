@@ -13,7 +13,9 @@ Open https://localhost:5000. Create your user at `/Util/Register`, and sign in a
 
 For CMS 12, use `dotnet new barebone -n MySite --cms 12`, and sign in at `/episerver/cms`.
 
-The name you give the site is also used for its namespace and its database.
+The name you give the site is also used for its namespace, and for its database along with the time you made it.
+
+In Visual Studio, the templates are under *Create a new project* once installed, with the CMS version as a choice.
 
 You need .NET 10, Node 22.12 or later, and SQL Server LocalDB. For another SQL Server, change the connection string in
 `appsettings.Development.json` before the first start.
@@ -58,6 +60,8 @@ Parts of this template come from Alloy, under the Apache License 2.0. See `NOTIC
 ## Working with it
 
 - **A new content type:** add the class, build, and write a component with the same name. There is nothing to register.
+- **A forgotten component** stops the build too. If a type is not meant to be shown, add it to `withoutComponent` in
+  `ClientApp/package.json`.
 - **A renamed property** stops the build until the components that use it are changed too.
 - **A change to a component** shows at once, in the browser and in the editor. The site starts Vite itself.
 - **Publishing:** `dotnet publish` builds the components too. The server needs Node to render them. Without it, the browser does.

@@ -5,6 +5,7 @@
   "scripts": {
     "build": "tsc && vite build && vite build --ssr src/entry-server.ts"
   },
+  "withoutComponent": ["StartTeaser", "ExperienceTeaser"],
   "dependencies": {
     "neoteric-barebone-react": "^0.1.1",
     "react": "^19.3.1",

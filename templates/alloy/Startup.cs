@@ -38,8 +38,12 @@ public class Startup(IWebHostEnvironment environment)
 
         services.AddBarebone(options =>
         {
-            // The component for a page in a content area.
-            options.TeaserName = type => type == typeof(ContactPage) ? "ContactTeaser" : "PageTeaser";
+            // The component for a page in a content area. For one of its own, add the type here, and a teaser in Props/Pages.cs.
+            var byName = options.TeaserName;
+            options.TeaserName = type =>
+                type.IsAssignableTo(typeof(ContactPage)) ? "ContactTeaser"
+                : type.IsAssignableTo(typeof(SitePageData)) ? "PageTeaser"
+                : byName(type);
             options.AddTypeScriptModel<Controllers.BlockPreview>();
 
             if (environment.IsDevelopment())

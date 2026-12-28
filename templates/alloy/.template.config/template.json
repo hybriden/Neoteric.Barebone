@@ -10,9 +10,17 @@
   "preferNameDirectory": true,
   "tags": { "language": "C#", "type": "project" },
   "symbols": {
+    "created": {
+      "type": "generated",
+      "generator": "now",
+      "parameters": { "format": "yyyyMMddHHmmss" },
+      "description": "Keeps a new site away from the database of an older one with the same name.",
+      "replaces": "CREATED"
+    },
     "cms": {
       "type": "parameter",
       "datatype": "choice",
+      "displayName": "Optimizely CMS",
       "description": "The version of Optimizely CMS.",
       "defaultValue": "13",
       "choices": [
