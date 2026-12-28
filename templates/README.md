@@ -70,4 +70,4 @@ Parts of this template come from Alloy, under the Apache License 2.0. See `NOTIC
 - **In production,** set the connection string `EPiServerDB`. The database, the first content and `/Util/Register` are only made for
   development, so create them there first, or bring your own.
 
-[More about Neoteric.Barebone](https://github.com/hybriden/Neoteric.Barebone)
+[More about Neoteric.Barebone](https://github.com/neoteric-labs/Neoteric.Barebone)

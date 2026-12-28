@@ -56,7 +56,7 @@ The output is an ES module, so `ClientApp/package.json`, with `"type": "module"`
 ### Development
 
 This entry renders the source through Vite, so changes show on the next request. With React, `createDevRender` in
-[neoteric-barebone-react](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.React/README.md) does the same,
+[neoteric-barebone-react](https://github.com/neoteric-labs/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.React/README.md) does the same,
 and serves the browser too.
 
 ```js

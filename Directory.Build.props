@@ -26,8 +26,8 @@
     <Copyright>Copyright (c) 2026 Hans Christian Thjømøe, Neoteric</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageIcon>icon.png</PackageIcon>
-    <PackageProjectUrl>https://github.com/hybriden/Neoteric.Barebone</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/hybriden/Neoteric.Barebone</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/neoteric-labs/Neoteric.Barebone</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/neoteric-labs/Neoteric.Barebone</RepositoryUrl>
     <PackageTags>Optimizely;OptimizelyCMS;CMS$(CmsVersion);components;TypeScript;SSR;React</PackageTags>
   </PropertyGroup>
   <ItemGroup>

@@ -33,7 +33,7 @@ export const ArticlePage = ({ heading, image, mainArea }: Cms.PageProps<Cms.Arti
 
 Barebone converts the content to props, and generates `content.ts` from your C# classes when you build:
 
-![You write a content type in C# and a component in TypeScript. Barebone writes the types when you build, and sends the content as props every time a page is shown.](https://raw.githubusercontent.com/hybriden/Neoteric.Barebone/main/docs/what-you-write.svg)
+![You write a content type in C# and a component in TypeScript. Barebone writes the types when you build, and sends the content as props every time a page is shown.](https://raw.githubusercontent.com/neoteric-labs/Neoteric.Barebone/main/docs/what-you-write.svg)
 
 Some of what you get:
 
@@ -97,11 +97,11 @@ source.</sub>
 
 ### Adding a property
 
-![1. Add the property to the content type in C#. 2. Build, and Barebone updates content.ts. 3. Use it in the component.](https://raw.githubusercontent.com/hybriden/Neoteric.Barebone/main/docs/add-a-property.svg)
+![1. Add the property to the content type in C#. 2. Build, and Barebone updates content.ts. 3. Use it in the component.](https://raw.githubusercontent.com/neoteric-labs/Neoteric.Barebone/main/docs/add-a-property.svg)
 
 ### Showing a page
 
-![The CMS finds the page, Barebone makes the props, Node turns them into HTML, and the browser shows the page. Without Node, or when it is busy, the browser renders the components instead.](https://raw.githubusercontent.com/hybriden/Neoteric.Barebone/main/docs/page-visit.svg)
+![The CMS finds the page, Barebone makes the props, Node turns them into HTML, and the browser shows the page. Without Node, or when it is busy, the browser renders the components instead.](https://raw.githubusercontent.com/neoteric-labs/Neoteric.Barebone/main/docs/page-visit.svg)
 
 Barebone runs inside your CMS site, so you don't have an API to maintain or a second application to host. You only need Node on the
 server if you want [server rendering](#server-side-rendering). Barebone starts the Node processes and restarts them if they crash.
@@ -228,7 +228,7 @@ public class DefaultPageController(IViewFactory views) : PageController<PageData
 ```
 
 **4. Start your components** in the browser with
-[neoteric-barebone-react](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.React/README.md). It finds them by
+[neoteric-barebone-react](https://github.com/neoteric-labs/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.React/README.md). It finds them by
 file name and loads the ones the page uses. It also has components for content areas, rich text and Visual Builder.
 
 ```ts
@@ -502,7 +502,7 @@ new ComponentView("ArticlePage", new Props("{}"u8.ToArray()), []);
 ## Server-side rendering
 
 With server rendering, visitors and search engines get finished HTML, and your components take over once the script has loaded. Install
-[Neoteric.Barebone.Node](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md) and give it the path
+[Neoteric.Barebone.Node](https://github.com/neoteric-labs/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md) and give it the path
 to your bundle:
 
 ```csharp
@@ -528,7 +528,7 @@ You don't change any views. Barebone starts Node, watches it and restarts it, an
 hangs or crashes Node, your site keeps running and the browser renders the component.
 
 During development you see changes without rebuilding. The
-[Node README](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md) explains how, and lists what to
+[Node README](https://github.com/neoteric-labs/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md) explains how, and lists what to
 check before you run this on Optimizely DXP. If you would rather render with something else, register your own `IServerRenderer`.
 
 ## Visual Builder (CMS 13)
@@ -624,4 +624,4 @@ You can put the props in a `<script>` element as they are. If you put them in an
 
 ## Licence
 
-[MIT](https://github.com/hybriden/Neoteric.Barebone/blob/main/LICENSE). Made by [Hans Christian Thjømøe](https://github.com/hybriden) at Neoteric.
+[MIT](https://github.com/neoteric-labs/Neoteric.Barebone/blob/main/LICENSE). Made by [Hans Christian Thjømøe](https://github.com/hybriden) at Neoteric.

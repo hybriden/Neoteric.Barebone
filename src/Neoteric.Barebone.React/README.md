@@ -1,10 +1,10 @@
 # neoteric-barebone-react
 
-React for [Neoteric.Barebone](https://github.com/hybriden/Neoteric.Barebone). Make a component with the same name as your
+React for [Neoteric.Barebone](https://github.com/neoteric-labs/Neoteric.Barebone). Make a component with the same name as your
 content type, and it is on the page. There is nothing to register.
 
 Starting from scratch? `dotnet new barebone` gives you a site where all of this is done. See
-[Start a new site](https://github.com/hybriden/Neoteric.Barebone#start-a-new-site).
+[Start a new site](https://github.com/neoteric-labs/Neoteric.Barebone#start-a-new-site).
 
 ## Getting started
 
@@ -140,7 +140,7 @@ let editors click on what they want to change. There is nothing to set up, and i
 
 ## Server-side rendering
 
-With [Neoteric.Barebone.Node](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md),
+With [Neoteric.Barebone.Node](https://github.com/neoteric-labs/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md),
 this is the whole entry:
 
 ```ts

@@ -6,7 +6,7 @@
   "author": "Hans Christian Thjømøe",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hybriden/Neoteric.Barebone.git",
+    "url": "git+https://github.com/neoteric-labs/Neoteric.Barebone.git",
     "directory": "src/Neoteric.Barebone.React"
   },
   "files": [
