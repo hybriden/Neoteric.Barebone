@@ -579,4 +579,4 @@ You can put the props in a `<script>` element as they are. If you put them in an
 
 ## Licence
 
-[MIT](https://github.com/hybriden/Neoteric.Barebone/blob/main/LICENSE)
+[MIT](https://github.com/hybriden/Neoteric.Barebone/blob/main/LICENSE). Made by [Hans Christian Thjømøe](https://github.com/hybriden) at Neoteric.

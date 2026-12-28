@@ -1,6 +1,6 @@
 {
   "$schema": "http://json.schemastore.org/template",
-  "author": "Neoteric",
+  "author": "Hans Christian Thjømøe, Neoteric",
   "classifications": ["Web", "CMS", "Optimizely", "React"],
   "identity": "Neoteric.Barebone.Alloy",
   "name": "Optimizely Alloy with React components",

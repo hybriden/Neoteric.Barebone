@@ -22,8 +22,8 @@
     <AnalysisLevel>latest-recommended</AnalysisLevel>
   </PropertyGroup>
   <PropertyGroup>
-    <Authors>Neoteric</Authors>
-    <Copyright>Copyright (c) 2026 Neoteric</Copyright>
+    <Authors>Hans Christian Thjømøe;Neoteric</Authors>
+    <Copyright>Copyright (c) 2026 Hans Christian Thjømøe, Neoteric</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/hybriden/Neoteric.Barebone</PackageProjectUrl>
     <RepositoryUrl>https://github.com/hybriden/Neoteric.Barebone</RepositoryUrl>

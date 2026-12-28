@@ -3,7 +3,7 @@
   "version": "0.1.1",
   "description": "React for Neoteric.Barebone: finds your components, starts them, and renders content areas, rich text and Visual Builder.",
   "license": "MIT",
-  "author": "Neoteric",
+  "author": "Hans Christian Thjømøe",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/hybriden/Neoteric.Barebone.git",
