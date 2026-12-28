@@ -2,7 +2,6 @@ using System.Globalization;
 using Alloy.Mvc._1.Models.Pages;
 using EPiServer.Filters;
 using EPiServer.ServiceLocation;
-using EPiServer.Shell.Configuration;
 
 namespace Alloy.Mvc._1.Business;
 
@@ -96,7 +95,7 @@ public class ContentLocator(
 
         if (ContentReference.IsNullOrEmpty(contactsRootPageLink))
         {
-            throw new MissingConfigurationException("No contact page root specified in site settings, unable to retrieve contact pages");
+            return [];
         }
 
         return contentLoader.GetChildren<ContactPage>(contactsRootPageLink).OrderBy(p => p.Name);

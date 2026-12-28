@@ -4,7 +4,7 @@ import { MaybeLink } from "../parts/MaybeLink";
 
 type Props = PageTeaserProps & Placement & { contentUrl: string | null };
 
-export function PageTeaser({ name, text, image, hasTemplate, contentUrl, ...placement }: Props) {
+export function PageTeaser({ name, text, image, hasTemplate, target, contentUrl, ...placement }: Props) {
     const href = hasTemplate ? contentUrl : null;
     const words = (
         <>
@@ -20,7 +20,7 @@ export function PageTeaser({ name, text, image, hasTemplate, contentUrl, ...plac
                     <img className="pb-3 pb-lg-0" src={image ?? undefined} alt="" />
                 </div>
                 <div className="col-sm-12 col-lg-6">
-                    <MaybeLink href={href} title={name}>
+                    <MaybeLink href={href} title={name} target={target}>
                         {words}
                     </MaybeLink>
                 </div>
@@ -28,7 +28,7 @@ export function PageTeaser({ name, text, image, hasTemplate, contentUrl, ...plac
         </div>
     ) : (
         <div>
-            <MaybeLink href={href} title={name}>
+            <MaybeLink href={href} title={name} target={target}>
                 <div className="img-wrapper mb-3">{image && <img src={image} alt="" />}</div>
                 {words}
             </MaybeLink>

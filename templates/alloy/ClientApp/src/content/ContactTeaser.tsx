@@ -7,12 +7,16 @@ export function ContactTeaser({ name, text, image, email, phone }: ContactTeaser
             <h2>{name}</h2>
             <p>{text}</p>
             <p>
-                <a className="d-block" href={`mailto:${email}`}>
-                    {email}
-                </a>{" "}
-                <a className="d-block" href={`tel:${phone}`}>
-                    {phone}
-                </a>
+                {email && (
+                    <a className="d-block" href={`mailto:${email}`}>
+                        {email}
+                    </a>
+                )}{" "}
+                {phone && (
+                    <a className="d-block" href={`tel:${phone}`}>
+                        {phone}
+                    </a>
+                )}
             </p>
         </div>
     );

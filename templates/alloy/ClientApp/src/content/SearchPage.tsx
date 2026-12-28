@@ -12,7 +12,8 @@ export function SearchPage(page: PageProps<Page>) {
                 <div className="col-12 col-md-8 col-lg-9">
                     <form>
                         <input type="search" name="q" defaultValue={form.query ?? ""} aria-label={form.button} />{" "}
-                        <button className="btn btn-primary">{form.button}</button>
+                        {/* Remove "disabled" when you have a search service. See SearchFormOfPage. */}
+                        <button className="btn btn-primary" disabled>{form.button}</button>
                     </form>
                     {ope && <p className="alert alert-info mt-3">{form.message}</p>}
                 </div>

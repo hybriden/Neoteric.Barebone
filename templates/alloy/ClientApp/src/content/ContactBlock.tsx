@@ -13,7 +13,7 @@ export function ContactBlock({ image, heading, contact, linkUrl, linkText, ope }
                         <br />
                         {contact.phoneLabel}: {contact.phone}
                         <br />
-                        {contact.emailLabel}: <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                        {contact.emailLabel}: {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
                     </p>
                 )}
             </div>

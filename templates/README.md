@@ -26,7 +26,7 @@ cd MyAlloy
 dotnet run
 ```
 
-For CMS 12, add `--cms 12` to the first line.
+For CMS 12, add `--cms 12` to the first line. Create your user and sign in as above.
 
 You get Alloy's content types, demo content and styles. Every page and block has a component, and so do the header, menus and footer.
 Two small controllers and five short Razor files replace Alloy's own controllers, views, view models and view components. Its mobile

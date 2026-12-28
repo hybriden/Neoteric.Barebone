@@ -4,7 +4,7 @@ import type { ButtonBlock as Props } from "../content";
 export function ButtonBlock({ buttonText, buttonLink, ope }: Props) {
     return (
         <a className="btn btn-primary" title={buttonText ?? undefined} href={buttonLink ?? undefined} {...editable(ope, "ButtonText")}>
-            {buttonText}
+            {buttonText || "Button Text"}
         </a>
     );
 }

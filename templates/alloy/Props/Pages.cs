@@ -1,4 +1,5 @@
 #nullable enable
+using Alloy.Mvc._1.Business;
 using Alloy.Mvc._1.Helpers;
 using Alloy.Mvc._1.Models.Pages;
 using EPiServer.Framework.Localization;
@@ -36,12 +37,12 @@ public class SearchFormOfPage(IHttpContextAccessor http, LocalizationService loc
         localization.GetString("/searchpagetemplate/disabled"));
 }
 
-public record PageTeaserProps(string PageType, string Name, string? Text, string? Image, bool HasTemplate);
+public record PageTeaserProps(string PageType, string Name, string? Text, string? Image, bool HasTemplate, string? Target);
 
 public class SitePageTeaser : PageTeaser<SitePageData, PageTeaserProps>
 {
     public override PageTeaserProps Create(SitePageData page, PropsScope scope) => new(
-        page.GetOriginalType().Name, page.Name, page.TeaserText, scope.UrlTo(page.PageImage), page.HasTemplate());
+        page.GetOriginalType().Name, page.Name, page.TeaserText, scope.UrlTo(page.PageImage), page.HasTemplate(), page.LinkTarget());
 }
 
 public record ContactTeaserProps(string PageType, string Name, string? Text, string? Image, string? Email, string? Phone);

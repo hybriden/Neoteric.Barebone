@@ -9,7 +9,7 @@ type Props = PageProps<Pick<StartPage, "hideSiteHeader" | "hideSiteFooter" | "op
 export function Layout({ context, hideSiteHeader, hideSiteFooter, ope, children }: Props) {
     return (
         <>
-            {context?.readOnlyMessage && <div className="container alert text-center">{context.readOnlyMessage}</div>}
+            {context?.readOnlyMessage && <div className="container alert text-center" role="alert">{context.readOnlyMessage}</div>}
             {context && !hideSiteHeader && <Header site={context} ope={ope} />}
             <div className="container">{children}</div>
             {context && !hideSiteFooter && <Footer site={context} ope={ope} />}
@@ -36,13 +36,13 @@ export function Breadcrumbs({ context }: Pick<Props, "context">) {
     return (
         <nav aria-label="breadcrumb">
             <ol className="breadcrumb d-none d-lg-flex">
-                {context?.breadcrumbs.map(({ name, url }, index) =>
+                {context?.breadcrumbs.map(({ name, url }, index, { length }) =>
                     url ? (
                         <li key={index} className="breadcrumb-item">
                             <a href={url}>{name}</a>
                         </li>
                     ) : (
-                        <li key={index} className="breadcrumb-item active" aria-current="page">
+                        <li key={index} className="breadcrumb-item active" aria-current={index === length - 1 ? "page" : undefined}>
                             {name}
                         </li>
                     ),
@@ -59,9 +59,9 @@ function Header({ site, ope }: { site: Site; ope: Props["ope"] }) {
             <div className="container">
                 <nav className="navbar navbar-expand-lg">
                     <div className="container-fluid">
-                        <a className="navbar-brand logo" href={site.homeUrl} title={site.logotypeTitle ?? undefined}>
+                        <a className="navbar-brand logo" href={site.homeUrl} title={site.logotypeTitle}>
                             <div {...editable(ope, "SiteLogotype")}>
-                                <img src={site.logotype ?? undefined} alt={site.logotypeTitle ?? ""} />
+                                <img src={site.logotype ?? undefined} alt={site.logotypeTitle} />
                             </div>
                         </a>
                         <button
@@ -76,9 +76,13 @@ function Header({ site, ope }: { site: Site; ope: Props["ope"] }) {
                         </button>
                         <div className={classNames("collapse navbar-collapse", open && "show")} id="navbarNav">
                             <ul className="navbar-nav">
-                                {site.menu.map((item) => (
-                                    <li key={item.url} className="nav-item">
-                                        <a className={classNames("nav-link", item.selected && "active")} href={item.url}>
+                                {site.menu.map((item, index) => (
+                                    <li key={index} className="nav-item">
+                                        <a
+                                            className={classNames("nav-link", item.selected && "active")}
+                                            href={item.url}
+                                            target={item.target ?? undefined}
+                                        >
                                             {item.name}
                                         </a>
                                     </li>
@@ -95,9 +99,9 @@ function Header({ site, ope }: { site: Site; ope: Props["ope"] }) {
 function SubMenu({ items, className }: { items: MenuItem[]; className?: string }) {
     return (
         <ul className={classNames("nav nav-pills flex-column", className)}>
-            {items.map((item) => (
-                <li key={item.url} className="nav-item">
-                    <a href={item.url} className={classNames("nav-link", item.selected && "active")}>
+            {items.map((item, index) => (
+                <li key={index} className="nav-item">
+                    <a href={item.url} target={item.target ?? undefined} className={classNames("nav-link", item.selected && "active")}>
                         {item.name}
                     </a>
                     {item.children.length > 0 && <SubMenu items={item.children} />}
@@ -116,15 +120,15 @@ function Footer({ site, ope }: { site: Site; ope: Props["ope"] }) {
                         <div key={property} className="col-3">
                             <h3>{heading}</h3>
                             <ul {...editable(ope, property)}>
-                                {links.map((link) => (
-                                    <li key={link.href}>
+                                {links.map((link, position) => (
+                                    <li key={position}>
                                         <a href={link.href} title={link.title ?? undefined} target={link.target ?? undefined}>
                                             {link.text}
                                         </a>
                                     </li>
                                 ))}
                             </ul>
-                            {index === site.footer.length - 1 && (
+                            {site.user && index === site.footer.length - 1 && (
                                 <ul>
                                     <li>
                                         <a href={site.user.url}>{site.user.text}</a>

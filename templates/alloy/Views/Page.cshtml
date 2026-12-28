@@ -1,5 +1,8 @@
 @model SitePageData
 @inject IViewFactory Views
+@{
+    ViewData["Language"] = Model.Language.Name;
+}
 @section Head {
     <title>@Model.MetaTitle</title>
     @if (Model.MetaKeywords is { Count: > 0 })

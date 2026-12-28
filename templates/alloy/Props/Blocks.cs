@@ -12,7 +12,7 @@ namespace Alloy.Mvc._1.Props;
 
 // What the components need besides the properties of a block.
 
-public record ListedPage(string Name, string? Url, string? Image, string[] Themes, string? Published, string? Text);
+public record ListedPage(string Name, string? Url, string? Target, string? Image, string[] Themes, string? Published, string? Text);
 
 public class ListedPages(ContentLocator locator, IContentLoader loader) : PropsExtension<PageListBlock, IReadOnlyList<ListedPage>>
 {
@@ -26,6 +26,7 @@ public class ListedPages(ContentLocator locator, IContentLoader loader) : PropsE
         return [.. pages.Take(block.Count > 0 ? block.Count : int.MaxValue).Select(page => new ListedPage(
             page.Name,
             scope.UrlTo(page.ContentLink),
+            page.LinkTarget(),
             scope.UrlTo((page as SitePageData)?.PageImage),
             page.GetThemeCssClassNames(),
             page.StartPublish?.ToString("d MMMM yyyy", scope.Language),
@@ -46,7 +47,7 @@ public class ListedPages(ContentLocator locator, IContentLoader loader) : PropsE
         };
 
         return block.CategoryFilter is { IsEmpty: false } categories
-            ? pages.Where(page => page.Category.Intersect(categories).Any())
+            ? pages.Where(page => page.Category?.Intersect(categories).Any() == true)
             : pages;
     }
 }
@@ -58,7 +59,9 @@ public class ContactOfBlock(IContentLoader loader, LocalizationService localizat
     public override string Name => "contact";
 
     public override Contact? GetValue(ContactBlock block, PropsScope scope) =>
-        !ContentReference.IsNullOrEmpty(block.ContactPageLink) && loader.TryGet<ContactPage>(block.ContactPageLink, out var page)
+        !ContentReference.IsNullOrEmpty(block.ContactPageLink)
+        && loader.TryGet<ContactPage>(block.ContactPageLink, out var page)
+        && new[] { page }.FilterForDisplay().Any() // Published, and the visitor may see it.
             ? new(page.Name, page.Phone, page.Email, localization.GetString("/contact/phone"), localization.GetString("/contact/email"))
             : null;
 }

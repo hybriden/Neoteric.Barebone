@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+node_modules/
+dist/
+App_Data/*
+# The content a new database starts with.
+!App_Data/*.episerverdata
+modules/_protected/
+*.user

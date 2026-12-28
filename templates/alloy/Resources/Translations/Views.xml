@@ -16,6 +16,9 @@
     <newspagetemplate>
       <latestnews>Latest news</latestnews>
     </newspagetemplate>
+    <Readonly>
+      <Message>The site is being maintained. You can read it, but not sign in or make changes.</Message>
+    </Readonly>
     <searchpagetemplate>
       <disabled>Search has not been set up for this site.</disabled>
       <searchbutton>Search</searchbutton>

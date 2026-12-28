@@ -23,8 +23,8 @@ export function ProductPage(page: PageProps<Page>) {
                         <div {...editable(ope, "UniqueSellingPoints")}>
                             {uniqueSellingPoints.length > 0 && (
                                 <ul>
-                                    {uniqueSellingPoints.map((point) => (
-                                        <li key={point}>{point}</li>
+                                    {uniqueSellingPoints.map((point, index) => (
+                                        <li key={index}>{point}</li>
                                     ))}
                                 </ul>
                             )}
