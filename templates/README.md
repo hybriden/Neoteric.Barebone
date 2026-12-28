@@ -13,6 +13,8 @@ Open https://localhost:5000. Create your user at `/Util/Register`, and sign in a
 
 For CMS 12, use `dotnet new barebone -n MySite --cms 12`, and sign in at `/episerver/cms`.
 
+The name you give the site is also used for its namespace and its database.
+
 You need .NET 10, Node 22.12 or later, and SQL Server LocalDB. For another SQL Server, change the connection string in
 `appsettings.Development.json` before the first start.
 

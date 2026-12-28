@@ -59,18 +59,24 @@ cd MySite
 dotnet run
 ```
 
-This gives you a CMS 13 site with React, server rendering and a few pages. For CMS 12, add `--cms 12` to the second line. The site
-creates its own database the first time it starts, using SQL Server LocalDB.
+This gives you a CMS 13 site with React, server rendering and a few pages. For CMS 12, add `--cms 12` to the second line. The name you
+give the site is also used for its namespace and its database, which is created the first time it starts, using SQL Server LocalDB.
+
+Open https://localhost:5000 and create your user at `/Util/Register`. Sign in at `/Optimizely/CMS`, or `/episerver/cms` on CMS 12.
 
 ### Try it with Alloy
 
 ```
+dotnet new install Neoteric.Barebone.Templates --add-source https://api.nuget.optimizely.com/v3/index.json
 dotnet new barebone-alloy -n MyAlloy
+cd MyAlloy
+dotnet run
 ```
 
-This is Optimizely's Alloy site with a React component for every page and block, and for the header, menus and footer.
-Alloy's own controllers, views and view models are gone. The demo content is there when you start it with `dotnet run`. For CMS 12, add
-`--cms 12`.
+This is Optimizely's Alloy site, demo content included, with a React component for every page and block, and for the header, menus and
+footer. Alloy's own controllers, views and view models are gone. `--cms 12`, the address and signing in work as above.
+
+The components are in `ClientApp/src/content`, and the header, menus and footer in `ClientApp/src/parts/Layout.tsx`.
 
 ### Add it to the site you have
 
