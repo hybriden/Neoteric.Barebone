@@ -72,3 +72,53 @@ test("components are started, and those from the server are taken over as they a
     assert.equal(warnings.mock.callCount(), 1);
     assert.equal(unused.mock.callCount(), 0, "what the page does not use is not loaded");
 });
+
+test("in the CMS, components get what the editor has saved and keep their state", async () => {
+    const page = (view: string, text: string) =>
+        `<main data-view="${view}"></main><script type="application/json">{"text":"${text}"}</script>`;
+    const { window } = new JSDOM(page("Text", "old"), {
+        url: "https://site.test/cms/,,5_1/?epieditmode=true&epiprojects=3",
+    });
+    type Listener = (saved: { successful?: boolean; previewUrl: string }) => void;
+    const listeners: Listener[] = [];
+    const requested: string[] = [];
+    let answer = page("Text", "new");
+    Object.assign(window, {
+        epi: { subscribe: (_: string, listener: Listener) => listeners.push(listener) },
+    });
+    Object.assign(globalThis, {
+        window,
+        document: window.document,
+        location: window.location,
+        DOMParser: window.DOMParser,
+        MutationObserver: window.MutationObserver,
+        fetch: async (url: string) => {
+            requested.push(url);
+            return new Response(answer);
+        },
+    });
+    const { start } = await import("neoteric-barebone-react/client");
+    const settle = async () => act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+    const Text = ({ text }: { text: string }) => {
+        const [clicks, setClicks] = useState(0);
+        return h("button", { onClick: () => setClicks(clicks + 1) }, `${text} ${clicks}`);
+    };
+
+    await act(async () => start(defineComponents({ Text })));
+    await act(async () => document.querySelector("button")?.click());
+    listeners.forEach((saved) => saved({ previewUrl: "/cms/,,5_2/?epieditmode=true" }));
+    await settle();
+    assert.equal(document.querySelector("button")?.textContent, "new 1");
+    assert.deepEqual(requested, ["https://site.test/cms/,,5_2/?epieditmode=true&epiprojects=3"]);
+
+    answer = page("Text", "never shown");
+    listeners.forEach((saved) => saved({ successful: false, previewUrl: "/cms/,,5_3/" }));
+    await settle();
+    assert.equal(requested.length, 1);
+
+    // What the CMS does when it cannot tell where on the page the change belongs
+    const other = new JSDOM(page("Text", "replaced")).window.document;
+    document.body.replaceChildren(...other.body.children);
+    await settle();
+    assert.equal(document.querySelector("button")?.textContent, "replaced 0");
+});

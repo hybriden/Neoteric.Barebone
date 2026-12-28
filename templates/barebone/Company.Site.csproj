@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DefaultItemExcludes>$(DefaultItemExcludes);ClientApp/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--#if (cms12) -->
+    <PackageReference Include="EPiServer.CMS" Version="12.35.2" />
+    <PackageReference Include="EPiServer.CMS.UI.AspNetIdentity" Version="12.35.2" />
+    <PackageReference Include="Neoteric.Barebone.Node" Version="12.2.0" />
+    <!--#else -->
+    <PackageReference Include="EPiServer.CMS" Version="13.8.0" />
+    <PackageReference Include="EPiServer.CMS.UI.AspNetIdentity" Version="13.8.0" />
+    <PackageReference Include="Neoteric.Barebone.Node" Version="13.2.0" />
+    <!--#endif -->
+  </ItemGroup>
+
+  <!-- The components are built along with the site when it is published. While developing, Vite serves them as they are. -->
+  <Target Name="InstallClient" BeforeTargets="Build" Inputs="ClientApp/package.json" Outputs="ClientApp/node_modules/.package-lock.json">
+    <Exec Command="npm install --no-audit --no-fund" WorkingDirectory="ClientApp" />
+    <Touch Files="ClientApp/node_modules/.package-lock.json" />
+  </Target>
+  <Target Name="BuildClient" BeforeTargets="ComputeFilesToPublish" DependsOnTargets="InstallClient">
+    <Exec Command="npm run build" WorkingDirectory="ClientApp" />
+    <ItemGroup>
+      <BuiltClient Include="wwwroot/dist/**;ClientApp/dist/**;ClientApp/package.json" />
+      <ResolvedFileToPublish Include="@(BuiltClient)" RelativePath="%(Identity)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

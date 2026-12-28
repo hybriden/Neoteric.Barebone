@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageType>Template</PackageType>
+    <PackageId>Neoteric.Barebone.Templates</PackageId>
+    <Version>1.0.0</Version>
+    <Description>A new Optimizely CMS 12 or 13 site with React components, ready to run: dotnet new barebone</Description>
+    <PackageTags>Optimizely;OptimizelyCMS;React;dotnet-new;template</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="barebone/**" Exclude="barebone/**/node_modules/**;barebone/**/bin/**;barebone/**/obj/**;barebone/**/dist/**" PackagePath="content/barebone" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
