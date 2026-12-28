@@ -2,6 +2,7 @@ root = true
 
 [*]
 charset = utf-8
+# The same as in .gitattributes, or Git on Windows changes them and the build complains.
 end_of_line = lf
 indent_style = space
 indent_size = 4
@@ -14,7 +15,7 @@ indent_size = 2
 [*.md]
 trim_trailing_whitespace = false
 
-# Everything below is checked by the build, where a warning is an error.
+# Everything below is checked by the build. To have it stop at them, set TreatWarningsAsErrors in the project.
 [*.cs]
 # Formatting and usings
 dotnet_diagnostic.IDE0055.severity = warning
@@ -158,9 +159,3 @@ dotnet_naming_symbols.members.applicable_kinds = class, struct, enum, delegate, 
 dotnet_naming_rule.members.symbols = members
 dotnet_naming_rule.members.style = pascal
 dotnet_naming_rule.members.severity = warning
-
-# These run inside the sites of others.
-[src/**.cs]
-dotnet_diagnostic.CA1062.severity = warning
-dotnet_diagnostic.CA2000.severity = warning
-dotnet_diagnostic.CA2007.severity = warning

@@ -64,6 +64,8 @@ Parts of this template come from Alloy, under the Apache License 2.0. See `NOTIC
   `ClientApp/package.json`.
 - **A renamed property** stops the build until the components that use it are changed too.
 - **A change to a component** shows at once, in the browser and in the editor. The site starts Vite itself.
+- **Code style:** the build warns about unused code, names and formatting. The rules are in `.editorconfig`. To have them stop the
+  build, add `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>` to the project file.
 - **Publishing:** `dotnet publish` builds the components too. The server needs Node to render them. Without it, the browser does.
 - **In production,** set the connection string `EPiServerDB`. The database, the first content and `/Util/Register` are only made for
   development, so create them there first, or bring your own.

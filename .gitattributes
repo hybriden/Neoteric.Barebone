@@ -1,2 +1,2 @@
-# The same line endings everywhere, also in the sites made from the templates.
+# The same line endings on every computer, as .editorconfig says.
 * text=auto eol=lf

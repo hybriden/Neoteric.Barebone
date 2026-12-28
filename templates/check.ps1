@@ -4,22 +4,17 @@ $artifacts = Join-Path (Split-Path $PSScriptRoot) 'artifacts'
 $folder = Join-Path ([IO.Path]::GetTempPath()) "barebone-check-$PID"
 New-Item -ItemType Directory $folder | Out-Null
 
-# The sites are below these, so the rules apply to them without being a part of them.
+# The sites have their rules in .editorconfig. This is above them, and turns the warnings into errors.
 Set-Content "$folder/Directory.Build.props" @'
 <Project>
   <PropertyGroup>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
-    <!-- Unused usings are only found along with the documentation. Nobody has to write it, though. -->
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
     <!-- A new one can turn up any day, and should not stop a build. -->
     <WarningsNotAsErrors>NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
   </PropertyGroup>
 </Project>
 '@
-Copy-Item (Join-Path (Split-Path $PSScriptRoot) '.editorconfig') $folder
 
 try {
     $package = Get-Item "$artifacts/Neoteric.Barebone.Templates.*.nupkg" | Sort-Object LastWriteTime | Select-Object -Last 1

@@ -1,0 +1,5 @@
+# On top of the rules for everything, as this runs inside the sites of others.
+[*.cs]
+dotnet_diagnostic.CA1062.severity = warning
+dotnet_diagnostic.CA2000.severity = warning
+dotnet_diagnostic.CA2007.severity = warning
