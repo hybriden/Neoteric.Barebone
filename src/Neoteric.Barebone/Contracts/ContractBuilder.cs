@@ -61,6 +61,9 @@ internal sealed class ContractBuilder(
 
         AddStandardMembers(members, type);
 
+        if (members.All.Exists(member => member.Name == "key"))
+            Log.KeyIsLost(logger, type.Name);
+
         // With a model, the properties can still be edited on the page. Which of them it uses, only the component knows.
         var editable = model is null
             ? members.All.Select(member => member.StoredName).OfType<string>()
@@ -71,7 +74,7 @@ internal sealed class ContractBuilder(
 
         return new PropsContract(type, own, editable)
         {
-            Component = options.ComponentName(type),
+            Component = NameFrom(options.ComponentName, type),
             Model = contentModel,
             Teaser = typeof(PageData).IsAssignableFrom(type) ? BuildTeaser(type, own, contentModel) : null
         };
@@ -112,11 +115,15 @@ internal sealed class ContractBuilder(
 
         var name = property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name
             ?? JsonNamingPolicy.CamelCase.ConvertName(property.Name);
+        var stored = isContent && IsStored(property);
+
+        // The CMS has null for what nobody has filled in, whatever C# says and whatever the property is set to. Except for blocks.
         var nullable = !property.PropertyType.IsValueType
-            && new NullabilityInfoContext().Create(property).ReadState is not NullabilityState.NotNull;
+            && ((stored && !typeof(BlockData).IsAssignableFrom(property.PropertyType))
+                || new NullabilityInfoContext().Create(property).ReadState is not NullabilityState.NotNull);
 
         members.Add(property.Name, CreateMember(
-            typeof(PropertyMember<,>), [type, property.PropertyType], name, property, converter, nullable, isContent && IsStored(property)));
+            typeof(PropertyMember<,>), [type, property.PropertyType], name, property, converter, nullable, stored));
     }
 
     // Not inherited: an override with logic in it still counts as computed when what it overrides is not.
@@ -125,7 +132,7 @@ internal sealed class ContractBuilder(
 
     private void AddModel(MemberList members, PropsModel model)
     {
-        if (!contracts.GetRequiredConverter(model.ModelType).WritesProperties)
+        if (!GetConverterFor(model, model.ModelType).WritesProperties)
             throw new InvalidOperationException($"{model.GetType()} creates a {model.ModelType}, which does not have props of its own. Use a class or record.");
 
         foreach (var member in contracts.Get(model.ModelType).Members)
@@ -154,9 +161,16 @@ internal sealed class ContractBuilder(
                 : throw new InvalidOperationException($"{property.DeclaringType}.{property.Name} is a {property.PropertyType}, which {attribute.ConverterType} does not convert.");
     }
 
+    private PropsConverter GetConverterFor(object source, Type type) =>
+        contracts.GetConverter(type)
+        ?? throw new NotSupportedException($"{source.GetType()} gives a {type}, which there is no converter for. Add one with {nameof(BareboneOptions)}.{nameof(BareboneOptions.AddConverter)}.");
+
     private void AddExtension(MemberList members, PropsExtension extension)
     {
-        var converter = contracts.GetRequiredConverter(extension.PropType);
+        if (string.IsNullOrEmpty(extension.Name))
+            throw new InvalidOperationException($"{extension.GetType()} has no {nameof(PropsExtension.Name)}.");
+
+        var converter = GetConverterFor(extension, extension.PropType);
 
         var member = (PropsMember)CreateExtensionMemberMethod
             .MakeGenericMethod(extension.ContentType, extension.PropType)
@@ -227,17 +241,22 @@ internal sealed class ContractBuilder(
         TeaserModel? model = null;
         if (FindMostDerived(_parts.Value.Teasers, static teaser => teaser.PageType, type, "teaser") is { } teaser)
         {
-            var converter = contracts.GetRequiredConverter(teaser.TeaserType);
+            var converter = GetConverterFor(teaser, teaser.TeaserType);
             model = (TeaserModel)Activator.CreateInstance(
                 typeof(TeaserModel<,>).MakeGenericType(teaser.PageType, teaser.TeaserType), teaser.GetType(), converter)!;
         }
 
         return new TeaserContract(
-            options.TeaserName(type), model, contentModel?.With(WithoutOtherContent(contentModel.Members)), WithoutOtherContent(members));
+            NameFrom(options.TeaserName, type), model, contentModel?.With(WithoutOtherContent(contentModel.Members)), WithoutOtherContent(members));
 
         static PropsMember[] WithoutOtherContent(PropsMember[] members) =>
             [.. members.Where(member => !HoldsOtherContent(member.Converter.ValueType))];
     }
+
+    private static string NameFrom(Func<Type, string> option, Type type, [CallerArgumentExpression(nameof(option))] string source = "") =>
+        option(type) is { Length: > 0 } name
+            ? name
+            : throw new InvalidOperationException($"{source.Replace("options", nameof(BareboneOptions), StringComparison.Ordinal)} gives no name for {type}.");
 
     private static bool HoldsOtherContent(Type type) =>
 #if CMS13

@@ -104,7 +104,8 @@ internal sealed class CompositionConverter : PropsConverter<CompositionNode>
         var checkpoint = scope.Mark(writer);
         try
         {
-            if (ContentOf(node) is not { } content || !ContentItem.TryWrite(writer, content, displayOption: null, scope))
+            // A section shown by itself comes first in its own composition.
+            if (ContentOf(node) is not { } content || (node is SectionNode && scope.IsInside(content)) || !ContentItem.TryWrite(writer, content, displayOption: null, scope))
                 writer.WriteNull();
         }
         catch (Exception exception) when (node is SectionNode && exception is not OperationCanceledException)

@@ -15,12 +15,11 @@ const components = readdirSync(join(folder, "src/content"), { recursive: true })
         return name === "index" ? basename(dirname(path)) : name;
     });
 
-// What can be in a content area, and then the pages, which are the types with a parentLink.
+// What can be in a content area, and then the pages.
+const [, pages = ""] = types.match(/^export interface PageComponents \{([^}]*)/m) ?? [];
 const needed = [
     ...Array.from(types.matchAll(/Item<("[^"]+")/g), ([, name]) => JSON.parse(name)),
-    ...Array.from(types.matchAll(/^export interface (\S+) \{([^}]*)/gm))
-        .filter(([, , props]) => /^ {4}parentLink: string;/m.test(props))
-        .map(([, name]) => name),
+    ...Array.from(pages.matchAll(/^ {4}("[^"]+"|[^\s":]+):/gm), ([, name]) => name.replaceAll('"', "")),
 ];
 
 for (const name of new Set(needed)) {

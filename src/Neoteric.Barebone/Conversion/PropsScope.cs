@@ -96,13 +96,10 @@ public sealed class PropsScope
     {
         var reference = (value as IContent)?.ContentLink;
 
-        foreach (var (ancestor, ancestorReference) in _path)
+        if (IsInside(value, reference))
         {
-            if (ReferenceEquals(ancestor, value) || IsSameContent(reference, ancestorReference))
-            {
-                Log.CycleBroken(Logger, value.GetType().Name, reference);
-                return false;
-            }
+            Log.CycleBroken(Logger, value.GetType().Name, reference);
+            return false;
         }
 
         if (_path.Count == MaxDepth)
@@ -113,6 +110,20 @@ public sealed class PropsScope
 
         _path.Add((value, reference));
         return true;
+    }
+
+    /// <summary>Whether this is already being written further up.</summary>
+    internal bool IsInside(object value) => IsInside(value, (value as IContent)?.ContentLink);
+
+    private bool IsInside(object value, ContentReference? reference)
+    {
+        foreach (var (ancestor, ancestorReference) in _path)
+        {
+            if (ReferenceEquals(ancestor, value) || IsSameContent(reference, ancestorReference))
+                return true;
+        }
+
+        return false;
     }
 
     internal void Leave() => _path.RemoveAt(_path.Count - 1);

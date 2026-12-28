@@ -57,12 +57,17 @@ internal sealed partial class TypeScriptGenerator(
 
         """;
 
-    private static readonly string[] PreambleNames =
-        ["Item", "TeaserItem", "PageProps", "PageContext", "BlockItem", "PageItem", "MediaItem", TypeScriptTypes.ContentAreaItem, "CompositionNode"];
+    // What the file declares, what it uses from TypeScript, and what TypeScript does not let an interface be called.
+    private static readonly string[] ReservedNames =
+    [
+        "Item", "TeaserItem", "PageProps", "PageContext", "BlockItem", "PageItem", "MediaItem", TypeScriptTypes.ContentAreaItem, "CompositionNode", "PageComponents",
+        "Record", "Omit",
+        "any", "unknown", "never", "object", "string", "number", "bigint", "boolean", "symbol", "undefined"
+    ];
 
     public string Generate()
     {
-        var types = new TypeScriptTypes(contracts, scan.ContentTypes, PreambleNames);
+        var types = new TypeScriptTypes(contracts, scan.ContentTypes, ReservedNames);
         var output = new StringBuilder(Preamble);
 
         foreach (var type in scan.ContentTypes)
@@ -118,10 +123,16 @@ internal sealed partial class TypeScriptGenerator(
                 ? $"TeaserItem<{Quote(teaser.Component)}, {DescribeTeaser(contract, teaser, types)}>"
                 : $"Item<{Quote(contract.Component)}, {types.Declare(contract.Type)}>");
 
-            output.Append(Invariant, $"export type {union} = {string.Join("\n    | ", items.DefaultIfEmpty("never"))};\n");
+            output.Append(Invariant, $"export type {union} = {string.Join("\n    | ", items.Distinct().DefaultIfEmpty("never"))};\n");
         }
 
         output.Append(Invariant, $"export type {TypeScriptTypes.ContentAreaItem} = BlockItem | PageItem | MediaItem;\n");
+
+        output.Append("\n/** The pages, by the name of the component that shows them. */\nexport interface PageComponents {\n");
+        foreach (var pages in all["PageItem"].GroupBy(contract => contract.Component))
+            output.Append(Invariant, $"    {PropertyName(pages.Key)}: {string.Join(" | ", pages.Select(contract => types.Declare(contract.Type)))};\n");
+
+        output.Append("}\n\n");
     }
 
     private static string DescribeTeaser(PropsContract contract, TeaserContract teaser, TypeScriptTypes types)
@@ -140,9 +151,8 @@ internal sealed partial class TypeScriptGenerator(
 
         foreach (var member in contract.AllMembers)
         {
-            var name = Identifier().IsMatch(member.Name) ? member.Name : Quote(member.Name);
             var (optional, orNull) = !member.Nullable ? ("", "") : options.OmitNulls ? ("?", "") : ("", " | null");
-            body.Append(Invariant, $"    {name}{optional}: {member.Converter.TypeScript(types)}{orNull};\n");
+            body.Append(Invariant, $"    {PropertyName(member.Name)}{optional}: {member.Converter.TypeScript(types)}{orNull};\n");
         }
 
         if (contract.IsContent)
@@ -150,6 +160,8 @@ internal sealed partial class TypeScriptGenerator(
 
         return body.ToString();
     }
+
+    private static string PropertyName(string name) => Identifier().IsMatch(name) ? name : Quote(name);
 
     private static string Quote(string value) => JsonSerializer.Serialize(value);
 

@@ -63,8 +63,9 @@ public sealed class TypeScriptTypes
         return name;
     }
 
+    // A class inside of a generic one is generic too, though its name does not show it.
     private static string NameOf(Type type) =>
         type.IsGenericType
-            ? $"{type.Name[..type.Name.IndexOf('`', StringComparison.Ordinal)]}Of{string.Concat(type.GenericTypeArguments.Select(NameOf))}"
+            ? $"{type.Name.Split('`')[0]}Of{string.Concat(type.GenericTypeArguments.Select(NameOf))}"
             : type.Name.Replace("[]", "Array", StringComparison.Ordinal);
 }

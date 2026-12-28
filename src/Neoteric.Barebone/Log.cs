@@ -49,4 +49,10 @@ internal static partial class Log
 
     [LoggerMessage(15, LogLevel.Warning, "{Model} has the prop '{Prop}', which is null when it is the {Type} the model is made from: content cannot contain itself. Remove it, or mark it [JsonIgnore]")]
     public static partial void ModelContainsContent(ILogger logger, string model, string prop, string type);
+
+    [LoggerMessage(16, LogLevel.Warning, "{Type} has a prop named 'key', which React keeps for itself, so its component never gets it. Rename the prop with [JsonPropertyName]")]
+    public static partial void KeyIsLost(ILogger logger, string type);
+
+    [LoggerMessage(17, LogLevel.Warning, "{Types} are all shown by the component '{Component}', though their props differ. Rename all but one, or give them other components with BareboneOptions.ComponentName")]
+    public static partial void ComponentShared(ILogger logger, string types, string component);
 }

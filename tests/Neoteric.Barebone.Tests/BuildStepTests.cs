@@ -67,6 +67,34 @@ public sealed class BuildStepTests : IDisposable
         Assert.Contains("error BAREBONE3: The site does not call services.AddBarebone().", _output.ToString(), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Says_which_type_an_option_fails_for()
+    {
+        Assert.False(new BuildStep(_path, _output).Run(new Site(options =>
+        {
+            var byName = options.TeaserName;
+            options.ComponentName = type => type == typeof(HeroBlock) ? throw new FormatException("Oops") : type == typeof(OfferBlock) ? "" : type.Name;
+            options.TeaserName = type => type == typeof(PlainPage) ? null! : byName(type);
+        }).Services));
+
+        var output = _output.ToString();
+        Assert.Contains($"error BAREBONE1: {typeof(HeroBlock)}: FormatException: Oops", output, StringComparison.Ordinal);
+        Assert.Contains($"error BAREBONE1: BareboneOptions.ComponentName gives no name for {typeof(OfferBlock)}.", output, StringComparison.Ordinal);
+        Assert.Contains($"error BAREBONE1: BareboneOptions.TeaserName gives no name for {typeof(PlainPage)}.", output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Warns_about_what_would_go_wrong_in_the_browser()
+    {
+        Assert.True(new BuildStep(_path, _output).Run(new Site().Services));
+
+        var output = _output.ToString();
+        Assert.Contains("warning BAREBONE4: Record has a prop named 'key'", output, StringComparison.Ordinal);
+        Assert.Contains(
+            "warning BAREBONE4: Neoteric.Barebone.Tests.First.SameNameBlock and Neoteric.Barebone.Tests.Second.SameNameBlock are all shown by the component 'SameNameBlock'",
+            output, StringComparison.Ordinal);
+    }
+
     public void Dispose()
     {
         File.Delete(_path);

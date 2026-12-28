@@ -96,9 +96,12 @@ namespace Neoteric.Barebone.TypeScript
                     }
                     catch (Exception exception)
                     {
-                        succeeded = Fail(1, Describe(exception));
+                        succeeded = Fail(1, Describe(exception, type));
                     }
                 }
+
+                if (succeeded)
+                    contracts.WarnAboutSharedComponents(scan.ContentTypes);
 
                 if (succeeded && new TypeScriptGenerator(options, contracts, scan).WriteFileAsync(path, CancellationToken.None).GetAwaiter().GetResult())
                     output.WriteLine($"Wrote TypeScript definitions to {path}");
@@ -128,10 +131,13 @@ namespace Neoteric.Barebone.TypeScript
         private void Report(string severity, int code, string message) =>
             output.WriteLine($"Neoteric.Barebone : {severity} BAREBONE{code}: {message.ReplaceLineEndings(" ")}");
 
-        private static string Describe(Exception exception)
+        private static string Describe(Exception exception, Type? about = null)
         {
+            // Ours say what they are about.
             var cause = exception.GetBaseException();
-            return cause is InvalidOperationException or NotSupportedException ? cause.Message : $"{cause.GetType().Name}: {cause.Message}";
+            return cause is InvalidOperationException or NotSupportedException
+                ? cause.Message
+                : $"{(about is null ? "" : $"{about}: ")}{cause.GetType().Name}: {cause.Message}";
         }
 
         /// <summary>Turns what would be warnings in the site's log into warnings in the build.</summary>

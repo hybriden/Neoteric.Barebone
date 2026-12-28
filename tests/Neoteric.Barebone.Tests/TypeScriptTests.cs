@@ -61,6 +61,43 @@ public class TypeScriptTests
     }
 
     [Fact]
+    public void Awkward_types_still_give_valid_TypeScript()
+    {
+        var typeScript = Generator.Generate();
+
+        // What the CMS stores is null until somebody fills it in, whatever the property is set to.
+        Assert.Contains("""
+            export interface Record2 {
+                neverFilledIn: string | null;
+                local: LocalPart;
+                key: string | null;
+                computed: string;
+                map: Record<string, number>;
+                lid: LidOfPoint;
+                /**
+            """.ReplaceLineEndings("\n"), typeScript, StringComparison.Ordinal);
+        Assert.Contains("""Item<"Record", Record2>""", typeScript, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Pages_are_listed_by_component()
+    {
+        var typeScript = GeneratorFor(new Site(options =>
+            options.ComponentName = type => type == typeof(PlainPage) || type == typeof(OfferPage) ? "pages/Plain" : type.Name)).Generate();
+
+        Assert.Contains("\n    \"pages/Plain\": OfferPage | PlainPage;\n", typeScript, StringComparison.Ordinal);
+        Assert.Contains("\n    EventPage: EventPage;\n", typeScript, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Teasers_that_are_the_same_are_listed_once()
+    {
+        var typeScript = GeneratorFor(new Site(options => options.TeaserName = _ => "PageTeaser")).Generate();
+
+        Assert.Equal(2, typeScript.Split("""TeaserItem<"PageTeaser", Teaser>""").Length);
+    }
+
+    [Fact]
     public void Content_area_items_are_discriminated_by_component_name()
     {
         var typeScript = Generator.Generate();

@@ -584,6 +584,9 @@ Barebone includes all public properties, computed ones too, and writes their nam
 | Blocks, lists, dictionaries, your own classes | Their contents, by the same rules |
 | `CategoryList` | The display names |
 
+Text, links and other references that the CMS stores can always be `null` in the types, even if the C# property is not nullable or has a
+default. The CMS returns `null` until an editor has filled them in.
+
 A missing list is written as `[]`, so you can call `map` without checking for `null`. Links to hidden content are removed from lists.
 
 Pages have `contentLink`, `parentLink`, `startPublish`, `changed` and `locale` in addition to your own properties. Media has `url`.

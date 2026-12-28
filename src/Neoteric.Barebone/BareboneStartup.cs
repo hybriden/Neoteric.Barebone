@@ -30,6 +30,8 @@ internal sealed class BareboneStartup(
             foreach (var type in scan.ContentTypes)
                 contracts.Get(type);
 
+            contracts.WarnAboutSharedComponents(scan.ContentTypes);
+
             if (options.TypeScriptPath is { } path
                 && await new TypeScriptGenerator(options, contracts, scan).WriteFileAsync(path, stoppingToken).ConfigureAwait(false))
             {

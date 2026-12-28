@@ -138,6 +138,31 @@ public class NewsTeaser : PageTeaser<NewsPage, Teaser>
     public override Teaser Create(NewsPage page, PropsScope scope) => new(page.Heading, "news");
 }
 
+/// <summary>Has a name that means something else in TypeScript, and props that are hard to get right.</summary>
+public class Record : BlockData
+{
+    public virtual string NeverFilledIn { get; set; } = "";
+    public virtual LocalPart Local { get; set; } = new();
+    public virtual string? Key { get; set; }
+    public string Computed => "";
+    public IDictionary<string, int> Map => new Dictionary<string, int>();
+    public Box<Point>.Lid Lid => new(new(1, 2));
+    public ListOfItself? Itself => null;
+    public Point[,]? Grid => null;
+}
+
+public class LocalPart : BlockData;
+
+public record struct Point(int X, int Y);
+
+public class ListOfItself : List<ListOfItself>;
+
+#pragma warning disable CA1000, CA1034, CA1724 // As others may have them
+public record Box<T>(T Content)
+{
+    public record Lid(T Under);
+}
+
 public class OfferBlock : BlockData
 {
     public virtual string? Heading { get; set; }

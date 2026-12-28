@@ -123,6 +123,20 @@ public class CompositionTests
         Assert.Equal(["c"], Keys((await _site.RenderAsync(section)).GetProperty("composition")));
     }
 
+    [Fact]
+    public async Task A_shared_section_in_a_content_area_has_its_parts_without_a_warning()
+    {
+        var section = new SharedSection { ContentLink = new ContentReference(21) };
+        _site.Compositions.ToSectionComposition(section, Arg.Any<bool>()).Returns(Section("alone", section, Component("c", new HeroBlock())));
+
+        var props = await _site.RenderAsync(Site.Page<PlainPage>(1, page => page.MainArea = _site.Area(section)));
+
+        var composition = props.GetProperty("mainArea")[0].GetProperty("content").GetProperty("composition");
+        Assert.Equal(JsonValueKind.Null, composition.GetProperty("item").ValueKind);
+        Assert.Equal(["c"], Keys(composition));
+        Assert.Empty(_site.Log.Messages);
+    }
+
     [Theory]
     [InlineData(ContextMode.Default, true)]
     [InlineData(ContextMode.Edit, false)]

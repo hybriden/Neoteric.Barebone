@@ -13,6 +13,9 @@ namespace Neoteric.Barebone.Contracts;
 /// <summary>Finds the converter or contract for a type, building it the first time.</summary>
 internal sealed class PropsContracts
 {
+    [ThreadStatic]
+    private static HashSet<Type>? s_creating;
+
     private readonly ConcurrentDictionary<Type, PropsConverter?> _converters = [];
     private readonly ConcurrentDictionary<Type, PropsContract> _contracts = [];
     private readonly ConcurrentDictionary<Type, PropsContract> _contentContracts = [];
@@ -20,6 +23,7 @@ internal sealed class PropsContracts
     private readonly BareboneOptions _options;
     private readonly IServiceProvider _services;
     private readonly bool _building;
+    private readonly ILogger _logger;
 
     public bool OmitNulls => _options.OmitNulls;
 
@@ -34,6 +38,7 @@ internal sealed class PropsContracts
         _options = options;
         _services = services;
         _building = building;
+        _logger = logger;
         _builder = new ContractBuilder(this, options, scan, services, logger);
 
         foreach (var converter in builtIn.All)
@@ -99,14 +104,35 @@ internal sealed class PropsContracts
         if (_converters.TryGetValue(type, out var existing))
             return existing;
 
-        // Not GetOrAdd with a factory: creating one converter can look up others.
-        var created = CreateConverter(type);
-        return _converters.GetOrAdd(type, created);
+        // Something that is a list of itself never ends. There is no way to write that, nor to say it in TypeScript.
+        if (!(s_creating ??= []).Add(type))
+            return null;
+
+        try
+        {
+            // Not GetOrAdd with a factory: creating one converter can look up others.
+            var created = CreateConverter(type);
+            return _converters.GetOrAdd(type, created);
+        }
+        finally
+        {
+            s_creating.Remove(type);
+        }
+    }
+
+    /// <summary>
+    /// Warns about content types with the same name in different namespaces. The CMS allows
+    /// that, but they get the same component.
+    /// </summary>
+    public void WarnAboutSharedComponents(IEnumerable<Type> contentTypes)
+    {
+        foreach (var shared in contentTypes.GroupBy(type => (type.Name, Get(type).Component)).Where(types => types.Count() > 1))
+            Log.ComponentShared(_logger, string.Join(" and ", shared), shared.Key.Component);
     }
 
     private PropsConverter? CreateConverter(Type type)
     {
-        if (type.IsByRefLike || type.IsPointer || type.ContainsGenericParameters)
+        if (type.IsByRefLike || type.IsPointer || type.ContainsGenericParameters || type.IsVariableBoundArray)
             return null;
 
         if (type.GetCustomAttribute<PropsConverterAttribute>(inherit: false) is { } attribute)
