@@ -23,14 +23,14 @@
     <!--#if (cms12) -->
     <PackageReference Include="EPiServer.CMS" Version="12.35.2" />
     <PackageReference Include="EPiServer.CMS.UI.AspNetIdentity" Version="12.35.2" />
-    <PackageReference Include="Neoteric.Barebone.Node" Version="12.4.1" />
+    <PackageReference Include="Neoteric.Barebone.Node" Version="12.4.2" />
     <!-- Newer than those the CMS brings in, which have known vulnerabilities. Remove them once the CMS has caught up. -->
     <PackageReference Include="EPiServer.ImageLibrary.ImageSharp" Version="2.0.9" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
     <!--#else -->
     <PackageReference Include="EPiServer.CMS" Version="13.8.0" />
     <PackageReference Include="EPiServer.CMS.UI.AspNetIdentity" Version="13.8.0" />
-    <PackageReference Include="Neoteric.Barebone.Node" Version="13.4.1" />
+    <PackageReference Include="Neoteric.Barebone.Node" Version="13.4.2" />
     <!-- Newer than those the CMS brings in, which have known vulnerabilities. Remove them once the CMS has caught up. -->
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />

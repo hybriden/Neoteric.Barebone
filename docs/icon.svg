@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 460" role="img" aria-label="Neoteric">
+  <linearGradient id="blend" gradientUnits="userSpaceOnUse" x1="176" x2="284" y1="0" y2="0">
+    <stop offset="0.000" stop-color="#0c4aff" />
+    <stop offset="0.168" stop-color="#5839ff" />
+    <stop offset="0.336" stop-color="#a427ff" />
+    <stop offset="0.505" stop-color="#e618eb" />
+    <stop offset="0.673" stop-color="#ff16b3" />
+    <stop offset="0.841" stop-color="#ff2283" />
+    <stop offset="1.000" stop-color="#ff2d57" />
+  </linearGradient>
+  <rect width="460" height="460" fill="#020728" />
+  <path d="M176 93 284 275V367L176 185Z" fill="url(#blend)" />
+  <path d="M111 93h65v274h-65z" fill="#0a4bff" />
+  <path d="M284 93h65v274h-65z" fill="#ff2d55" />
+</svg>
