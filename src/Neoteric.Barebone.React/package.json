@@ -1,6 +1,6 @@
 {
   "name": "neoteric-barebone-react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "React for Neoteric.Barebone: finds your components, starts them, and renders content areas, rich text and Visual Builder.",
   "license": "MIT",
   "author": "Neoteric",

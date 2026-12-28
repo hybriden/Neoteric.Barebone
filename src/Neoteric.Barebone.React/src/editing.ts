@@ -24,6 +24,15 @@ interface Follower {
  * one is changed, it replaces the whole page instead.
  */
 export function followEdits(follower: Follower): void {
+    // The CMS does not set up `window.epi` until everything on the page has loaded, such as images.
+    if (document.readyState === "complete") {
+        follow(follower);
+    } else {
+        window.addEventListener("load", () => follow(follower), { once: true });
+    }
+}
+
+function follow(follower: Follower): void {
     let latest = 0;
 
     window.epi?.subscribe?.("contentSaved", ({ successful = true, previewUrl }) => {

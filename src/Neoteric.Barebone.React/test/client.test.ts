@@ -83,8 +83,13 @@ test("in the CMS, components get what the editor has saved and keep their state"
     const listeners: Listener[] = [];
     const requested: string[] = [];
     let answer = page("Text", "new");
-    Object.assign(window, {
-        epi: { subscribe: (_: string, listener: Listener) => listeners.push(listener) },
+    // The CMS does not set this up until everything on the page has loaded, such as images.
+    window.document.addEventListener("readystatechange", () => {
+        if (window.document.readyState === "complete") {
+            Object.assign(window, {
+                epi: { subscribe: (_: string, listener: Listener) => listeners.push(listener) },
+            });
+        }
     });
     Object.assign(globalThis, {
         window,
@@ -105,6 +110,8 @@ test("in the CMS, components get what the editor has saved and keep their state"
     };
 
     await act(async () => start(defineComponents({ Text })));
+    assert.equal(listeners.length, 0, "the page is still loading");
+    await settle();
     await act(async () => document.querySelector("button")?.click());
     listeners.forEach((saved) => saved({ previewUrl: "/cms/,,5_2/?epieditmode=true" }));
     await settle();

@@ -412,7 +412,9 @@ After an edit, the CMS doesn't update components in the preview. neoteric-barebo
 don't use it, reload the preview when the editor saves:
 
 ```ts
-window.epi?.subscribe?.('contentSaved', ({ previewUrl }) => location.assign(previewUrl));
+addEventListener('load', () => {
+    window.epi?.subscribe?.('contentSaved', ({ previewUrl }) => location.assign(previewUrl));
+});
 ```
 
 ### Use blocks inside rich text
