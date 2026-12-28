@@ -1,7 +1,9 @@
 using EPiServer.Core;
 using EPiServer.Framework.DataAnnotations;
 using EPiServer.Framework.Web;
+using EPiServer.Framework.Web.Mvc;
 using EPiServer.Web;
+using EPiServer.Web.Mvc;
 using Microsoft.AspNetCore.Mvc;
 using Neoteric.Barebone;
 
@@ -13,6 +15,8 @@ namespace Company.Site;
     TemplateTypeCategory = TemplateTypeCategories.MvcController,
     Tags = [RenderingTags.Preview, RenderingTags.Edit],
     AvailableWithoutTag = false)]
+[RequireClientResources] // Connects the preview to the editor.
+[VisitorGroupImpersonation]
 public class BlockPreviewController(IViewFactory views) : Controller, IRenderTemplate<BlockData>
 {
     public async Task<IActionResult> Index(IContent currentContent)

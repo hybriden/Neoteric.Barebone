@@ -1,0 +1,20 @@
+@using System.Globalization
+<!DOCTYPE html>
+<html lang="@CultureInfo.CurrentUICulture.Name">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    @await RenderSectionAsync("Head", required: false)
+    <link rel="shortcut icon" href="~/favicon.ico" type="image/x-icon" />
+    @Html.RequiredClientResources("Header")
+    <environment include="Development">
+        @* Vite adds the styles with a script. This keeps the page from being shown without them first. *@
+        <link rel="stylesheet" href="http://localhost:5173/src/styles/site.css" />
+    </environment>
+    <component-assets entry="src/main.ts" />
+</head>
+<body>
+    @RenderBody()
+    @Html.RequiredClientResources("Footer")
+</body>
+</html>

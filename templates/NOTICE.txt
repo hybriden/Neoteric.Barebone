@@ -1,0 +1,14 @@
+The template barebone-alloy contains parts of Alloy, from EPiServer.Templates 2.1.0
+(https://github.com/episerver/content-templates).
+Copyright (c) Episerver AB. Licensed under the Apache License, Version 2.0, in LICENSE-Apache-2.0.txt.
+
+Neoteric has changed it. Pages and blocks are shown with React components, so Alloy's controllers, views, view models and view
+components are not included. These files from Alloy have been changed:
+
+  Globals.cs
+  Models/Blocks/PageListBlock.cs
+  Models/Pages/ProductPage.cs, SearchPage.cs and SitePageData.cs
+  Resources/Translations/Display.xml, EditorHints.xml and Views.xml
+  ClientApp/src/styles/layout.css (was wwwroot/css/style.css)
+
+Program.cs, Startup.cs, appsettings.json, appsettings.Development.json and the project file are written anew.

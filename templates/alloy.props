@@ -1,0 +1,41 @@
+<Project>
+  <!--
+    dotnet new barebone-alloy is made when this package is: the parts of Optimizely's own Alloy that are listed here, and what is in alloy/.
+    Nothing else comes along, such as its controllers, views, view models and mobile channels. A file in alloy/ replaces the one from Alloy.
+  -->
+  <ItemGroup>
+    <PackageDownload Include="EPiServer.Templates" Version="[2.1.0]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <Alloy>$(NuGetPackageRoot)episerver.templates/2.1.0/content/Alloy.Mvc/</Alloy>
+    <OwnFiles>$(MSBuildThisFileDirectory)alloy/</OwnFiles>
+  </PropertyGroup>
+  <Target Name="AddAlloy" BeforeTargets="_GetPackageFiles;GenerateNuspec">
+    <ItemGroup>
+      <FromAlloy Include="$(Alloy)App_Data/*.episerverdata" To="App_Data/" />
+      <FromAlloy Include="$(Alloy)Business/ContentExtensions.cs;$(Alloy)Business/ContentLocator.cs;$(Alloy)Business/PageTypeExtensions.cs" To="Business/" />
+      <FromAlloy Include="$(Alloy)Business/EditorDescriptors/*.cs" To="Business/EditorDescriptors/" />
+      <FromAlloy Include="$(Alloy)Business/Rendering/IContainerPage.cs" To="Business/Rendering/" />
+      <FromAlloy Include="$(Alloy)Business/UIDescriptors/*.cs" To="Business/UIDescriptors/" />
+      <FromAlloy Include="$(Alloy)Helpers/CategorizableExtensions.cs" To="Helpers/" />
+      <FromAlloy Include="$(Alloy)Models/SiteImageUrl.cs" To="Models/" />
+      <FromAlloy Include="$(Alloy)Models/Blocks/*.cs" To="Models/Blocks/" />
+      <FromAlloy Include="$(Alloy)Models/Media/*.cs" To="Models/Media/" />
+      <FromAlloy Include="$(Alloy)Models/Pages/*.cs" Exclude="$(Alloy)Models/Pages/IHasRelatedContent.cs" To="Models/Pages/" />
+      <FromAlloy Include="$(Alloy)Properties/launchSettings.json" To="Properties/" />
+      <FromAlloy Include="$(Alloy)Resources/Translations/*.xml" To="Resources/Translations/" />
+      <FromAlloy Include="$(Alloy)wwwroot/css/theme.css" To="ClientApp/src/styles/" />
+      <FromAlloy Include="$(Alloy)wwwroot/favicon.ico" To="wwwroot/" />
+      <FromAlloy Include="$(Alloy)wwwroot/gfx/*" To="wwwroot/gfx/" />
+      <FromAlloy Remove="@(FromAlloy)" Condition="Exists('$(OwnFiles)%(FromAlloy.To)%(Filename)%(Extension)')" />
+
+      <FromBarebone Include="barebone/ClientApp/ssr.dev.mjs;barebone/ClientApp/tsconfig.json;barebone/ClientApp/vite.config.ts" To="ClientApp/" />
+      <FromBarebone Include="barebone/ClientApp/src/components.ts;barebone/ClientApp/src/entry-server.ts" To="ClientApp/src/" />
+      <FromBarebone Include="barebone/gitignore.txt;barebone/nuget.config;NOTICE.txt;LICENSE-Apache-2.0.txt" To="" />
+
+      <Content Include="@(FromAlloy)" Pack="true" PackagePath="content/alloy/%(FromAlloy.To)" />
+      <Content Include="@(FromBarebone)" Pack="true" PackagePath="content/alloy/%(FromBarebone.To)" />
+    </ItemGroup>
+    <Error Condition="!Exists('$(Alloy)')" Text="Alloy was not found in $(Alloy)." />
+  </Target>
+</Project>

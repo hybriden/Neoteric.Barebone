@@ -16,7 +16,31 @@ For CMS 12, use `dotnet new barebone -n MySite --cms 12`, and sign in at `/epise
 You need .NET 10, Node 22.12 or later, and SQL Server LocalDB. For another SQL Server, change the connection string in
 `appsettings.Development.json` before the first start.
 
-## What you get
+## Alloy
+
+Optimizely's example site for CMS 13, with everything in React:
+
+```
+dotnet new barebone-alloy -n MyAlloy
+cd MyAlloy
+dotnet run
+```
+
+You get Alloy's content types, demo content and styles. Every page and block has a component, and so do the header, menus and footer.
+Two small controllers and five short Razor files replace Alloy's own controllers, views, view models and view components. Its mobile
+channels, SCSS set-up and Docker files are left out as well. Search has a page but, as in Alloy, no search service behind it.
+
+| | |
+|---|---|
+| `Models/` | Alloy's content types |
+| `ClientApp/src/content/` | A component for each |
+| `ClientApp/src/parts/` | What they share, such as the header and footer |
+| `Props/` | What the components need besides the properties, such as the menu and the pages in a list |
+| `Startup.cs` | The set-up, with the widths an editor can give a block |
+
+Parts of this template come from Alloy, under the Apache License 2.0. See `NOTICE.txt`.
+
+## What you get with `barebone`
 
 | | |
 |---|---|

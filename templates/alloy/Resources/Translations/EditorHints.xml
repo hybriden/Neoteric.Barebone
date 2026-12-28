@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<languages>
+  <language name="English" id="en">
+    <preview>
+      <heading>The block '{0}' when displayed as {1}</heading>
+    </preview>
+  </language>
+</languages>

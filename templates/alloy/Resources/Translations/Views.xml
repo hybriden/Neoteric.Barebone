@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<languages>
+  <language name="English" id="en">
+    <contact>
+      <email>E-mail</email>
+      <phone>Phone</phone>
+    </contact>
+    <footer>
+      <company>The Company</company>
+      <customerzone>Customer Zone</customerzone>
+      <login>Log in</login>
+      <logout>Log out</logout>
+      <news>News &amp; Events</news>
+      <products>Products</products>
+    </footer>
+    <newspagetemplate>
+      <latestnews>Latest news</latestnews>
+    </newspagetemplate>
+    <searchpagetemplate>
+      <disabled>Search has not been set up for this site.</disabled>
+      <searchbutton>Search</searchbutton>
+    </searchpagetemplate>
+  </language>
+</languages>

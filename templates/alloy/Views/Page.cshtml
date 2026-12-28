@@ -1,0 +1,17 @@
+@model SitePageData
+@inject IViewFactory Views
+@section Head {
+    <title>@Model.MetaTitle</title>
+    @if (Model.MetaKeywords is { Count: > 0 })
+    {
+        <meta name="keywords" content="@string.Join(",", Model.MetaKeywords)" />
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.MetaDescription))
+    {
+        <meta name="description" content="@Model.MetaDescription" />
+    }
+    @Html.CanonicalLink()
+    @Html.AlternateLinks()
+}
+@await Html.RenderEPiServerQuickNavigatorAsync()
+<component-view view="@(await Views.CreateAsync(Model))" />

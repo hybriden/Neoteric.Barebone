@@ -2,9 +2,10 @@
   <PropertyGroup>
     <PackageType>Template</PackageType>
     <PackageId>Neoteric.Barebone.Templates</PackageId>
-    <Version>1.1.0</Version>
-    <Description>A new Optimizely CMS 12 or 13 site with React components, ready to run: dotnet new barebone</Description>
+    <Version>1.2.0</Version>
+    <Description>A new Optimizely CMS 12 or 13 site with React components, ready to run: dotnet new barebone. Or Alloy: dotnet new barebone-alloy</Description>
     <PackageTags>Optimizely;OptimizelyCMS;React;dotnet-new;template</PackageTags>
+    <PackageLicenseExpression>MIT AND Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <IncludeContentInPack>true</IncludeContentInPack>
@@ -15,6 +16,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Content Include="barebone/**" Exclude="barebone/**/node_modules/**;barebone/**/bin/**;barebone/**/obj/**;barebone/**/dist/**" PackagePath="content/barebone" />
+    <Content Include="alloy/**" PackagePath="content/alloy" />
+    <None Include="NOTICE.txt;LICENSE-Apache-2.0.txt" Pack="true" PackagePath="/" />
     <None Include="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
+  <Import Project="alloy.props" />
 </Project>

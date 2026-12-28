@@ -62,6 +62,15 @@ dotnet run
 This gives you a CMS 13 site with React, server rendering and a few pages. For CMS 12, add `--cms 12` to the second line. The site
 creates its own database the first time it starts, using SQL Server LocalDB.
 
+### Try it with Alloy
+
+```
+dotnet new barebone-alloy -n MyAlloy
+```
+
+This is Optimizely's Alloy site for CMS 13 with a React component for every page and block, and for the header, menus and footer.
+Alloy's own controllers, views and view models are gone. The demo content is there when you start it with `dotnet run`.
+
 ### Add it to the site you have
 
 ```

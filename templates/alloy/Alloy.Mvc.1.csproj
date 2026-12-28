@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The types of your content, for the components. Written when the site is built. -->
+    <BareboneTypeScript>ClientApp/src/content.ts</BareboneTypeScript>
+    <DefaultItemExcludes>$(DefaultItemExcludes);ClientApp/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="EPiServer" />
+    <Using Include="EPiServer.Core" />
+    <Using Include="EPiServer.DataAbstraction" />
+    <Using Include="EPiServer.DataAnnotations" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="EPiServer.CMS" Version="13.8.0" />
+    <PackageReference Include="EPiServer.CMS.UI.AspNetIdentity" Version="13.8.0" />
+    <PackageReference Include="Neoteric.Barebone.Node" Version="13.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources/Translations/**" />
+    <Content Update="nuget.config" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <!-- The components are built along with the site when it is published. While developing, Vite serves them as they are. -->
+  <Target Name="InstallClient" BeforeTargets="Build" Inputs="ClientApp/package.json" Outputs="ClientApp/node_modules/.package-lock.json">
+    <Exec Command="npm install --no-audit --no-fund" WorkingDirectory="ClientApp" />
+    <Touch Files="ClientApp/node_modules/.package-lock.json" />
+  </Target>
+  <!-- Stops the build if a component does not fit the content, such as when a property has been renamed. -->
+  <ItemGroup>
+    <ClientSource Include="ClientApp/src/**;ClientApp/package.json;ClientApp/tsconfig.json" Visible="false" />
+  </ItemGroup>
+  <Target Name="CheckClient" AfterTargets="Build" DependsOnTargets="InstallClient" Inputs="@(ClientSource)" Outputs="$(IntermediateOutputPath)client.stamp">
+    <Exec Command="npx tsc --pretty false" WorkingDirectory="ClientApp" />
+    <Touch Files="$(IntermediateOutputPath)client.stamp" AlwaysCreate="true" />
+  </Target>
+  <Target Name="BuildClient" BeforeTargets="ComputeFilesToPublish" DependsOnTargets="InstallClient">
+    <Exec Command="npm run build" WorkingDirectory="ClientApp" />
+    <ItemGroup>
+      <BuiltClient Include="wwwroot/dist/**;ClientApp/dist/**;ClientApp/package.json" />
+      <ResolvedFileToPublish Include="@(BuiltClient)" RelativePath="%(Identity)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>
