@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 276" width="820" height="276" role="img" aria-labelledby="t d">
   <title id="t">How to add a property</title>
-  <desc id="d">1. Add it to the content type in C#. 2. Start the site, and Barebone adds it to the TypeScript types. 3. Use it in the component.</desc>
+  <desc id="d">1. Add it to the content type in C#. 2. Build, and Barebone adds it to the TypeScript types. 3. Use it in the component.</desc>
   <style>
     svg { --bg: #ffffff; --edge: #d0d7de; --box: #f6f8fa; --ink: #1f2328; --soft: #59636e; --main: #0f766e; --tint: #e3f4f1 }
     @media (prefers-color-scheme: dark) {
@@ -25,7 +25,7 @@
   <text x="370" y="63" class="c" xml:space="preserve">public virtual string? Intro { get; set; }</text>
   <circle cx="44" cy="142" r="15" class="dot"/>
   <text x="44" y="147" class="n" text-anchor="middle" xml:space="preserve">2</text>
-  <text x="76" y="137" class="b" xml:space="preserve">Start the site</text>
+  <text x="76" y="137" class="b" xml:space="preserve">Build</text>
   <text x="76" y="158" class="s" xml:space="preserve">Barebone updates content.ts</text>
   <rect x="352" y="116" width="444" height="52" rx="8" class="own"/>
   <text x="370" y="147" class="c" xml:space="preserve">intro: string | null;</text>

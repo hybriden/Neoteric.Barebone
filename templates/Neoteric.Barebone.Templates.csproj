@@ -2,7 +2,7 @@
   <PropertyGroup>
     <PackageType>Template</PackageType>
     <PackageId>Neoteric.Barebone.Templates</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Description>A new Optimizely CMS 12 or 13 site with React components, ready to run: dotnet new barebone</Description>
     <PackageTags>Optimizely;OptimizelyCMS;React;dotnet-new;template</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>

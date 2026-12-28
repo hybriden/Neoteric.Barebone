@@ -28,7 +28,8 @@ public sealed class BareboneOptions
 
     /// <summary>
     /// Where to write the TypeScript definitions when the application starts, or <c>null</c> not to.
-    /// Meant for development. The file is left alone when nothing has changed.
+    /// Meant for development. The file is left alone when nothing has changed. To write them when the site is built instead,
+    /// set the MSBuild property <c>BareboneTypeScript</c> to the path.
     /// </summary>
     public string? TypeScriptPath { get; set; }
 

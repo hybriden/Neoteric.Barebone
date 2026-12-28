@@ -33,7 +33,7 @@ export const ArticlePage = ({ heading, image, mainArea }: Cms.PageProps<Cms.Arti
 
 That is it. Barebone does the rest:
 
-![You write a content type in C# and a component in TypeScript. Barebone writes the types when the site starts, and sends the content as props every time a page is shown.](https://raw.githubusercontent.com/hybriden/Neoteric.Barebone/main/docs/what-you-write.svg)
+![You write a content type in C# and a component in TypeScript. Barebone writes the types when you build, and sends the content as props every time a page is shown.](https://raw.githubusercontent.com/hybriden/Neoteric.Barebone/main/docs/what-you-write.svg)
 
 - **Nothing to map.** Links become URLs, content areas become typed lists, and blocks inside blocks just work.
 - **Bugs show up in the build, not on the page.** Rename a property, and the compiler points to every component that used it.
@@ -79,7 +79,7 @@ once Optimizely has approved it. Until then, `build.ps1` builds it into `artifac
 
 Need a new property? Add it in C#, and it is in your component with the right type:
 
-![1. Add the property to the content type in C#. 2. Start the site, and Barebone updates content.ts. 3. Use it in the component.](https://raw.githubusercontent.com/hybriden/Neoteric.Barebone/main/docs/add-a-property.svg)
+![1. Add the property to the content type in C#. 2. Build, and Barebone updates content.ts. 3. Use it in the component.](https://raw.githubusercontent.com/hybriden/Neoteric.Barebone/main/docs/add-a-property.svg)
 
 ### When someone visits a page
 
@@ -170,29 +170,30 @@ For an existing site. A site from the template has all of this.
 | `12.x` | 12.22.4 or later (Optimizely recommends 12.24.0 or later on .NET 10) | 10 or 11 |
 | `13.x` | 13.0.2 or later | 10 or 11 |
 
-**2. Register it.** The TypeScript file is written when the site starts. On CMS 12, in `Startup.cs`:
+**2. Register it** in `Startup.cs`, or in `Program.cs` if that is where you set up the site:
 
 ```csharp
-public class Startup(IWebHostEnvironment environment)
-{
-    public void ConfigureServices(IServiceCollection services)
-    {
-        // ... what you already have, such as services.AddCms()
-
-        services.AddBarebone(options =>
-        {
-            if (environment.IsDevelopment())
-                options.TypeScriptPath = "ClientApp/src/content.ts";
-        });
-    }
-}
+services.AddBarebone();
 ```
 
-On CMS 13, the same goes in `Program.cs` if that is where you set up the site, with `builder.Services` and
-`builder.Environment`. The rest of the examples write `services` for both.
+And say where you want the types, in the site's project file:
 
-If your content types are in another project than the site, add it with
-`options.Assemblies.Add(typeof(ArticlePage).Assembly)`.
+```xml
+<PropertyGroup>
+    <BareboneTypeScript>ClientApp/src/content.ts</BareboneTypeScript>
+</PropertyGroup>
+```
+
+They are written when you build. To also [stop the build](#generated-typescript) when a component does not fit the content, add:
+
+```xml
+<Target Name="CheckComponents" AfterTargets="Build">
+    <Exec Command="npx tsc --noEmit --pretty false" WorkingDirectory="ClientApp" />
+</Target>
+```
+
+If your content types are in another project than the site, add it:
+`services.AddBarebone(options => options.Assemblies.Add(typeof(ArticlePage).Assembly))`.
 
 **3. Add one controller and one view**, for every page type you have and will ever make:
 
@@ -503,6 +504,17 @@ The file has an interface for every content type and every class they use. `Cont
 be in a content area, so `if (item.componentName === 'HeroBlock')` gives you a typed `item.content`. The file is only written
 when something has changed.
 
+It is part of the build, so mistakes are found there and not by a visitor:
+
+```
+HeroBlock.tsx(3,29): error TS2339: Property 'heading' does not exist on type 'HeroBlock'.
+Neoteric.Barebone : error BAREBONE1: HeroBlock has a property named 'ope', which is reserved.
+```
+
+To know your options, the build runs the code that sets up the site's services, and stops there. The CMS is not started, and no
+database is needed. It runs as `Development`; set `<BareboneEnvironment>` in the project file for another. If your setup cannot run on
+a build server, leave out `<BareboneTypeScript>` and set `options.TypeScriptPath`. The types are then written when the site starts.
+
 ### What becomes what
 
 Every public property is included, also computed ones, in camel case.
@@ -529,7 +541,7 @@ Every public property is included, also computed ones, in camel case.
 | Option | Default | |
 |---|---|---|
 | `Assemblies` | The site | Where your content types, teasers, extensions and page context are |
-| `TypeScriptPath` | Off | Where to write the types |
+| `TypeScriptPath` | Off | Where to write the types when the site starts, instead of when it is built |
 | `OmitNulls` | Off | Leaves out empty props, so the default values of your components apply |
 | `EnumsAsNumbers` | Off | Writes enums as numbers |
 | `Assets.Manifest` | `wwwroot/dist/.vite/manifest.json` | What `<component-assets>` reads |

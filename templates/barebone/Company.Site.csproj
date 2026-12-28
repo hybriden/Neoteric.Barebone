@@ -3,6 +3,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The types of your content, for the components. Written when the site is built. -->
+    <BareboneTypeScript>ClientApp/src/content.ts</BareboneTypeScript>
     <DefaultItemExcludes>$(DefaultItemExcludes);ClientApp/**</DefaultItemExcludes>
   </PropertyGroup>
 
@@ -10,11 +12,11 @@
     <!--#if (cms12) -->
     <PackageReference Include="EPiServer.CMS" Version="12.35.2" />
     <PackageReference Include="EPiServer.CMS.UI.AspNetIdentity" Version="12.35.2" />
-    <PackageReference Include="Neoteric.Barebone.Node" Version="12.2.0" />
+    <PackageReference Include="Neoteric.Barebone.Node" Version="12.3.0" />
     <!--#else -->
     <PackageReference Include="EPiServer.CMS" Version="13.8.0" />
     <PackageReference Include="EPiServer.CMS.UI.AspNetIdentity" Version="13.8.0" />
-    <PackageReference Include="Neoteric.Barebone.Node" Version="13.2.0" />
+    <PackageReference Include="Neoteric.Barebone.Node" Version="13.3.0" />
     <!--#endif -->
   </ItemGroup>
 
@@ -26,6 +28,14 @@
   <Target Name="InstallClient" BeforeTargets="Build" Inputs="ClientApp/package.json" Outputs="ClientApp/node_modules/.package-lock.json">
     <Exec Command="npm install --no-audit --no-fund" WorkingDirectory="ClientApp" />
     <Touch Files="ClientApp/node_modules/.package-lock.json" />
+  </Target>
+  <!-- Stops the build if a component does not fit the content, such as when a property has been renamed. -->
+  <ItemGroup>
+    <ClientSource Include="ClientApp/src/**;ClientApp/package.json;ClientApp/tsconfig.json" Visible="false" />
+  </ItemGroup>
+  <Target Name="CheckClient" AfterTargets="Build" DependsOnTargets="InstallClient" Inputs="@(ClientSource)" Outputs="$(IntermediateOutputPath)client.stamp">
+    <Exec Command="npx tsc --pretty false" WorkingDirectory="ClientApp" />
+    <Touch Files="$(IntermediateOutputPath)client.stamp" AlwaysCreate="true" />
   </Target>
   <Target Name="BuildClient" BeforeTargets="ComputeFilesToPublish" DependsOnTargets="InstallClient">
     <Exec Command="npm run build" WorkingDirectory="ClientApp" />

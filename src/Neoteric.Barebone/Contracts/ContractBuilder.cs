@@ -27,8 +27,8 @@ internal sealed class ContractBuilder(
     {
         using var scope = services.CreateScope();
         return (
-            [.. scan.Extensions.Select(type => (PropsExtension)scope.ServiceProvider.GetRequiredService(type))],
-            [.. scan.Teasers.Select(type => (PageTeaser)scope.ServiceProvider.GetRequiredService(type))]);
+            [.. scan.Extensions.Select(type => contracts.Create<PropsExtension>(type, scope.ServiceProvider.GetRequiredService, static extension => extension.Name)!)],
+            [.. scan.Teasers.Select(type => contracts.Create<PageTeaser>(type, scope.ServiceProvider.GetRequiredService, static teaser => teaser.TeaserType)!)]);
     });
 
     private static readonly string[] ReservedNames = [PropsContract.EditableName, ViewFactory.ContextName];
@@ -110,7 +110,7 @@ internal sealed class ContractBuilder(
         if (property.GetCustomAttribute<PropsConverterAttribute>() is not { } attribute)
             return contracts.GetConverter(property.PropertyType);
 
-        return ActivatorUtilities.CreateInstance(services, attribute.ConverterType) is PropsConverter converter
+        return contracts.CreateConverterInstance(attribute.ConverterType) is { } converter
             && converter.ValueType == property.PropertyType
                 ? converter
                 : throw new InvalidOperationException($"{property.DeclaringType}.{property.Name} is a {property.PropertyType}, which {attribute.ConverterType} does not convert.");

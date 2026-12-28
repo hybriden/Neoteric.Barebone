@@ -1,0 +1,34 @@
+<Project>
+  <!--
+    Writes the TypeScript definitions as part of the build, for a site that says where:
+
+      <BareboneTypeScript>ClientApp/src/content.ts</BareboneTypeScript>
+
+    It sets up the site's services to read its options, but does not start it. BareboneEnvironment is the environment it does so in.
+  -->
+  <PropertyGroup>
+    <BareboneEnvironment Condition="'$(BareboneEnvironment)' == ''">Development</BareboneEnvironment>
+    <_BareboneStamp>$(IntermediateOutputPath)Neoteric.Barebone.stamp</_BareboneStamp>
+    <_BareboneDotnet>$(DOTNET_HOST_PATH)</_BareboneDotnet>
+    <_BareboneDotnet Condition="'$(_BareboneDotnet)' == ''">dotnet</_BareboneDotnet>
+  </PropertyGroup>
+
+  <!-- The file is an input as well, so that it is put right if something else has changed or deleted it. -->
+  <Target Name="WriteBareboneTypeScript"
+          AfterTargets="CopyFilesToOutputDirectory"
+          DependsOnTargets="GenerateBuildRuntimeConfigurationFiles;GenerateBuildDependencyFile;_ForgetBareboneTypeScript"
+          Condition="'$(BareboneTypeScript)' != '' and '$(TargetPath)' != '' and '$(DesignTimeBuild)' != 'true'"
+          Inputs="@(IntermediateAssembly);@(ReferencePath);$(MSBuildProjectFullPath);$(BareboneTypeScript)"
+          Outputs="$(_BareboneStamp)">
+    <Exec Command="&quot;$(_BareboneDotnet)&quot; exec &quot;$(TargetPath)&quot;"
+          WorkingDirectory="$(MSBuildProjectDirectory)"
+          EnvironmentVariables="DOTNET_STARTUP_HOOKS=$(TargetDir)Neoteric.Barebone.dll;BAREBONE_TYPESCRIPT=$(BareboneTypeScript);DOTNET_ENVIRONMENT=$(BareboneEnvironment);ASPNETCORE_ENVIRONMENT=$(BareboneEnvironment)"
+          StandardOutputImportance="low"
+          Timeout="120000" />
+    <Touch Files="$(_BareboneStamp)" AlwaysCreate="true" />
+  </Target>
+
+  <Target Name="_ForgetBareboneTypeScript" Condition="!Exists('$(BareboneTypeScript)')">
+    <Delete Files="$(_BareboneStamp)" />
+  </Target>
+</Project>

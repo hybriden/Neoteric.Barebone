@@ -14,5 +14,6 @@
     <InternalsVisibleTo Include="Neoteric.Barebone.Tests" />
     <InternalsVisibleTo Include="Neoteric.Barebone.Node.Tests" />
     <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="buildTransitive/**" Pack="true" PackagePath="buildTransitive" />
   </ItemGroup>
 </Project>

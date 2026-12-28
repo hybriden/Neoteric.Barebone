@@ -27,10 +27,7 @@ public class Startup(IWebHostEnvironment environment)
         services.AddBarebone(options =>
         {
             if (environment.IsDevelopment())
-            {
-                options.TypeScriptPath = "ClientApp/src/content.ts";
                 options.Assets.DevServer = "http://localhost:5173";
-            }
         });
 
         services.AddBareboneNode(options =>

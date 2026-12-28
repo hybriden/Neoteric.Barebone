@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 290" width="820" height="290" role="img" aria-labelledby="t d">
   <title id="t">What you write, and what Barebone does</title>
-  <desc id="d">You write a content type in C# and a component in TypeScript. Between them, Barebone writes the types when the site starts, and sends the content as props on every visit.</desc>
+  <desc id="d">You write a content type in C# and a component in TypeScript. Between them, Barebone writes the types when you build, and sends the content as props on every visit.</desc>
   <style>
     svg { --bg: #ffffff; --edge: #d0d7de; --box: #f6f8fa; --ink: #1f2328; --soft: #59636e; --main: #0f766e; --tint: #e3f4f1 }
     @media (prefers-color-scheme: dark) {
@@ -29,7 +29,7 @@
   <rect x="300" y="68" width="220" height="82" rx="8" class="in"/>
   <text x="316" y="95" class="b" xml:space="preserve">The types</text>
   <text x="316" y="117" class="s" xml:space="preserve">content.ts, written when</text>
-  <text x="316" y="136" class="s" xml:space="preserve">the site starts</text>
+  <text x="316" y="136" class="s" xml:space="preserve">you build</text>
   <rect x="300" y="166" width="220" height="82" rx="8" class="in"/>
   <text x="316" y="193" class="b" xml:space="preserve">The content</text>
   <text x="316" y="215" class="s" xml:space="preserve">Sent as props, every time</text>

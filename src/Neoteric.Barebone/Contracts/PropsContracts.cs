@@ -2,6 +2,7 @@ using EPiServer;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using EPiServer.Core;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -18,6 +19,7 @@ internal sealed class PropsContracts
     private readonly ContractBuilder _builder;
     private readonly BareboneOptions _options;
     private readonly IServiceProvider _services;
+    private readonly bool _building;
 
     public bool OmitNulls => _options.OmitNulls;
 
@@ -26,10 +28,12 @@ internal sealed class PropsContracts
         BuiltInConverters builtIn,
         AssemblyScan scan,
         IServiceProvider services,
-        ILogger<PropsContracts> logger)
+        ILogger<PropsContracts> logger,
+        bool building = false)
     {
         _options = options;
         _services = services;
+        _building = building;
         _builder = new ContractBuilder(this, options, scan, services, logger);
 
         foreach (var converter in builtIn.All)
@@ -37,10 +41,41 @@ internal sealed class PropsContracts
 
         foreach (var type in options.Converters)
         {
-            var converter = (PropsConverter)ActivatorUtilities.CreateInstance(services, type);
+            var converter = CreateConverterInstance(type)!;
             _converters[converter.ValueType] = converter;
         }
     }
+
+    /// <summary>
+    /// Creates something to ask what it writes. A build is not a real site, and may lack the settings and services it needs.
+    /// Then it is asked without having been constructed, which is enough unless the answer depends on them.
+    /// </summary>
+    public T? Create<T>(Type type, Func<Type, object> create, Func<T, object?> ask) where T : class
+    {
+        try
+        {
+            return create(type) as T;
+        }
+        catch (Exception) when (_building && Answers(RuntimeHelpers.GetUninitializedObject(type)))
+        {
+            return (T)RuntimeHelpers.GetUninitializedObject(type);
+        }
+
+        bool Answers(object instance)
+        {
+            try
+            {
+                return ask((T)instance) is not null;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+    }
+
+    public PropsConverter? CreateConverterInstance(Type type) =>
+        Create<PropsConverter>(type, t => ActivatorUtilities.CreateInstance(_services, t), static converter => converter.ValueType);
 
     public PropsContract Get(Type type) => _contracts.GetOrAdd(type, _builder.Build);
 
@@ -116,7 +151,7 @@ internal sealed class PropsContracts
         if (converterType.IsGenericTypeDefinition)
             converterType = converterType.MakeGenericType(type.GenericTypeArguments);
 
-        return ActivatorUtilities.CreateInstance(_services, converterType) is PropsConverter converter && converter.ValueType == type
+        return CreateConverterInstance(converterType) is { } converter && converter.ValueType == type
             ? converter
             : throw new InvalidOperationException($"{type} says it is converted by {converterType}, which does not convert it.");
     }
