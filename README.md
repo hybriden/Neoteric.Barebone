@@ -1,11 +1,11 @@
 # Neoteric.Barebone
 
-**Your editors get Optimizely. Your developers get modern components. Nobody writes the code in between.**
+Barebone lets you build Optimizely CMS sites with React or other TypeScript components, without the mapping code.
 
-Nobody visits a site for its view models. Still, that is where the days go: a class for every block, a mapping for every
-property, the same type written once in C# and once in TypeScript, and a bug the day the two stop agreeing.
+If you have done this before, you know the routine. You add a property to a block, then to its view model, then to the mapper, and
+finally to a TypeScript interface that somebody forgets to update. With Barebone you add it to the block and use it in the component.
 
-Barebone does all of that for you. You write the content type:
+This is the content type:
 
 ```csharp
 public class ArticlePage : PageData
@@ -16,7 +16,7 @@ public class ArticlePage : PageData
 }
 ```
 
-And you write the component:
+And this is the component:
 
 ```tsx
 import { ContentArea } from 'neoteric-barebone-react';
@@ -31,18 +31,20 @@ export const ArticlePage = ({ heading, image, mainArea }: Cms.PageProps<Cms.Arti
 );
 ```
 
-That is it. Barebone does the rest:
+Barebone converts the content to props, and generates `content.ts` from your C# classes when you build:
 
 ![You write a content type in C# and a component in TypeScript. Barebone writes the types when you build, and sends the content as props every time a page is shown.](https://raw.githubusercontent.com/hybriden/Neoteric.Barebone/main/docs/what-you-write.svg)
 
-- **Nothing to map.** Links become URLs, content areas become typed lists, and blocks inside blocks just work.
-- **Bugs show up in the build, not on the page.** Rename a property, and the compiler points to every component that used it.
-- **Fast.** A page with 12 blocks becomes props in 13 microseconds. [See the numbers](#performance).
-- **Hard to break.** If a block fails, it is logged and left out. The rest of the page is still shown.
-- **Safe by default.** Content the visitor may not see never reaches the browser.
-- **Editors keep their tools.** Personalization, on-page editing and Visual Builder work.
-- **Ready for search engines.** [Server rendering](#server-side-rendering) takes a few lines.
-- **CMS 12 and 13, same API.** Start now, and bring your components along when you upgrade.
+Some of what you get:
+
+- Links arrive as URLs, and content areas as typed lists. Blocks can be nested.
+- If you rename a property and forget a component, the build fails and tells you which line to fix.
+- It takes 13 microseconds to convert a page with 12 blocks ([more numbers](#performance)).
+- A block that throws is logged and left out, and visitors still get the rest of the page.
+- Unpublished pages and content the visitor has no access to are removed before anything is sent to the browser.
+- Personalization, on-page editing and Visual Builder work.
+- You can [render on the server](#server-side-rendering) with Node, which search engines like.
+- The API is the same on CMS 12 and 13, so your components survive the upgrade.
 
 ## Install
 
@@ -57,8 +59,8 @@ cd MySite
 dotnet run
 ```
 
-You get a running CMS 13 site with React, server rendering and a few pages to build on. Add `--cms 12` to the second line for
-CMS 12. The database is created on the first start, and needs SQL Server LocalDB.
+This gives you a CMS 13 site with React, server rendering and a few pages. For CMS 12, add `--cms 12` to the second line. The site
+creates its own database the first time it starts, using SQL Server LocalDB.
 
 ### Add it to the site you have
 
@@ -67,116 +69,111 @@ dotnet add package Neoteric.Barebone --version 13.*
 npm install neoteric-barebone-react react react-dom
 ```
 
-Use `12.*` on CMS 12, and run the second line in your front-end folder. Then follow the [five steps](#set-it-up). You can start
-with [a single component](#show-a-component-in-any-razor-view), such as the header, and leave the rest of the site as it is.
+On CMS 12, use `12.*`. Run the npm command in the folder where you keep your front end, and then go through the
+[set-up steps](#set-it-up). You can begin with [one component](#show-a-component-in-any-razor-view), such as the header, and leave your
+other Razor views alone.
 
-<sub>The NuGet packages are on Optimizely's feed, `https://api.nuget.optimizely.com/v3/index.json`. A new version shows up there
-once Optimizely has approved it. Until then, `build.ps1` builds it into `artifacts`, which you can use as a package source.</sub>
+<sub>The NuGet packages are on Optimizely's feed, `https://api.nuget.optimizely.com/v3/index.json`. Optimizely approves each version by
+hand, so a new one can take a while to show up. You can build it yourself with `build.ps1` and use the `artifacts` folder as a package
+source.</sub>
 
 ## How it works
 
-### Every day
-
-Need a new property? Add it in C#, and it is in your component with the right type:
+### Adding a property
 
 ![1. Add the property to the content type in C#. 2. Build, and Barebone updates content.ts. 3. Use it in the component.](https://raw.githubusercontent.com/hybriden/Neoteric.Barebone/main/docs/add-a-property.svg)
 
-### When someone visits a page
+### Showing a page
 
 ![The CMS finds the page, Barebone makes the props, Node turns them into HTML, and the browser shows the page. Without Node, or when it is busy, the browser renders the components instead.](https://raw.githubusercontent.com/hybriden/Neoteric.Barebone/main/docs/page-visit.svg)
 
-Everything runs inside the site you already have. There is no API to maintain and no second application to host. Node is only needed for
-[server rendering](#server-side-rendering), and Barebone starts and watches it for you.
+Barebone runs inside your CMS site, so you don't have an API to maintain or a second application to host. You only need Node on the
+server if you want [server rendering](#server-side-rendering). Barebone starts the Node processes and restarts them if they crash.
 
 ## Is it right for your site?
 
-**Yes, when**
+Barebone suits a site where the CMS shows its own pages and the same team writes the content types and the components. It also helps
+if pages differ from visitor to visitor, or if you want to modernize an old site a component at a time.
 
-- the CMS shows its own pages, and you want to build them with components
-- the same team works on the content types and the front end
-- pages depend on who is looking, or must change the moment something is published
-- you would rather improve a site one component at a time than start over
+Look elsewhere if:
 
-**Something else suits you better when**
-
-- the same content feeds an app, other sites or several channels
-- the front end must be released on its own schedule
-- you want all of a framework such as Next.js, like its routing and server components
-- your Razor views do the job
-- your site cannot move to .NET 10 yet
+- you publish the same content to an app or to several sites
+- your front-end team needs to release without releasing the CMS
+- you want the routing or server components of a framework like Next.js
+- you are happy with Razor
+- you can't move to .NET 10 yet
 
 ### CMS 12 or 13?
 
-Both. On CMS 12, you get everything except Visual Builder, with the search you already have. When you upgrade, you change the
-package version, and your components, teasers and extensions come along, unless they use a part of the CMS that has changed.
-[CMS 12 supports .NET 10](https://docs.optimizely.com/cms-12/docs/system-requirements-for-optimizely), and Microsoft ended support
-for .NET 8 in November 2026, so that move is worth making anyway.
+It works with both. CMS 12 has no Visual Builder, but the rest is the same, and you can keep the search you have. To upgrade later, you
+change the package version. Components, teasers and extensions keep working unless they call a part of the CMS that changed.
+
+You will need .NET 10, which [CMS 12 supports](https://docs.optimizely.com/cms-12/docs/system-requirements-for-optimizely). Microsoft
+stopped supporting .NET 8 in November 2026, so you probably have that upgrade on your list already.
 
 ### And Optimizely Graph?
 
-The question is who puts the page together.
+You don't need Graph to use Barebone, and you can use both.
 
-**If the CMS does, use Barebone for the pages.** The content is already there, so there is no copy to wait for and no query to
-write. Personalization works as editors expect, which it [does not on headless CMS 13 sites](https://docs.optimizely.com/cms-13/docs/audiences).
-Use Graph for what it is good at: search, large listings and content from other systems. The results can be
-[sent to a component](#send-data-from-a-controller) like any other data.
+If the CMS renders your pages, it already has the content, so Barebone reads it from there. You don't write queries or wait for an
+index to update, and personalization works. It [doesn't on a headless CMS 13 site](https://docs.optimizely.com/cms-13/docs/audiences).
+Graph is still a good fit for search, long listings and content from other systems, and you can
+[pass the results to a component](#send-data-from-a-controller).
 
-**If another application does, use Graph for all of it.** You take on a second application to run, and get the freedom that comes
-with it.
+If a separate application renders your pages, use Graph and skip Barebone.
 
-Barebone does not need Graph. On CMS 13, though, some features of the CMS do: Content Manager, external content, DAM assets, content
-variations and AI on site content. Search needs Graph or another provider, since Search & Navigation is gone. On CMS 12, Optimizely's
-advice is to [wait with Graph until you upgrade](https://docs.optimizely.com/cms-13/docs/faqs-for-cms-13), unless you need it today.
+On CMS 13 you need Graph for Content Manager, external content, DAM assets, content variations and AI on site content. Search &
+Navigation is gone too, so search takes Graph or another provider. If you are on CMS 12 and don't need Graph now, Optimizely recommends
+that you [wait until you have upgraded](https://docs.optimizely.com/cms-13/docs/faqs-for-cms-13).
 
-Optimizely is moving towards a more decoupled architecture, but has
-[no plans to drop MVC or Razor](https://docs.optimizely.com/cms-13/docs/faqs-for-cms-13), which Barebone builds on. And if you move to
-a separate front end one day, components that only take props are the easiest part to bring along.
+Optimizely is putting more work into headless, but says it has
+[no plans to drop MVC or Razor](https://docs.optimizely.com/cms-13/docs/faqs-for-cms-13), and those are what Barebone builds on. Your
+components only know about props, so you could move them to a separate front end later.
 
 ## Performance
 
-Content is written straight to UTF-8 JSON, by code prepared once per content type. There is no object graph to build and no
-intermediate string.
+Barebone works out how to write each content type once, and then writes the content as UTF-8 JSON without building objects or strings
+in between.
 
 | Turning content into props | Time | Memory |
 |---|---|---|
-| Page with 12 blocks and rich text | **13 µs** | 19 KB |
-| Page with 40 blocks and 30 links in rich text | **about 45 µs** | 61 KB |
+| Page with 12 blocks and rich text | 13 µs | 19 KB |
+| Page with 40 blocks and 30 links in rich text | about 45 µs | 61 KB |
 
 | Rendering the 12-block page to HTML in Node | Windows | Linux |
 |---|---|---|
-| One at a time | **0.07 ms** | **0.18 ms** |
-| Under load, with four processes | **70,000 a second** | **50,000 a second** |
-| From the cache | **0.0005 ms** | |
+| One at a time | 0.07 ms | 0.18 ms |
+| Under load, with four processes | 70,000 a second | 50,000 a second |
+| From the cache | 0.0005 ms | |
 
-The busier it gets, the better it works: a process that is busy gets its next renders in advance, so it rarely waits for work.
+Under load, Barebone sends each Node process its next few renders ahead of time, so the process doesn't sit idle between them.
 
-**On a real site**, full pages came out at about 640 a second, rendered on the server and with nothing cached. With 500
-simultaneous visitors, not one request failed. Rendering was a small part of the work: all of Node used one processor core,
-and the rest of the site thirteen. When too many renders are waiting, the browser takes over.
+We also tested a real site, with server rendering and no cache. It served about 640 full pages a second, and no requests failed with
+500 visitors at the same time. Node used one processor core and the rest of the site used thirteen. If too many renders queue up,
+Barebone leaves them to the browser.
 
-<sub>Measured on one 24-thread PC with .NET 10 and Node 24, and Linux in Docker on the same PC. The first two
-tables are medians, with the CMS's own work (database, access checks, URLs) replaced by stand-ins, so they show what Barebone
-itself costs. The site figures include everything, with the load generator on the same PC. Your own numbers will differ, so
-measure.</sub>
+<sub>We measured on one PC with 24 threads, .NET 10 and Node 24, and ran Linux in Docker on the same PC. The tables show medians, with
+stand-ins for the database, access checks and URLs of the CMS, so you see the cost of Barebone alone. The real site had all of that, and
+shared the PC with the load generator. Measure on your own site before you rely on any of this.</sub>
 
 ## Set it up
 
-For an existing site. A site from the template has all of this.
+These steps are for an existing site. The template has done them for you.
 
-**1. Install the packages**, as shown [above](#add-it-to-the-site-you-have). This is what they need:
+**1. Install the packages** as shown [above](#add-it-to-the-site-you-have). Check that your versions are new enough:
 
 | Package | CMS | .NET |
 |---|---|---|
-| `12.x` | 12.22.4 or later (Optimizely recommends 12.24.0 or later on .NET 10) | 10 or 11 |
+| `12.x` | 12.22.4 or later (on .NET 10, Optimizely recommends 12.24.0 or later) | 10 or 11 |
 | `13.x` | 13.0.2 or later | 10 or 11 |
 
-**2. Register it** in `Startup.cs`, or in `Program.cs` if that is where you set up the site:
+**2. Register it** in `Startup.cs`, or in `Program.cs` if you set up the site there:
 
 ```csharp
 services.AddBarebone();
 ```
 
-And say where you want the types, in the site's project file:
+Then add this to the project file, with the path where you want the types:
 
 ```xml
 <PropertyGroup>
@@ -184,7 +181,8 @@ And say where you want the types, in the site's project file:
 </PropertyGroup>
 ```
 
-They are written when you build. To also [stop the build](#generated-typescript) when a component does not fit the content, add:
+Barebone writes that file when you build. If you want the build to [fail](#generated-typescript) when a component uses something that isn't
+in the content type, add this as well:
 
 ```xml
 <Target Name="CheckComponents" AfterTargets="Build">
@@ -192,10 +190,10 @@ They are written when you build. To also [stop the build](#generated-typescript)
 </Target>
 ```
 
-If your content types are in another project than the site, add it:
+If your content types are in a different project from the site, tell Barebone about it:
 `services.AddBarebone(options => options.Assemblies.Add(typeof(ArticlePage).Assembly))`.
 
-**3. Add one controller and one view**, for every page type you have and will ever make:
+**3. Add a controller and a view.** You need one of each for the whole site, and they handle all page types:
 
 ```csharp
 [TemplateDescriptor(Inherited = true)]
@@ -213,9 +211,9 @@ public class DefaultPageController(IViewFactory views) : PageController<PageData
 <component-view view="Model" tag="main" />
 ```
 
-**4. Start your components** in the browser.
-[neoteric-barebone-react](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.React/README.md) finds them by
-file name, loads only those a page uses, and renders content areas, rich text and Visual Builder:
+**4. Start your components** in the browser with
+[neoteric-barebone-react](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.React/README.md). It finds them by
+file name and loads the ones the page uses. It also has components for content areas, rich text and Visual Builder.
 
 ```ts
 // src/main.ts
@@ -225,11 +223,11 @@ import { start } from 'neoteric-barebone-react/client';
 start(defineComponents(import.meta.glob('./content/**/*.tsx')));
 ```
 
-No front end yet? Run `dotnet new barebone` in an empty folder, copy `ClientApp` to your site, and replace the components in
-`src/content` with your own.
+If you don't have a front end yet, run `dotnet new barebone` in an empty folder and copy `ClientApp` to your site. Then swap the
+components in `src/content` for your own.
 
-Not using React, or want to do it yourself? The npm package is optional. This is all it takes to start components without it,
-where `components` is your own list, by content type name:
+You can do without the npm package. This starts the components yourself, and `components` is an object with your components by content
+type name:
 
 ```tsx
 import { createRoot, hydrateRoot } from 'react-dom/client';
@@ -244,8 +242,8 @@ for (const element of document.querySelectorAll<HTMLElement>('[data-view]')) {
 }
 ```
 
-**5. Load the script** in the `<head>` of your layout. With [Vite](https://vite.dev), `<component-assets>` finds the built files,
-their style sheets and what they import:
+**5. Load the script** in the `<head>` of your layout. If you build with [Vite](https://vite.dev), `<component-assets>` adds the script,
+its style sheets and its imports:
 
 ```html
 @addTagHelper *, Neoteric.Barebone
@@ -253,26 +251,26 @@ their style sheets and what they import:
 <component-assets entry="src/main.ts" />
 ```
 
-It reads the manifest Vite writes when `build.manifest` is on, and notices a new build without a restart. Components with files of their
-own are included when the page uses them, so nothing arrives late. Set `base` to `/dist/`
-and `build.outDir` to `wwwroot/dist` in Vite, or change `options.Assets`. Other attributes, such as `nonce`, are put on every
-element. To see changes as you make them, use Vite's own server in development:
+Turn on `build.manifest` in Vite, and set `base` to `/dist/` and `build.outDir` to `wwwroot/dist`. If you want other paths, change
+`options.Assets`. You can rebuild the front end without restarting the site. When a component has its own file, the page that uses it
+loads that file from the start. Attributes such as `nonce` are copied to all the elements.
+
+During development you can use Vite's own server, and see changes as you save:
 
 ```csharp
 if (environment.IsDevelopment())
     options.Assets.DevServer = "http://localhost:5173";
 ```
 
-That is the whole setup, for the entire site.
-
 ## Recipes
 
-The React examples show what is going on, without neoteric-barebone-react. With it, `<ContentArea>`, `<RichText>` and `<Composition>` are
+These examples use plain React so you can see what happens. neoteric-barebone-react has `<ContentArea>`, `<RichText>` and `<Composition>`
 ready to use.
 
 ### Show the blocks in a content area
 
-Each item says which component it wants. A page in a content area asks for a teaser, so `ArticlePage` becomes `ArticleTeaser`:
+Each item has the name of its component. For a page that name ends in `Teaser`, so an `ArticlePage` in a content area is shown by
+`ArticleTeaser`:
 
 ```tsx
 import type { ContentAreaItem } from './content';
@@ -287,8 +285,7 @@ export function ContentArea({ items }: { items: ContentAreaItem[] }) {
 
 ### Make a teaser for a page
 
-Choose what is sent when a page is shown in a content area. Without this, you get the page's own props, minus its content
-areas:
+A teaser gets the same props as the page, without its content areas. If you want to pick the props yourself, write a class like this:
 
 ```csharp
 public record Teaser(string? Heading, string? Image);
@@ -299,11 +296,11 @@ public class ArticleTeaser : PageTeaser<ArticlePage, Teaser>
 }
 ```
 
-There is nothing to register. Barebone finds the class, and the TypeScript follows.
+Barebone finds the class on its own and updates the TypeScript to match.
 
 ### Add a prop that is not in the CMS
 
-Constructors can take any service you have:
+You can take any of your services in the constructor:
 
 ```csharp
 public class ReadingTime(IReadingTimes times) : PropsExtension<ArticlePage, int>
@@ -313,11 +310,11 @@ public class ReadingTime(IReadingTimes times) : PropsExtension<ArticlePage, int>
 }
 ```
 
-It applies to every type derived from `ArticlePage` too. Extend `PageData` to reach all pages.
+Types that inherit from `ArticlePage` get the prop too. If you extend `PageData`, all pages get it.
 
 ### Share the menu, footer or settings with every page
 
-Every page gets the result as `context`. This is the place for anything asynchronous:
+All pages get the result as `context`. The method is asynchronous, so you can load things here:
 
 ```csharp
 public record SiteContext(string SiteName, IReadOnlyList<LinkItem> Menu);
@@ -331,7 +328,7 @@ public class SiteContextSource(IMenuService menu) : PageContext<SiteContext>
 
 ### Send data from a controller
 
-Search results, form state, anything. It arrives as `customContent`:
+You can pass a model of your own, such as search results or the state of a form. The component gets it as `customContent`:
 
 ```csharp
 View("~/Views/Component.cshtml", await views.CreateAsync(currentPage, model: results));
@@ -343,7 +340,7 @@ options.AddTypeScriptModel<SearchResults>(); // Then use PageProps<SearchPage, S
 
 ### Show a component in any Razor view
 
-Ideal for a header, or for moving a site over bit by bit:
+Use this for a header, or to replace an old site bit by bit:
 
 ```csharp
 ComponentView header = views.Create("Header", new HeaderModel("My site"));
@@ -355,7 +352,7 @@ ComponentView header = views.Create("Header", new HeaderModel("My site"));
 
 ### Send more than a URL for an image
 
-Map any type to a model of your own, for one property or for the whole site:
+You can map a type to your own model, for one property or for the whole site:
 
 ```csharp
 public record Image(string Src, string? Alt);
@@ -376,8 +373,8 @@ public virtual ContentReference? Photo { get; set; }
 options.AddConverter<ImageMapper>();        // For every property of that type
 ```
 
-Mappers live as long as the site, so they can only use singleton services. For full control of the JSON, derive from
-`PropsConverter<T>` instead.
+Barebone keeps one instance of each mapper for as long as the site runs, so a mapper can only use singleton services. If you want to
+write the JSON yourself, inherit from `PropsConverter<T>`.
 
 ### Hide or rename a property
 
@@ -391,7 +388,7 @@ public virtual string? MainIntro { get; set; }
 
 ### Translate texts
 
-With the CMS's own `LocalizationService`, for the texts under `/article` in your language files:
+This uses the CMS's `LocalizationService`, and sends the texts under `/article` in your language files:
 
 ```csharp
 public class ArticleTexts(LocalizationService localization) : PropsExtension<ArticlePage, IDictionary<string, string>>
@@ -405,14 +402,14 @@ public class ArticleTexts(LocalizationService localization) : PropsExtension<Art
 
 ### Let editors click to edit
 
-In edit mode, `ope` lists the CMS properties behind the props. It is absent for visitors:
+In edit mode the component gets `ope`, a list of the CMS properties behind its props. Visitors don't get it.
 
 ```tsx
 <h1 data-epi-edit={ope && 'Heading'}>{heading}</h1>
 ```
 
-The CMS does not update components in the preview by itself. neoteric-barebone-react does, and keeps their state. Without it,
-the simplest is to show the page again when something is saved:
+After an edit, the CMS doesn't update components in the preview. neoteric-barebone-react does that for you, and keeps their state. If you
+don't use it, reload the preview when the editor saves:
 
 ```ts
 window.epi?.subscribe?.('contentSaved', ({ previewUrl }) => location.assign(previewUrl));
@@ -420,7 +417,7 @@ window.epi?.subscribe?.('contentSaved', ({ previewUrl }) => location.assign(prev
 
 ### Use blocks inside rich text
 
-A block in rich text becomes `<component-island>`, so it can be a real component too. With html-react-parser:
+Barebone writes a block in rich text as a `<component-island>` element. You can swap it for the component with html-react-parser:
 
 ```tsx
 import parse, { Element } from 'html-react-parser';
@@ -436,7 +433,7 @@ export const RichText = ({ html }: { html: string }) => parse(html, {
 
 ### Test your controllers
 
-`IViewFactory` is an interface, so it is easy to replace. Return this from it:
+Mock `IViewFactory` and return a view like this from it:
 
 ```csharp
 new ComponentView("ArticlePage", new Props("{}"u8.ToArray()), []);
@@ -444,8 +441,9 @@ new ComponentView("ArticlePage", new Props("{}"u8.ToArray()), []);
 
 ## Server-side rendering
 
-Visitors and search engines get finished HTML, and your components take over in the browser. Add
-[Neoteric.Barebone.Node](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md) and point it to your bundle:
+With server rendering, visitors and search engines get finished HTML, and your components take over once the script has loaded. Install
+[Neoteric.Barebone.Node](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md) and give it the path
+to your bundle:
 
 ```csharp
 services.AddBareboneNode(options =>
@@ -466,17 +464,17 @@ export function render(component: string, props: object) {
 }
 ```
 
-Your views stay as they are. Node is started, watched and restarted for you, and there is no port to open. **It is kept
-apart from your site:** if a component hangs or crashes Node, the site keeps running and the browser renders it instead.
+You don't change any views. Barebone starts Node, watches it and restarts it, and talks to it without opening a port. If a component
+hangs or crashes Node, your site keeps running and the browser renders the component.
 
-In development, changes show without a rebuild. The [README](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md)
-covers that, and what to check before you use it on Optimizely DXP. Without Node, everything else still works, and the browser
-does the rendering. Prefer something else? Register your own `IServerRenderer`.
+During development you see changes without rebuilding. The
+[Node README](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md) explains how, and lists what to
+check before you run this on Optimizely DXP. If you would rather render with something else, register your own `IServerRenderer`.
 
 ## Visual Builder (CMS 13)
 
-An experience gets a `composition` prop: its sections, rows, columns and components as a tree. One small component renders
-whatever the editor puts together:
+An experience has a `composition` prop, which is a tree of its sections, rows, columns and components. You can render the whole tree with
+one component:
 
 ```tsx
 import type { CompositionNode } from './content';
@@ -493,31 +491,32 @@ function Composition({ node }: { node: CompositionNode }) {
 }
 ```
 
-The styles the editor has picked are in `displayTemplateKey` and `displaySettings`. Parts the visitor may not see are left
-out. A shared section gets the same prop when it is shown by itself.
+`displayTemplateKey` and `displaySettings` hold the styles the editor picked. Barebone leaves out parts the visitor can't see. A shared
+section shown on its own has a `composition` prop too.
 
 ## Reference
 
 ### Generated TypeScript
 
-The file has an interface for every content type and every class they use. `ContentAreaItem` is a union of everything that can
-be in a content area, so `if (item.componentName === 'HeroBlock')` gives you a typed `item.content`. The file is only written
-when something has changed.
+You get an interface for each content type and for each class they use. `ContentAreaItem` is a union of all the types an editor can put in
+a content area, so TypeScript knows the type of `item.content` after you check `if (item.componentName === 'HeroBlock')`. Barebone leaves
+the file alone if nothing changed.
 
-It is part of the build, so mistakes are found there and not by a visitor:
+Mistakes stop the build, with messages like these:
 
 ```
 HeroBlock.tsx(3,29): error TS2339: Property 'heading' does not exist on type 'HeroBlock'.
 Neoteric.Barebone : error BAREBONE1: HeroBlock has a property named 'ope', which is reserved.
 ```
 
-To know your options, the build runs the code that sets up the site's services, and stops there. The CMS is not started, and no
-database is needed. It runs as `Development`; set `<BareboneEnvironment>` in the project file for another. If your setup cannot run on
-a build server, leave out `<BareboneTypeScript>` and set `options.TypeScriptPath`. The types are then written when the site starts.
+Barebone has to know your options to write the types, so the build runs the code that registers the site's services and then exits. It
+doesn't start the CMS or connect to a database. The environment is `Development` unless you set `<BareboneEnvironment>` in the project
+file. If that code can't run on your build server, remove `<BareboneTypeScript>` and set `options.TypeScriptPath`, and Barebone will write
+the types when the site starts.
 
 ### What becomes what
 
-Every public property is included, also computed ones, in camel case.
+Barebone includes all public properties, computed ones too, and writes their names in camel case.
 
 | C# | JSON |
 |---|---|
@@ -530,11 +529,13 @@ Every public property is included, also computed ones, in camel case.
 | Blocks, lists, dictionaries, your own classes | Their contents, by the same rules |
 | `CategoryList` | The display names |
 
-- A missing list is `[]`, never `null`, so you can always call `map`.
-- Pages also get `contentLink`, `parentLink`, `startPublish`, `changed` and `locale`. Media gets `url`.
-- Links to hidden content are left out of lists.
-- Shared blocks that contain each other are cut off where they repeat.
-- Props are safe inside a `<script>` element. In an attribute, let Razor encode them.
+A missing list is written as `[]`, so you can call `map` without checking for `null`. Links to hidden content are removed from lists.
+
+Pages have `contentLink`, `parentLink`, `startPublish`, `changed` and `locale` in addition to your own properties. Media has `url`.
+
+If two shared blocks contain each other, Barebone stops where the first one repeats.
+
+You can put the props in a `<script>` element as they are. If you put them in an attribute, let Razor encode them.
 
 ### Options
 
@@ -550,12 +551,12 @@ Every public property is included, also computed ones, in camel case.
 | `ServerRenderTimeout` | 5 s | How long to wait before leaving a component to the browser |
 | `ComponentName`, `TeaserName` | The type's name | How components are named |
 
-`IContentVisibility` decides what a visitor may see. Register your own before `AddBarebone` to change it.
+`IContentVisibility` decides what a visitor can see. To change the rules, register your own before you call `AddBarebone`.
 
 ## Building
 
-`build.ps1` tests and packs for both CMS versions, on .NET 10 and 11. For just one, pass `-p:CmsVersion=12` or `13` to `dotnet`;
-13 is the default. What differs between them is in the `Cms12` and `Cms13` folders.
+`build.ps1` runs the tests and builds the packages for both CMS versions, on .NET 10 and 11. To work on one version, pass
+`-p:CmsVersion=12` or `-p:CmsVersion=13` to `dotnet`. The default is 13. The code that differs is in the `Cms12` and `Cms13` folders.
 
 ## Licence
 
