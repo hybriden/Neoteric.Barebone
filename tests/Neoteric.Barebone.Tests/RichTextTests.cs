@@ -67,6 +67,15 @@ public class RichTextTests
     }
 
     [Fact]
+    public async Task A_block_whose_model_fails_leaves_the_text_around_it()
+    {
+        var block = new SharedOfferBlock { ContentLink = new ContentReference(21), Heading = "throws" };
+
+        Assert.Equal("<p>a</p><p>b</p>", await RenderAsync(Site.Text("<p>a</p>"), Fragment(block), Site.Text("<p>b</p>")));
+        Assert.Contains("No offer", Assert.Single(_site.Log.Messages), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Blocks_the_visitor_may_not_read_are_left_out()
     {
         var block = new SharedBlock { ContentLink = new ContentReference(21), Title = "secret" };
@@ -109,7 +118,7 @@ public class RichTextTests
     }
 
     /// <summary>A block in a text, along with the CMS's own filter to decide who sees it.</summary>
-    private ContentFragment Fragment(SharedBlock content, bool mayRead = true)
+    private ContentFragment Fragment(IContent content, bool mayRead = true)
     {
         var loader = Substitute.For<EPiServer.IContentLoader>();
         loader.TryGet(Arg.Any<ContentReference>(), Arg.Any<LoaderOptions>(), out Arg.Any<IContent>()!)
@@ -145,7 +154,7 @@ public class RichTextTests
         return part;
     }
 
-    private static ContentFragment Fragment(SharedBlock content, bool mayRead = true)
+    private static ContentFragment Fragment(IContent content, bool mayRead = true)
     {
         var loader = Substitute.For<EPiServer.IContentLoader>();
         loader.TryGet(Arg.Any<ContentReference>(), Arg.Any<LoaderOptions>(), out Arg.Any<IContent>()!)

@@ -31,7 +31,7 @@ internal sealed class ViewFactory(
             : null;
 
         var contract = contracts.GetForContent(content);
-        if (model is not null && Array.Exists(contract.Members, member => member.Name == ModelName))
+        if (model is not null && contract.AllMembers.Any(member => member.Name == ModelName))
             throw new InvalidOperationException($"{contract.Type} already has a '{ModelName}' prop, so a model cannot be passed as well.");
 
         var language = (content as ILocale)?.Language ?? currentLanguage.Language;

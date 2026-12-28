@@ -283,6 +283,20 @@ if (environment.IsDevelopment())
 These examples use plain React so you can see what happens. neoteric-barebone-react has `<ContentArea>`, `<RichText>` and `<Composition>`
 ready to use.
 
+### Which one do I need?
+
+A component gets the properties of its content without any work from you. When that isn't enough:
+
+| You want to | Use |
+|---|---|
+| Hide or rename a property | [`[JsonIgnore]` or `[JsonPropertyName]`](#hide-or-rename-a-property) |
+| Add something to a page or block | [`PropsExtension`](#add-a-prop-that-is-not-in-the-cms) |
+| Send the same data to every page, such as a menu | [`PageContext`](#share-the-menu-footer-or-settings-with-every-page) |
+| Send more for one type of property, such as images | [`PropsMapper`](#send-more-than-a-url-for-an-image) |
+| Send data from a controller, such as search results | [`CreateAsync` with a model](#send-data-from-a-controller) |
+| Choose what a page sends when it is in a content area | [`PageTeaser`](#make-a-teaser-for-a-page) |
+| Send a view model instead of the properties | [`PropsModel`](#use-your-own-view-model) |
+
 ### Show the blocks in a content area
 
 Each item has the name of its component. For a page that name ends in `Teaser`, so an `ArticlePage` in a content area is shown by
@@ -401,6 +415,29 @@ public virtual string? InternalNote { get; set; }
 [JsonPropertyName("intro")]
 public virtual string? MainIntro { get; set; }
 ```
+
+### Use your own view model
+
+Start without one. You need a view model when the data has to look different from the content, such as when you move over a site that has
+them, or when somebody else has made the components:
+
+```csharp
+public record Offer(string Title, string Price);
+
+public class OfferModel(IPriceService prices) : PropsModel<OfferBlock, Offer>
+{
+    public override Offer Create(OfferBlock block, PropsScope scope) => new(block.Heading ?? "", prices.For(block));
+}
+```
+
+`OfferBlock` now has the props `title` and `price` everywhere it is shown, in the TypeScript too. Your extensions, the page context and
+click-to-edit work as before. Types that inherit from `OfferBlock` use the same model, unless they have their own. It works for blocks,
+pages and media. A page in a content area uses its `PageTeaser` instead, if it has one.
+
+If your view model has the content itself, such as `CurrentBlock`, mark that property with `[JsonIgnore]` and take what you need from it.
+
+If `Create` fails for a block, the block is left out and the error is logged. The rest of the page is shown. If it fails for the page
+itself there is nothing to show, so `CreateAsync` throws.
 
 ### Translate texts
 
@@ -559,7 +596,7 @@ You can put the props in a `<script>` element as they are. If you put them in an
 
 | Option | Default | |
 |---|---|---|
-| `Assemblies` | The site | Where your content types, teasers, extensions and page context are |
+| `Assemblies` | The site | Where your content types, extensions, models, teasers and page context are |
 | `TypeScriptPath` | Off | Where to write the types when the site starts, instead of when it is built |
 | `OmitNulls` | Off | Leaves out empty props, so the default values of your components apply |
 | `EnumsAsNumbers` | Off | Writes enums as numbers |

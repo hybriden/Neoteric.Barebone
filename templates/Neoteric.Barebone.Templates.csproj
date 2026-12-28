@@ -2,7 +2,7 @@
   <PropertyGroup>
     <PackageType>Template</PackageType>
     <PackageId>Neoteric.Barebone.Templates</PackageId>
-    <Version>1.2.2</Version>
+    <Version>1.3.0</Version>
     <Description>A new Optimizely CMS 12 or 13 site with React components, ready to run: dotnet new barebone. Or Alloy: dotnet new barebone-alloy</Description>
     <PackageTags>Optimizely;OptimizelyCMS;React;dotnet-new;template</PackageTags>
     <PackageLicenseExpression>MIT AND Apache-2.0</PackageLicenseExpression>

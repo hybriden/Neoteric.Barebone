@@ -33,6 +33,9 @@ public abstract class PropsConverter
     /// <summary>Whether this converter was derived from the type itself, rather than written for it.</summary>
     internal virtual bool IsGenerated => false;
 
+    /// <summary>Whether what it writes is an object with the properties of the type.</summary>
+    internal virtual bool WritesProperties => false;
+
     internal abstract void WriteObject(PropsWriter writer, object value, PropsScope scope);
 }
 

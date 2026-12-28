@@ -10,7 +10,7 @@ public sealed class BareboneOptions
     internal List<Type> TypeScriptModels { get; } = [];
 
     /// <summary>
-    /// The assemblies that hold content types, extensions, teasers and the page context.
+    /// The assemblies that hold content types, extensions, models, teasers and the page context.
     /// Defaults to the entry assembly; add any others the solution keeps them in.
     /// </summary>
     public ISet<Assembly> Assemblies { get; } =

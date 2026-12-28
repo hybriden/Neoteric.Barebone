@@ -43,4 +43,10 @@ internal static partial class Log
 
     [LoggerMessage(13, LogLevel.Error, "{Entry} is not in {Path}, so pages have no scripts or styles from it. Is it an input in Vite's configuration?")]
     public static partial void EntryMissing(ILogger logger, string entry, string path);
+
+    [LoggerMessage(14, LogLevel.Error, "Failed to write {Type}; it is left out")]
+    public static partial void ContentFailed(ILogger logger, Exception exception, string type);
+
+    [LoggerMessage(15, LogLevel.Warning, "{Model} has the prop '{Prop}', which is null when it is the {Type} the model is made from: content cannot contain itself. Remove it, or mark it [JsonIgnore]")]
+    public static partial void ModelContainsContent(ILogger logger, string model, string prop, string type);
 }

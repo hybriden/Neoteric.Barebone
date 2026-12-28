@@ -10,7 +10,7 @@ namespace Neoteric.Barebone;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Adds <see cref="IViewFactory"/>, along with the extensions, teasers and page context found in
+    /// Adds <see cref="IViewFactory"/>, along with the extensions, models, teasers and page context found in
     /// <see cref="BareboneOptions.Assemblies"/>.
     /// </summary>
     /// <param name="services">The services to add to.</param>
@@ -28,6 +28,9 @@ public static class ServiceCollectionExtensions
 
         foreach (var extension in scan.Extensions)
             services.TryAddScoped(extension);
+
+        foreach (var model in scan.Models)
+            services.TryAddScoped(model);
 
         foreach (var teaser in scan.Teasers)
             services.TryAddScoped(teaser);

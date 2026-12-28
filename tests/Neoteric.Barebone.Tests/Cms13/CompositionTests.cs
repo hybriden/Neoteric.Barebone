@@ -22,6 +22,15 @@ public class GridSection : SectionData
     public virtual string? Theme { get; set; }
 }
 
+public class FailingSection : SectionData;
+
+public record FailingSectionView(string Title);
+
+public class FailingSectionModel : PropsModel<FailingSection, FailingSectionView>
+{
+    public override FailingSectionView Create(FailingSection section, PropsScope scope) => throw new InvalidOperationException("No section");
+}
+
 public class SharedSection : GridSection, IContent
 {
     public ContentReference ContentLink { get; set; } = ContentReference.EmptyReference;
@@ -51,6 +60,17 @@ public class CompositionTests
 
     private static IEnumerable<string?> Keys(JsonElement node) =>
         node.GetProperty("nodes").EnumerateArray().Select(child => child.GetProperty("key").GetString());
+
+    [Fact]
+    public async Task A_section_whose_model_fails_still_has_what_is_in_it()
+    {
+        var props = await RenderAsync(Section("s1", new FailingSection(), Component("hero", new HeroBlock { Title = "T" })));
+
+        var section = props.GetProperty("composition").GetProperty("nodes")[0];
+        Assert.Equal(JsonValueKind.Null, section.GetProperty("item").ValueKind);
+        Assert.Equal(["hero"], Keys(section));
+        Assert.Contains("No section", Assert.Single(_site.Log.Messages), StringComparison.Ordinal);
+    }
 
     [Fact]
     public async Task An_experience_has_its_sections_and_components_in_place()

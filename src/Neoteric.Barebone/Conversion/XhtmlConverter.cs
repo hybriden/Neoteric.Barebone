@@ -82,10 +82,21 @@ internal sealed class XhtmlConverter : PropsConverter<XhtmlString>
         scope.AddComponent(component);
 
         using var props = new PropsWriter();
-        if (contract.Teaser is { } teaser)
-            teaser.Write(props, content, scope);
-        else
-            contract.Write(props, content, scope);
+        var checkpoint = scope.Mark(props);
+        try
+        {
+            if (contract.Teaser is { } teaser)
+                teaser.Write(props, content, scope);
+            else
+                contract.Write(props, content, scope);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            Log.ContentFailed(scope.Logger, exception, contract.Type.Name);
+            scope.Rewind(props, checkpoint);
+            scope.Leave();
+            return;
+        }
 
         scope.Leave();
 

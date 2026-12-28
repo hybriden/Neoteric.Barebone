@@ -15,6 +15,7 @@ internal sealed class AssemblyScan
 
         ContentTypes = types.FindAll(type => type.IsAssignableTo(typeof(IContentData)));
         Extensions = types.FindAll(type => type.IsAssignableTo(typeof(PropsExtension)));
+        Models = types.FindAll(type => type.IsAssignableTo(typeof(PropsModel)));
         Teasers = types.FindAll(type => type.IsAssignableTo(typeof(PageTeaser)));
 
         var contexts = types.FindAll(type => type.IsAssignableTo(typeof(PageContext)));
@@ -27,6 +28,8 @@ internal sealed class AssemblyScan
     public List<Type> ContentTypes { get; }
 
     public List<Type> Extensions { get; }
+
+    public List<Type> Models { get; }
 
     public List<Type> Teasers { get; }
 

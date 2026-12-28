@@ -60,9 +60,14 @@ internal sealed class EnumNumberConverter<T> : PropsConverter<T> where T : struc
             : string.Join(" | ", Enum.GetValues<T>().Distinct().Select(value => value.ToString("D")));
 }
 
-/// <summary>Writes a list as an array. A missing list is an empty one, and missing elements are left out.</summary>
+/// <summary>
+/// Writes a list as an array. A missing list is an empty one, and missing elements are left out. So is content that fails, without
+/// affecting the rest.
+/// </summary>
 internal sealed class ListConverter<TList, T>(PropsConverter<T> element) : PropsConverter<TList> where TList : IEnumerable<T>
 {
+    private static readonly bool HoldsContent = typeof(IContentData).IsAssignableFrom(typeof(T));
+
     internal override bool IsGenerated => true;
 
     internal override ReadOnlySpan<byte> NullJson => "[]"u8;
@@ -74,7 +79,10 @@ internal sealed class ListConverter<TList, T>(PropsConverter<T> element) : Props
         foreach (var item in value)
         {
             var before = writer.Mark();
-            element.WriteOrNull(writer, item, scope);
+            if (HoldsContent)
+                WriteContent(writer, item, scope);
+            else
+                element.WriteOrNull(writer, item, scope);
 
             // Links to hidden content are written as null. In a list, they are simply not there.
             if (writer.IsNullSince(before))
@@ -82,6 +90,20 @@ internal sealed class ListConverter<TList, T>(PropsConverter<T> element) : Props
         }
 
         writer.WriteEndArray();
+    }
+
+    private void WriteContent(PropsWriter writer, T? item, PropsScope scope)
+    {
+        var checkpoint = scope.Mark(writer);
+        try
+        {
+            element.WriteOrNull(writer, item, scope);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            Log.ContentFailed(scope.Logger, exception, typeof(T).Name);
+            scope.Rewind(writer, checkpoint);
+        }
     }
 
     public override string TypeScript(TypeScriptTypes types)
@@ -152,6 +174,8 @@ internal sealed class ObjectConverter<T>(PropsContracts contracts) : PropsConver
     private PropsContract? _contract;
 
     internal override bool IsGenerated => true;
+
+    internal override bool WritesProperties => true;
 
     public override void Write(PropsWriter writer, T value, PropsScope scope)
     {

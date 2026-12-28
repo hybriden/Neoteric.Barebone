@@ -31,7 +31,7 @@ internal static class Compositions
 
 /// <summary>
 /// Writes a part of a composition and everything below it. Parts the visitor may not see, or that fail to convert, are left
-/// out, without affecting the rest.
+/// out, without affecting the rest. A section that fails still has what is in it.
 /// </summary>
 internal sealed class CompositionConverter : PropsConverter<CompositionNode>
 {
@@ -101,10 +101,17 @@ internal sealed class CompositionConverter : PropsConverter<CompositionNode>
     {
         var outer = scope.ComposedSection;
         scope.ComposedSection = (node as SectionNode)?.SectionData;
+        var checkpoint = scope.Mark(writer);
         try
         {
             if (ContentOf(node) is not { } content || !ContentItem.TryWrite(writer, content, displayOption: null, scope))
                 writer.WriteNull();
+        }
+        catch (Exception exception) when (node is SectionNode && exception is not OperationCanceledException)
+        {
+            Log.PropertyFailed(scope.Logger, exception, "item", node.NodeType ?? nameof(SectionNode));
+            scope.Rewind(writer, checkpoint);
+            writer.WriteNull();
         }
         finally
         {

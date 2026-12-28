@@ -23,11 +23,12 @@ internal sealed class ContractBuilder(
     ILogger logger)
 {
     // Only what they say about themselves is kept. The ones that do the work belong to a request.
-    private readonly Lazy<(PropsExtension[] Extensions, PageTeaser[] Teasers)> _parts = new(() =>
+    private readonly Lazy<(PropsExtension[] Extensions, PropsModel[] Models, PageTeaser[] Teasers)> _parts = new(() =>
     {
         using var scope = services.CreateScope();
         return (
             [.. scan.Extensions.Select(type => contracts.Create<PropsExtension>(type, scope.ServiceProvider.GetRequiredService, static extension => extension.Name)!)],
+            [.. scan.Models.Select(type => contracts.Create<PropsModel>(type, scope.ServiceProvider.GetRequiredService, static model => model.ModelType)!)],
             [.. scan.Teasers.Select(type => contracts.Create<PageTeaser>(type, scope.ServiceProvider.GetRequiredService, static teaser => teaser.TeaserType)!)]);
     });
 
@@ -38,11 +39,19 @@ internal sealed class ContractBuilder(
         var isContent = typeof(IContentData).IsAssignableFrom(type);
         var members = new MemberList(type);
 
-        foreach (var property in GetProperties(type, isContent))
-            AddProperty(members, type, property, isContent);
+        var model = isContent ? FindMostDerived(_parts.Value.Models, static model => model.ContentType, type, "model") : null;
+        var properties = GetProperties(type, isContent);
+
+        if (model is not null)
+            AddModel(members, model);
+        else
+            foreach (var property in properties)
+                AddProperty(members, type, property, isContent);
 
         if (!isContent)
-            return new PropsContract(type, isContent, members.All);
+            return new PropsContract(type, members.All);
+
+        var fromModel = model is null ? 0 : members.All.Count;
 
         if (members.All.FirstOrDefault(member => ReservedNames.Contains(member.Name)) is { } reserved)
             throw new InvalidOperationException($"{type} has a property named '{reserved.Name}', which is reserved. Rename the prop with [JsonPropertyName].");
@@ -52,10 +61,19 @@ internal sealed class ContractBuilder(
 
         AddStandardMembers(members, type);
 
-        return new PropsContract(type, isContent, members.All)
+        // With a model, the properties can still be edited on the page. Which of them it uses, only the component knows.
+        var editable = model is null
+            ? members.All.Select(member => member.StoredName).OfType<string>()
+            : properties.Where(IsStored).Select(property => property.Name).Distinct();
+
+        PropsMember[] own = [.. members.All.Skip(fromModel)];
+        var contentModel = model is null ? null : CreateModel(model, [.. members.All.Take(fromModel)]);
+
+        return new PropsContract(type, own, editable)
         {
             Component = options.ComponentName(type),
-            Teaser = typeof(PageData).IsAssignableFrom(type) ? BuildTeaser(type, members.All) : null
+            Model = contentModel,
+            Teaser = typeof(PageData).IsAssignableFrom(type) ? BuildTeaser(type, own, contentModel) : null
         };
     }
 
@@ -97,13 +115,33 @@ internal sealed class ContractBuilder(
         var nullable = !property.PropertyType.IsValueType
             && new NullabilityInfoContext().Create(property).ReadState is not NullabilityState.NotNull;
 
-        // Not inherited: an override with logic in it still counts as computed when what it overrides is not.
-        var stored = isContent && property.SetMethod is not null
-            && property.GetMethod!.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false);
-
         members.Add(property.Name, CreateMember(
-            typeof(PropertyMember<,>), [type, property.PropertyType], name, property, converter, nullable, stored));
+            typeof(PropertyMember<,>), [type, property.PropertyType], name, property, converter, nullable, isContent && IsStored(property)));
     }
+
+    // Not inherited: an override with logic in it still counts as computed when what it overrides is not.
+    private static bool IsStored(PropertyInfo property) =>
+        property.SetMethod is not null && property.GetMethod!.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false);
+
+    private void AddModel(MemberList members, PropsModel model)
+    {
+        if (!contracts.GetRequiredConverter(model.ModelType).WritesProperties)
+            throw new InvalidOperationException($"{model.GetType()} creates a {model.ModelType}, which does not have props of its own. Use a class or record.");
+
+        foreach (var member in contracts.Get(model.ModelType).Members)
+        {
+            members.Add($"{model.ModelType}.{member.Name}", member);
+
+            // Easily brought along from a view model made for Razor. Something as general as IContent is more likely to be other content.
+            var type = member.Converter.ValueType;
+            if (type.IsAssignableFrom(model.ContentType) && !PlatformTypes.Contains(type))
+                Log.ModelContainsContent(logger, model.ModelType.Name, member.Name, type.Name);
+        }
+    }
+
+    private static ContentModel CreateModel(PropsModel model, PropsMember[] members) =>
+        (ContentModel)Activator.CreateInstance(
+            typeof(ContentModel<,>).MakeGenericType(model.ContentType, model.ModelType), model.GetType(), members)!;
 
     private PropsConverter? GetConverter(PropertyInfo property)
     {
@@ -170,16 +208,24 @@ internal sealed class ContractBuilder(
         static string Id(ContentReference? reference) => (reference?.ID ?? 0).ToString(CultureInfo.InvariantCulture);
     }
 
-    private TeaserContract BuildTeaser(Type type, IReadOnlyList<PropsMember> members)
+    /// <summary>The most derived type wins, and there is no sensible way to choose between two for the same one.</summary>
+    private static T? FindMostDerived<T>(T[] all, Func<T, Type> typeOf, Type type, string description) where T : class
     {
-        // The most derived page type wins, and there is no sensible way to choose between two for the same one.
-        var candidates = _parts.Value.Teasers.Where(teaser => teaser.PageType.IsAssignableFrom(type)).ToList();
-        var best = candidates.Where(teaser => candidates.TrueForAll(other => other.PageType.IsAssignableFrom(teaser.PageType))).ToList();
-        if (best.Count > 1)
-            throw new InvalidOperationException($"{best[0].PageType} has more than one teaser: {string.Join(", ", best.Select(t => t.GetType()))}.");
+        var candidates = all.Where(one => typeOf(one).IsAssignableFrom(type)).ToList();
+        if (candidates.Count == 0)
+            return null;
 
+        var best = candidates.Where(one => candidates.TrueForAll(other => typeOf(other).IsAssignableFrom(typeOf(one)))).ToList();
+        return best is [var winner]
+            ? winner
+            : throw new InvalidOperationException(
+                $"{type} has more than one {description}: {string.Join(", ", (best.Count > 0 ? best : candidates).Select(one => one.GetType()))}.");
+    }
+
+    private TeaserContract BuildTeaser(Type type, PropsMember[] members, ContentModel? contentModel)
+    {
         TeaserModel? model = null;
-        if (best is [var teaser])
+        if (FindMostDerived(_parts.Value.Teasers, static teaser => teaser.PageType, type, "teaser") is { } teaser)
         {
             var converter = contracts.GetRequiredConverter(teaser.TeaserType);
             model = (TeaserModel)Activator.CreateInstance(
@@ -187,9 +233,10 @@ internal sealed class ContractBuilder(
         }
 
         return new TeaserContract(
-            options.TeaserName(type),
-            model,
-            [.. members.Where(member => !HoldsOtherContent(member.Converter.ValueType))]);
+            options.TeaserName(type), model, contentModel?.With(WithoutOtherContent(contentModel.Members)), WithoutOtherContent(members));
+
+        static PropsMember[] WithoutOtherContent(PropsMember[] members) =>
+            [.. members.Where(member => !HoldsOtherContent(member.Converter.ValueType))];
     }
 
     private static bool HoldsOtherContent(Type type) =>
@@ -207,7 +254,7 @@ internal sealed class ContractBuilder(
         private readonly Dictionary<string, string> _sources = [];
         private readonly List<PropsMember> _members = [];
 
-        public IReadOnlyList<PropsMember> All => _members;
+        public List<PropsMember> All => _members;
 
         public void Add(string source, PropsMember member)
         {

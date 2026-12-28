@@ -12,21 +12,30 @@ internal sealed class PropsContract
 
     private readonly byte[]? _editable;
 
-    public PropsContract(Type type, bool isContent, IReadOnlyList<PropsMember> members)
+    /// <param name="type">The type.</param>
+    /// <param name="members">Its props.</param>
+    /// <param name="editable">For content: the names of the CMS properties that editors can edit on the page.</param>
+    public PropsContract(Type type, IEnumerable<PropsMember> members, IEnumerable<string>? editable = null)
     {
         Type = type;
-        IsContent = isContent;
         Members = [.. members];
 
-        if (isContent)
-            _editable = JsonSerializer.SerializeToUtf8Bytes(Members.Select(m => m.StoredName).OfType<string>());
+        if (editable is not null)
+            _editable = JsonSerializer.SerializeToUtf8Bytes(editable);
     }
 
     public Type Type { get; }
 
-    public bool IsContent { get; }
+    public bool IsContent => _editable is not null;
 
+    /// <summary>The props that are read from the value itself.</summary>
     public PropsMember[] Members { get; }
+
+    /// <summary>What replaces the properties of this content, if it has a <see cref="PropsModel{TContent, TModel}"/>.</summary>
+    public ContentModel? Model { get; init; }
+
+    /// <summary>Every prop, in the order they are written.</summary>
+    public IEnumerable<PropsMember> AllMembers => [.. Model?.Members ?? [], .. Members];
 
     /// <summary>The component that renders this content. Empty for anything but content.</summary>
     public string Component { get; init; } = "";
@@ -51,6 +60,7 @@ internal sealed class PropsContract
             return;
         }
 
+        Model?.Write(writer, value, scope);
         WriteContentMembers(Members, writer, value, scope);
 
         if (scope.Mode is EPiServer.Web.ContextMode.Edit)
@@ -87,9 +97,13 @@ internal sealed class PropsContract
 /// <summary>How a page is written in a content area.</summary>
 /// <param name="Component">The component that renders the teaser.</param>
 /// <param name="Model">The model that replaces the page, if it has a <see cref="PageTeaser{TPage, TTeaser}"/>.</param>
-/// <param name="Members">Otherwise, the page's own props: all but its content areas.</param>
-internal sealed record TeaserContract(string Component, TeaserModel? Model, PropsMember[] Members)
+/// <param name="PageModel">Otherwise, the page's own model, if it has one, without its content areas.</param>
+/// <param name="Members">Along with that, the page's own props, likewise without its content areas.</param>
+internal sealed record TeaserContract(string Component, TeaserModel? Model, ContentModel? PageModel, PropsMember[] Members)
 {
+    /// <summary>Every prop there is without a teaser model, in the order they are written.</summary>
+    public IEnumerable<PropsMember> AllMembers => [.. PageModel?.Members ?? [], .. Members];
+
     public void Write(PropsWriter writer, object page, PropsScope scope)
     {
         if (Model is not null)
@@ -99,6 +113,7 @@ internal sealed record TeaserContract(string Component, TeaserModel? Model, Prop
         }
 
         writer.WriteStartObject();
+        PageModel?.Write(writer, page, scope);
         PropsContract.WriteContentMembers(Members, writer, page, scope);
         writer.WriteEndObject();
     }
@@ -116,4 +131,32 @@ internal sealed class TeaserModel<TPage, TTeaser>(Type teaser, PropsConverter<TT
 {
     public override void Write(PropsWriter writer, object page, PropsScope scope) =>
         converter.Write(writer, scope.Get<PageTeaser<TPage, TTeaser>>(teaser).Create((TPage)page, scope), scope);
+}
+
+/// <summary>The props that come from a model instead of from the content.</summary>
+internal abstract class ContentModel(PropsMember[] members)
+{
+    public PropsMember[] Members { get; } = members;
+
+    /// <summary>The same model, with only some of its props.</summary>
+    public abstract ContentModel With(PropsMember[] members);
+
+    /// <summary>
+    /// Writes each prop on its own terms, like those of content. If there is no model there is nothing to show, so then the content
+    /// fails as a whole.
+    /// </summary>
+    public void Write(PropsWriter writer, object content, PropsScope scope) =>
+        PropsContract.WriteContentMembers(Members, writer, Create(content, scope), scope);
+
+    protected abstract object Create(object content, PropsScope scope);
+}
+
+internal sealed class ContentModel<TContent, TModel>(Type source, PropsMember[] members)
+    : ContentModel(members) where TContent : EPiServer.Core.IContentData where TModel : class
+{
+    public override ContentModel With(PropsMember[] members) => new ContentModel<TContent, TModel>(source, members);
+
+    protected override object Create(object content, PropsScope scope) =>
+        scope.Get<PropsModel<TContent, TModel>>(source).Create((TContent)content, scope)
+        ?? throw new InvalidOperationException($"{source} returned null.");
 }

@@ -138,6 +138,76 @@ public class NewsTeaser : PageTeaser<NewsPage, Teaser>
     public override Teaser Create(NewsPage page, PropsScope scope) => new(page.Heading, "news");
 }
 
+public class OfferBlock : BlockData
+{
+    public virtual string? Heading { get; set; }
+    public virtual int Price { get; set; }
+    public virtual ContentReference? Target { get; set; }
+
+    [JsonIgnore]
+    public virtual string? InternalNote { get; set; }
+
+    public virtual Uri? NothingConvertsThis { get; set; }
+}
+
+public class SpecialOfferBlock : OfferBlock;
+
+public class LastOfferBlock : OfferBlock;
+
+public record Offer(string? Title, string PriceText, ContentReference? Target, IEnumerable<string> Details);
+
+public class OfferModel(RequestState request) : PropsModel<OfferBlock, Offer>
+{
+    public override Offer Create(OfferBlock block, PropsScope scope) => block.Heading switch
+    {
+        "throws" => throw new InvalidOperationException("No offer"),
+        "null" => null!,
+        "partial" => new(block.Heading, "", null, Enumerable.Range(0, 2).Select(i => i == 0 ? "a" : throw new InvalidOperationException("Boom"))),
+        _ => new(block.Heading, $"kr {block.Price + request.Extra}", block.Target, [])
+    };
+}
+
+public record LastOffer(string Left);
+
+public class LastOfferModel : PropsModel<LastOfferBlock, LastOffer>
+{
+    public override LastOffer Create(LastOfferBlock block, PropsScope scope) => new("1 left");
+}
+
+public class OfferCampaign : PropsExtension<OfferBlock, string>
+{
+    public override string Name => "campaign";
+
+    public override string GetValue(OfferBlock content, PropsScope scope) => "Summer";
+}
+
+public class OfferPage : PageData
+{
+    public virtual IList<OfferBlock>? Offers { get; set; }
+}
+
+public class SharedOfferBlock : OfferBlock, IContent
+{
+    public ContentReference ContentLink { get; set; } = ContentReference.EmptyReference;
+    public ContentReference ParentLink { get; set; } = ContentReference.EmptyReference;
+    public string Name { get; set; } = "";
+    public Guid ContentGuid { get; set; }
+    public bool IsDeleted { get; set; }
+}
+
+public class EventPage : PageData
+{
+    public virtual string? Heading { get; set; }
+    public virtual ContentArea? MainArea { get; set; }
+}
+
+public record EventInfo(string? Title, ContentArea? Area, string Locale);
+
+public class EventModel : PropsModel<EventPage, EventInfo>
+{
+    public override EventInfo Create(EventPage page, PropsScope scope) => new(page.Heading, page.MainArea, "from the model");
+}
+
 public record MenuItem(string Text, IReadOnlyList<MenuItem> Children);
 
 public record SiteContext(string SiteName, IReadOnlyList<MenuItem> Menu, IReadOnlyDictionary<string, string> Texts);

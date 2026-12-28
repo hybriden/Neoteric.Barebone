@@ -130,7 +130,7 @@ internal sealed partial class TypeScriptGenerator(
             return types.Of(model.Type);
 
         var name = types.Declare(contract.Type);
-        var omitted = contract.Members.Except(teaser.Members).Select(member => Quote(member.Name)).ToList();
+        var omitted = contract.AllMembers.Except(teaser.AllMembers).Select(member => Quote(member.Name)).ToList();
         return omitted.Count == 0 ? name : $"Omit<{name}, {string.Join(" | ", omitted)}>";
     }
 
@@ -138,7 +138,7 @@ internal sealed partial class TypeScriptGenerator(
     {
         var body = new StringBuilder();
 
-        foreach (var member in contract.Members)
+        foreach (var member in contract.AllMembers)
         {
             var name = Identifier().IsMatch(member.Name) ? member.Name : Quote(member.Name);
             var (optional, orNull) = !member.Nullable ? ("", "") : options.OmitNulls ? ("?", "") : ("", " | null");
