@@ -1,4 +1,4 @@
-# Tests and packs both package lines: 12.x for CMS 12 and 13.x for CMS 13. The packages end up in artifacts/.
+# Tests and packs both package lines: 12.x for CMS 12 and 13.x for CMS 13. The packages, and the template, end up in artifacts/.
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
@@ -11,3 +11,6 @@ foreach ($cms in 12, 13) {
         if ($LASTEXITCODE) { exit $LASTEXITCODE }
     }
 }
+
+dotnet pack templates/Neoteric.Barebone.Templates.csproj -o artifacts
+if ($LASTEXITCODE) { exit $LASTEXITCODE }

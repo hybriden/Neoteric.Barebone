@@ -1,4 +1,5 @@
 using EPiServer.Cms.Shell;
+using EPiServer.Cms.Shell.UI;
 using EPiServer.Cms.UI.AspNetIdentity;
 using EPiServer.Data;
 #if (!cms12)
@@ -18,7 +19,10 @@ public class Startup(IWebHostEnvironment environment)
         services
             .AddCmsAspNetIdentity<ApplicationUser>()
             .AddCms()
-            .AddAdminUserRegistration();
+            // While developing, the first user is created at /Util/Register.
+            .AddAdminUserRegistration(options => options.Behavior = environment.IsDevelopment()
+                ? RegisterAdminUserBehaviors.Enabled | RegisterAdminUserBehaviors.LocalRequestsOnly | RegisterAdminUserBehaviors.SingleUserOnly
+                : RegisterAdminUserBehaviors.Disabled);
 
         services.AddBarebone(options =>
         {

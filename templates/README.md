@@ -1,1 +1,38 @@
-x
+# Neoteric.Barebone.Templates
+
+A new Optimizely CMS 12 or 13 site with React components, ready to run.
+
+```
+dotnet new install Neoteric.Barebone.Templates --add-source https://api.nuget.optimizely.com/v3/index.json
+dotnet new barebone -n MySite
+cd MySite
+dotnet run
+```
+
+Open https://localhost:5000. Create your user at `/Util/Register`, and sign in at `/Optimizely/CMS`.
+
+For CMS 12, use `dotnet new barebone -n MySite --cms 12`, and sign in at `/episerver/cms`.
+
+You need .NET 10, Node 22.12 or later, and SQL Server LocalDB. For another SQL Server, change the connection string in
+`appsettings.Development.json` before the first start.
+
+## What you get
+
+| | |
+|---|---|
+| `Content/` | The content types: a start page, an article, a block and an image. On CMS 13, also an experience for Visual Builder |
+| `ClientApp/src/content/` | A React component for each, with the same name |
+| `ClientApp/src/content.ts` | The types of their props, written by Barebone each time the site starts |
+| `DefaultPageController.cs` | Shows every page, including the types you add |
+| `BlockPreviewController.cs` | Shows a block by itself in the editor |
+| `Setup/` | Creates the database and the first content. Delete it when you have your own |
+
+## Working with it
+
+- **A new content type:** add the class, start the site, and write a component with the same name. There is nothing to register.
+- **A change to a component** shows at once, in the browser and in the editor. The site starts Vite itself.
+- **Publishing:** `dotnet publish` builds the components too. The server needs Node to render them. Without it, the browser does.
+- **In production,** set the connection string `EPiServerDB`. The database, the first content and `/Util/Register` are only made for
+  development, so create them there first, or bring your own.
+
+[More about Neoteric.Barebone](https://github.com/hybriden/Neoteric.Barebone)

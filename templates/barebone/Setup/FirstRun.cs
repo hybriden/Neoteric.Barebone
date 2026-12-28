@@ -13,7 +13,7 @@ using EPiServer.Web;
 
 namespace Company.Site.Setup;
 
-/// <summary>Gives a new database a start page to begin with. Delete this once you have content of your own.</summary>
+/// <summary>Gives a new database a start page to begin with, while developing. Delete this once you have content of your own.</summary>
 [InitializableModule]
 [ModuleDependency(typeof(EPiServer.Web.InitializationModule))]
 public class FirstRun : IInitializableModule
@@ -21,23 +21,31 @@ public class FirstRun : IInitializableModule
     public void Initialize(InitializationEngine context)
     {
 #if (cms12)
-        var sites = context.Locate.Advanced.GetRequiredService<ISiteDefinitionRepository>();
+        var services = context.Locate.Advanced;
+#else
+        var services = context.Services;
+#endif
+        if (!services.GetRequiredService<IWebHostEnvironment>().IsDevelopment())
+            return;
+
+#if (cms12)
+        var sites = services.GetRequiredService<ISiteDefinitionRepository>();
         if (sites.List().Any())
             return;
 
         sites.Save(new SiteDefinition
         {
             Name = "Company.Site",
-            StartPage = CreateStartPage(context.Locate.Advanced.GetRequiredService<IContentRepository>()),
+            StartPage = CreateStartPage(services.GetRequiredService<IContentRepository>()),
             SiteUrl = new Uri("https://localhost:5000/"),
             Hosts = [new HostDefinition { Name = HostDefinition.WildcardHostName }]
         });
 #else
-        var applications = context.Services.GetRequiredService<IApplicationRepository>();
+        var applications = services.GetRequiredService<IApplicationRepository>();
         if (applications.List().Any())
             return;
 
-        var site = new InProcessWebsite("site", CreateStartPage(context.Services.GetRequiredService<IContentRepository>()))
+        var site = new InProcessWebsite("site", CreateStartPage(services.GetRequiredService<IContentRepository>()))
         {
             DisplayName = "Company.Site",
             Hosts = { new ApplicationHost("localhost:5000") }

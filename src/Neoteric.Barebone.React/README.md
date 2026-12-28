@@ -3,6 +3,9 @@
 React for [Neoteric.Barebone](https://github.com/hybriden/Neoteric.Barebone). Make a component with the same name as your
 content type, and it is on the page. There is nothing to register.
 
+Starting from scratch? `dotnet new barebone` gives you a site where all of this is done. See
+[Start a new site](https://github.com/hybriden/Neoteric.Barebone#start-a-new-site).
+
 ## Getting started
 
 ```
@@ -130,6 +133,11 @@ const MyLayout: Layout = ({ node, children }) => (
 <Composition node={composition} layout={MyLayout} />;
 ```
 
+## In the CMS
+
+When an editor changes something, the preview gets the new props at once, and components keep their state. Add `editable` to
+let editors click on what they want to change. There is nothing to set up, and it does nothing for visitors.
+
 ## Server-side rendering
 
 With [Neoteric.Barebone.Node](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md),
@@ -143,14 +151,26 @@ import { components } from "./components";
 export const render = createRender(components);
 ```
 
-And this one is for development, where changes show on the next request. It needs Vite:
+And this one is for development. It renders your source as it is, and is also Vite's server for the browser, so there is nothing
+else to start:
 
 ```js
 // ssr.dev.mjs
 import { createDevRender } from "neoteric-barebone-react/dev";
 
-export const render = await createDevRender(import.meta.dirname, "/src/entry-server.ts");
+export const render = await createDevRender(import.meta.dirname);
 ```
+
+```csharp
+if (environment.IsDevelopment())
+{
+    options.Entry = "ClientApp/ssr.dev.mjs";
+    options.Processes = 1; // Only one can be the server for the browser
+    options.RenderTimeout = TimeSpan.FromMinutes(1); // The first render compiles what it needs
+}
+```
+
+Pass the path of your entry if it is not `/src/entry-server.ts`, and `false` after it if you would rather run `vite` yourself.
 
 ## Testing a component
 

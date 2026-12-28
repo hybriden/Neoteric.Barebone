@@ -165,7 +165,22 @@ tables are medians, with the CMS's own work (database, access checks, URLs) repl
 itself costs. The site figures include everything, with the load generator on the same PC. Your own numbers will differ, so
 measure.</sub>
 
-## Get started
+## Start a new site
+
+With React and server rendering set up, for CMS 13 or 12 (`--cms 12`):
+
+```
+dotnet new install Neoteric.Barebone.Templates --add-source https://api.nuget.optimizely.com/v3/index.json
+dotnet new barebone -n MySite
+cd MySite
+dotnet run
+```
+
+You get a start page, an article and a block, each a C# class and a React component with the same name. The database is created
+on the first start, and changes to components show at once, also in the editor. It needs .NET 10, Node 22.12 or later and SQL Server
+LocalDB.
+
+## Add it to the site you have
 
 **1. Install** the version for your CMS. It needs .NET 10 or 11.
 
@@ -224,7 +239,18 @@ public class DefaultPageController(IViewFactory views) : PageController<PageData
 <component-view view="Model" tag="main" />
 ```
 
-**4. Start your components** in the browser. `components` is your own list, by content type name:
+**4. Start your components** in the browser. With React, let
+[neoteric-barebone-react](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.React/README.md) do it. It finds
+components by file name, loads only those a page uses, and renders content areas, rich text and Visual Builder:
+
+```ts
+import { defineComponents } from 'neoteric-barebone-react';
+import { start } from 'neoteric-barebone-react/client';
+
+start(defineComponents(import.meta.glob('./content/**/*.tsx')));
+```
+
+It is optional. This is all there is to starting them yourself, where `components` is your own list, by content type name:
 
 ```tsx
 import { createRoot, hydrateRoot } from 'react-dom/client';
@@ -261,6 +287,9 @@ if (environment.IsDevelopment())
 That is the whole setup, for the entire site.
 
 ## Recipes
+
+The React examples show what is going on, without neoteric-barebone-react. With it, `<ContentArea>`, `<RichText>` and `<Composition>` are
+ready to use.
 
 ### Show the blocks in a content area
 
@@ -403,6 +432,13 @@ In edit mode, `ope` lists the CMS properties behind the props. It is absent for 
 <h1 data-epi-edit={ope && 'Heading'}>{heading}</h1>
 ```
 
+The CMS does not update components in the preview by itself. neoteric-barebone-react does, and keeps their state. Without it,
+the simplest is to show the page again when something is saved:
+
+```ts
+window.epi?.subscribe?.('contentSaved', ({ previewUrl }) => location.assign(previewUrl));
+```
+
 ### Use blocks inside rich text
 
 A block in rich text becomes `<component-island>`, so it can be a real component too. With html-react-parser:
@@ -457,27 +493,6 @@ apart from your site:** if a component hangs or crashes Node, the site keeps run
 In development, changes show without a rebuild. The [README](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Node/README.md)
 covers that, and what to check before you use it on Optimizely DXP. Without Node, everything else still works, and the browser
 does the rendering. Prefer something else? Register your own `IServerRenderer`.
-
-### Avoid a flash of unstyled content
-
-If your bundler makes one style sheet per component, link the ones the page uses in `<head>`. A second tag helper on the same
-element collects their names, and the layout, which runs after the page, looks them up in the bundler's manifest:
-
-```csharp
-public class UsedComponents : HashSet<string>; // services.AddScoped<UsedComponents>();
-
-[HtmlTargetElement("component-view", Attributes = "view")]
-public class UsedComponentsTagHelper(UsedComponents used) : TagHelper
-{
-    public required ComponentView View { get; set; }
-
-    public override void Process(TagHelperContext context, TagHelperOutput output)
-    {
-        used.Add(View.Component);
-        used.UnionWith(View.NestedComponents);
-    }
-}
-```
 
 ## Visual Builder (CMS 13)
 
