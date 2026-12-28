@@ -10,7 +10,7 @@ internal sealed class PropsContract
 
     private static readonly JsonName EncodedEditableName = new(EditableName);
 
-    private readonly byte[]? _editable;
+    private readonly string[]? _editable;
 
     /// <param name="type">The type.</param>
     /// <param name="members">Its props.</param>
@@ -21,7 +21,7 @@ internal sealed class PropsContract
         Members = [.. members];
 
         if (editable is not null)
-            _editable = JsonSerializer.SerializeToUtf8Bytes(editable);
+            _editable = [.. editable];
     }
 
     public Type Type { get; }
@@ -63,10 +63,10 @@ internal sealed class PropsContract
         Model?.Write(writer, value, scope);
         WriteContentMembers(Members, writer, value, scope);
 
-        if (scope.Mode is EPiServer.Web.ContextMode.Edit)
+        if (scope.EditPath is { } path)
         {
             writer.WriteName(EncodedEditableName);
-            writer.WriteRaw(_editable);
+            writer.WriteRaw(JsonSerializer.SerializeToUtf8Bytes(_editable!.Select(name => path + name)));
         }
     }
 

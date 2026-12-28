@@ -102,6 +102,9 @@ internal sealed class CompositionConverter : PropsConverter<CompositionNode>
         var outer = scope.ComposedSection;
         scope.ComposedSection = (node as SectionNode)?.SectionData;
         var checkpoint = scope.Mark(writer);
+
+        // Editors find these by the key of the node, and then the name of the property.
+        scope.EditStep = "";
         try
         {
             // A section shown by itself comes first in its own composition.
@@ -117,6 +120,7 @@ internal sealed class CompositionConverter : PropsConverter<CompositionNode>
         finally
         {
             scope.ComposedSection = outer;
+            scope.EditStep = null;
         }
     }
 

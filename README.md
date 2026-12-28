@@ -455,11 +455,16 @@ public class ArticleTexts(LocalizationService localization) : PropsExtension<Art
 
 ### Let editors click to edit
 
-In edit mode the component gets `ope`, a list of the CMS properties behind its props. Visitors don't get it.
+In edit mode the component gets `ope`, a list of the CMS properties an editor can change from there. Visitors don't get it.
 
 ```tsx
-<h1 data-epi-edit={ope && 'Heading'}>{heading}</h1>
+import { editable } from 'neoteric-barebone-react';
+
+<h1 {...editable(ope, 'Heading')}>{heading}</h1>
 ```
+
+It works for the page that is open, and for the blocks that are properties of it. For those, the names in `ope` say where the block is, such as
+`Teaser.Heading`, and `editable` finds the right one. Blocks in content areas have no `ope` until an editor opens the block itself.
 
 After an edit, the CMS doesn't update components in the preview. neoteric-barebone-react does that for you, and keeps their state. If you
 don't use it, reload the preview when the editor saves:

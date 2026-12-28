@@ -109,6 +109,9 @@ test("ids are different in different views", async () => {
 test("only properties that can be edited are marked", () => {
     assert.deepEqual(editable(["Heading"], "Heading"), { "data-epi-edit": "Heading" });
     assert.deepEqual(editable(["Heading"], "Other"), {});
+    assert.deepEqual(editable(["Outer.Inner.SubHeading", "Outer.Inner.Heading"], "Heading"), {
+        "data-epi-edit": "Outer.Inner.Heading",
+    });
     assert.deepEqual(editable(undefined, "Heading"), {});
 });
 

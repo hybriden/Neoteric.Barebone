@@ -62,6 +62,23 @@ public class CompositionTests
         node.GetProperty("nodes").EnumerateArray().Select(child => child.GetProperty("key").GetString());
 
     [Fact]
+    public async Task Editors_can_edit_sections_and_components_in_place()
+    {
+        _site.Mode.CurrentMode.Returns(ContextMode.Edit);
+
+        var props = await RenderAsync(Section("s1", new GridSection(), Component("nesting", new NestingBlock { Inner = new SharedBlock() })));
+
+        var section = props.GetProperty("composition").GetProperty("nodes")[0];
+        AssertHas("Theme", section.GetProperty("item").GetProperty("content"));
+        var component = section.GetProperty("nodes")[0].GetProperty("item").GetProperty("content");
+        AssertHas("Heading", component);
+        AssertHas("Inner.Title", component.GetProperty("inner"));
+
+        static void AssertHas(string name, JsonElement content) =>
+            Assert.Contains(name, content.GetProperty("ope").EnumerateArray().Select(item => item.GetString()));
+    }
+
+    [Fact]
     public async Task A_section_whose_model_fails_still_has_what_is_in_it()
     {
         var props = await RenderAsync(Section("s1", new FailingSection(), Component("hero", new HeroBlock { Title = "T" })));

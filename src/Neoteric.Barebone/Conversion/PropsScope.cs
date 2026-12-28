@@ -1,6 +1,7 @@
 using System.Globalization;
 using EPiServer.Core;
 using EPiServer.Web;
+using EPiServer.Web.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Neoteric.Barebone.Contracts;
@@ -17,7 +18,8 @@ public sealed class PropsScope
     private readonly PropsContracts _contracts;
     private readonly LinkResolver _links;
     private readonly IServiceProvider _services;
-    private readonly List<(object Value, ContentReference? Reference)> _path = [];
+    private readonly List<(object Value, ContentReference? Reference, string? EditPath)> _path = [];
+    private readonly ContentReference? _edited;
     private readonly HashSet<string> _components = [];
 
     internal PropsScope(
@@ -39,6 +41,9 @@ public sealed class PropsScope
         Language = language;
         Mode = mode;
         CancellationToken = cancellationToken;
+
+        if (mode is ContextMode.Edit)
+            _edited = services.GetService<IContentRouteHelper>()?.ContentLink;
     }
 
     /// <summary>The language of the content being rendered.</summary>
@@ -62,6 +67,16 @@ public sealed class PropsScope
 #endif
 
     internal IReadOnlyCollection<string> Components => _components;
+
+    /// <summary>
+    /// What goes before the names of the properties of the content being written, for an editor to find them. That is nothing for the
+    /// content that is open in the editor, and <c>Teaser.</c> for the block in its property by that name. It is <c>null</c> for what cannot
+    /// be edited from there, such as the blocks in its content areas.
+    /// </summary>
+    internal string? EditPath => _path.Count == 0 ? null : _path[^1].EditPath;
+
+    /// <summary>What to add to <see cref="EditPath"/> for the next nested content, if it belongs to the one being written.</summary>
+    internal string? EditStep { get; set; }
 
     /// <summary>Gets the URL of content, if the visitor may see it.</summary>
     /// <param name="reference">The content.</param>
@@ -95,6 +110,8 @@ public sealed class PropsScope
     internal bool TryEnter(object value)
     {
         var reference = (value as IContent)?.ContentLink;
+        var step = EditStep;
+        EditStep = null;
 
         if (IsInside(value, reference))
         {
@@ -108,8 +125,17 @@ public sealed class PropsScope
             return false;
         }
 
-        _path.Add((value, reference));
+        _path.Add((value, reference, Mode is ContextMode.Edit ? EditPathOf(reference, step) : null));
         return true;
+    }
+
+    private string? EditPathOf(ContentReference? reference, string? step)
+    {
+        if (step is not null)
+            return EditPath is { } path ? path + step : null;
+
+        var isEdited = ContentReference.IsNullOrEmpty(_edited) ? _path.Count == 0 : IsSameContent(reference, _edited);
+        return isEdited ? "" : null;
     }
 
     /// <summary>Whether this is already being written further up.</summary>
@@ -117,7 +143,7 @@ public sealed class PropsScope
 
     private bool IsInside(object value, ContentReference? reference)
     {
-        foreach (var (ancestor, ancestorReference) in _path)
+        foreach (var (ancestor, ancestorReference, _) in _path)
         {
             if (ReferenceEquals(ancestor, value) || IsSameContent(reference, ancestorReference))
                 return true;
@@ -134,6 +160,7 @@ public sealed class PropsScope
     internal void Rewind(PropsWriter writer, Checkpoint checkpoint)
     {
         writer.Rewind(checkpoint.Writer);
+        EditStep = null;
         _path.RemoveRange(checkpoint.PathLength, _path.Count - checkpoint.PathLength);
     }
 

@@ -32,6 +32,7 @@ internal sealed class Site
         services.AddSingleton(Loader);
         services.AddSingleton(Urls);
         services.AddSingleton(Mode);
+        services.AddSingleton(Route);
         services.AddSingleton(AreaLoader);
         services.AddSingleton(Visibility);
         services.AddSingleton(Substitute.For<IPrincipalAccessor>());
@@ -90,6 +91,9 @@ internal sealed class Site
     public IStringFragmentRenderingFilter FragmentFilter { get; } = Substitute.For<IStringFragmentRenderingFilter>();
 #endif
     public LogRecorder Log { get; } = new();
+
+    /// <summary>What is open in the editor.</summary>
+    public IContentRouteHelper Route { get; } = Substitute.For<IContentRouteHelper>();
 
     public async Task<JsonElement> RenderAsync(IContentData content, object? model = null)
     {

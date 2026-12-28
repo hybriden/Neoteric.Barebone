@@ -62,6 +62,7 @@ internal sealed class PropertyMember<TOwner, T> : PropsMember
 {
     private readonly PropsConverter<T> _converter;
     private readonly Func<TOwner, T?> _getter;
+    private readonly string? _editStep;
 
     public PropertyMember(string name, PropertyInfo property, PropsConverter<T> converter, bool nullable, bool stored)
         : base(name, converter, nullable)
@@ -71,12 +72,20 @@ internal sealed class PropertyMember<TOwner, T> : PropsMember
             ? owner => (T?)property.GetValue(owner)
             : property.GetMethod!.CreateDelegate<Func<TOwner, T?>>();
         StoredName = stored ? property.Name : null;
+        _editStep = stored && typeof(BlockData).IsAssignableFrom(typeof(T)) ? $"{property.Name}." : null;
     }
 
     public override string? StoredName { get; }
 
-    protected override void WriteValue(PropsWriter writer, object owner, PropsScope scope) =>
-        _converter.WriteOrNull(writer, Read(owner), scope);
+    protected override void WriteValue(PropsWriter writer, object owner, PropsScope scope)
+    {
+        var value = Read(owner);
+        if (_editStep is not null)
+            scope.EditStep = _editStep;
+
+        _converter.WriteOrNull(writer, value, scope);
+        scope.EditStep = null;
+    }
 
     private T? Read(object owner)
     {

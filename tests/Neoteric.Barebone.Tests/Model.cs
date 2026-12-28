@@ -246,3 +246,18 @@ public class SiteContextSource : PageContext<SiteContext>
             ? throw new InvalidOperationException("No settings")
             : new(new SiteContext("Site", [new("Home", [new("Child", [])])], new Dictionary<string, string> { ["readMore"] = "Les mer" }));
 }
+
+public class NestingBlock : BlockData
+{
+    public virtual string? Heading { get; set; }
+    public virtual SharedBlock? Inner { get; set; }
+    public virtual IList<NestingBlock>? List { get; set; }
+}
+
+public class NestingPage : PageData
+{
+    public virtual string? Heading { get; set; }
+    public virtual NestingBlock? Outer { get; set; }
+    public virtual OfferBlock? Offer { get; set; }
+    public virtual ContentArea? Area { get; set; }
+}

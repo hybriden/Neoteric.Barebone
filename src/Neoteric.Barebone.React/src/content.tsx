@@ -95,7 +95,8 @@ function Part({ node, children }: { node: CompositionPart; children: ReactNode }
 }
 
 /**
- * Lets editors click an element to edit the property it shows. Does nothing for visitors.
+ * Lets editors click an element to edit the property it shows. Does nothing for visitors, nor in a block that has to be opened to be
+ * edited, such as one in a content area.
  *
  * @example
  * <h1 {...editable(ope, "Heading")}>{heading}</h1>
@@ -104,5 +105,7 @@ export function editable(
     ope: readonly string[] | undefined,
     property: string,
 ): { "data-epi-edit"?: string } {
-    return ope?.includes(property) ? { "data-epi-edit": property } : {};
+    // For a block that is a property itself, the names begin with that: "Teaser.Heading".
+    const name = ope?.find((name) => name === property || name.endsWith(`.${property}`));
+    return name ? { "data-epi-edit": name } : {};
 }
