@@ -31,10 +31,15 @@ public class BlockPreviewController(IViewFactory views, DisplayOptions widths, L
         foreach (var width in widths)
         {
             headings.Add(string.Format(localization.GetString("/preview/heading"), currentContent.Name, localization.GetString(width.Name)));
-
-            var block = new ContentAreaItem { ContentLink = currentContent.ContentLink };
-            block.RenderSettings["data-epi-content-display-option"] = width.Id;
-            blocks.Items.Add(block);
+            blocks.Items.Add(new ContentAreaItem
+            {
+                ContentLink = currentContent.ContentLink,
+#if (cms12)
+                RenderSettings = new Dictionary<string, object> { ["data-epi-content-display-option"] = width.Id }
+#else
+                RenderSettings = new Dictionary<string, string> { ["data-epi-content-display-option"] = width.Id }
+#endif
+            });
         }
 
         return View("~/Views/BlockPreview.cshtml", views.Create("BlockPreview", new BlockPreview(headings, blocks)));

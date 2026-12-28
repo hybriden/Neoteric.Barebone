@@ -10,10 +10,17 @@ namespace Alloy.Mvc._1.Business;
 public class ContainerPages : IInitializableModule
 {
     public void Initialize(InitializationEngine context) =>
-        context.Services.GetRequiredService<ITemplateResolverEvents>().TemplateResolved += OnTemplateResolved;
+        Templates(context).TemplateResolved += OnTemplateResolved;
 
     public void Uninitialize(InitializationEngine context) =>
-        context.Services.GetRequiredService<ITemplateResolverEvents>().TemplateResolved -= OnTemplateResolved;
+        Templates(context).TemplateResolved -= OnTemplateResolved;
+
+    private static ITemplateResolverEvents Templates(InitializationEngine context) =>
+#if (cms12)
+        context.Locate.Advanced.GetRequiredService<ITemplateResolverEvents>();
+#else
+        context.Services.GetRequiredService<ITemplateResolverEvents>();
+#endif
 
     private static void OnTemplateResolved(object sender, TemplateResolverEventArgs args)
     {

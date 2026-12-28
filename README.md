@@ -68,8 +68,9 @@ creates its own database the first time it starts, using SQL Server LocalDB.
 dotnet new barebone-alloy -n MyAlloy
 ```
 
-This is Optimizely's Alloy site for CMS 13 with a React component for every page and block, and for the header, menus and footer.
-Alloy's own controllers, views and view models are gone. The demo content is there when you start it with `dotnet run`.
+This is Optimizely's Alloy site with a React component for every page and block, and for the header, menus and footer.
+Alloy's own controllers, views and view models are gone. The demo content is there when you start it with `dotnet run`. For CMS 12, add
+`--cms 12`.
 
 ### Add it to the site you have
 

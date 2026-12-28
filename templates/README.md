@@ -18,13 +18,15 @@ You need .NET 10, Node 22.12 or later, and SQL Server LocalDB. For another SQL S
 
 ## Alloy
 
-Optimizely's example site for CMS 13, with everything in React:
+Optimizely's example site, with everything in React:
 
 ```
 dotnet new barebone-alloy -n MyAlloy
 cd MyAlloy
 dotnet run
 ```
+
+For CMS 12, add `--cms 12` to the first line.
 
 You get Alloy's content types, demo content and styles. Every page and block has a component, and so do the header, menus and footer.
 Two small controllers and five short Razor files replace Alloy's own controllers, views, view models and view components. Its mobile

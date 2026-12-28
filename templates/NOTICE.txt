@@ -6,6 +6,7 @@ Neoteric has changed it. Pages and blocks are shown with React components, so Al
 components are not included. These files from Alloy have been changed:
 
   Globals.cs
+  Business/ContentLocator.cs
   Models/Blocks/PageListBlock.cs
   Models/Pages/ProductPage.cs, SearchPage.cs and SitePageData.cs
   Resources/Translations/Display.xml, EditorHints.xml and Views.xml

@@ -4,12 +4,23 @@
   "classifications": ["Web", "CMS", "Optimizely", "React"],
   "identity": "Neoteric.Barebone.Alloy",
   "name": "Optimizely Alloy with React components",
-  "description": "Optimizely's Alloy example site for CMS 13, with every page and block as a React component, rendered on the server.",
+  "description": "Optimizely's Alloy example site for CMS 12 or 13, with every page and block as a React component, rendered on the server.",
   "shortName": "barebone-alloy",
   "sourceName": "Alloy.Mvc.1",
   "preferNameDirectory": true,
   "tags": { "language": "C#", "type": "project" },
   "symbols": {
+    "cms": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "The version of Optimizely CMS.",
+      "defaultValue": "13",
+      "choices": [
+        { "choice": "12", "description": "CMS 12" },
+        { "choice": "13", "description": "CMS 13" }
+      ]
+    },
+    "cms12": { "type": "computed", "value": "(cms == \"12\")" },
     "clientName": {
       "type": "derived",
       "valueSource": "name",

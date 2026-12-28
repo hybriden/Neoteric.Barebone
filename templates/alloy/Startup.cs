@@ -1,8 +1,13 @@
 using Alloy.Mvc._1.Models.Pages;
+#if (cms12)
+using EPiServer.Cms.Shell;
+#endif
 using EPiServer.Cms.Shell.UI;
 using EPiServer.Cms.UI.AspNetIdentity;
 using EPiServer.Data;
+#if (!cms12)
 using EPiServer.DependencyInjection;
+#endif
 using EPiServer.Scheduler;
 using EPiServer.Web;
 using EPiServer.Web.Routing;
