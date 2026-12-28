@@ -4,7 +4,15 @@ import { MaybeLink } from "../parts/MaybeLink";
 
 type Props = PageTeaserProps & Placement & { contentUrl: string | null };
 
-export function PageTeaser({ name, text, image, hasTemplate, target, contentUrl, ...placement }: Props) {
+export function PageTeaser({
+    name,
+    text,
+    image,
+    hasTemplate,
+    target,
+    contentUrl,
+    ...placement
+}: Props) {
     const href = hasTemplate ? contentUrl : null;
     const words = (
         <>

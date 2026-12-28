@@ -5,7 +5,15 @@ import { Content } from "../parts/Article";
 import { Breadcrumbs, Layout } from "../parts/Layout";
 
 export function ProductPage(page: PageProps<Page>) {
-    const { name, mainContentArea, relatedContentArea, uniqueSellingPoints, pageImage, themes, ope } = page;
+    const {
+        name,
+        mainContentArea,
+        relatedContentArea,
+        uniqueSellingPoints,
+        pageImage,
+        themes,
+        ope,
+    } = page;
     return (
         <Layout {...page}>
             <Breadcrumbs context={page.context} />

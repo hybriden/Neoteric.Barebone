@@ -12,7 +12,12 @@ export function JumbotronBlock({ image, heading, subHeading, buttonText, buttonL
                 <p className="lead mb-5" {...editable(ope, "SubHeading")}>
                     {subHeading}
                 </p>
-                <a className="btn btn-primary btn-lg" href={buttonLink ?? undefined} id="jumboLink" {...editable(ope, "ButtonText")}>
+                <a
+                    className="btn btn-primary btn-lg"
+                    href={buttonLink ?? undefined}
+                    id="jumboLink"
+                    {...editable(ope, "ButtonText")}
+                >
                     {buttonText}
                 </a>
             </div>

@@ -8,8 +8,9 @@ using EPiServer.DataAccess;
 using EPiServer.Framework;
 using EPiServer.Framework.Initialization;
 using EPiServer.Security;
-using EPiServer.ServiceLocation;
+#if (cms12)
 using EPiServer.Web;
+#endif
 
 namespace Company.Site.Setup;
 

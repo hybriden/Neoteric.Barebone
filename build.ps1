@@ -14,3 +14,5 @@ foreach ($cms in 12, 13) {
 
 dotnet pack templates/Neoteric.Barebone.Templates.csproj -o artifacts
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+./templates/check.ps1

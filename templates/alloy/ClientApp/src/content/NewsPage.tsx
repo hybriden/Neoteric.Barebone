@@ -6,7 +6,9 @@ import { PageListBlock } from "./PageListBlock";
 export function NewsPage(page: PageProps<Page>) {
     return (
         <Article page={page} plain>
-            <div {...editable(page.ope, "NewsList")}>{page.newsList && <PageListBlock {...page.newsList} />}</div>
+            <div {...editable(page.ope, "NewsList")}>
+                {page.newsList && <PageListBlock {...page.newsList} />}
+            </div>
         </Article>
     );
 }

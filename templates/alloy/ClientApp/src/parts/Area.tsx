@@ -25,13 +25,22 @@ type Props = {
 /** What an editor has put in a content area, in columns of the widths they have chosen. */
 export function Area({ items, aside, plain }: Props) {
     return items.map((item, index) => (
-        <div key={index} className={plain ? undefined : classNames("block", ...widthOf(item), typeClass(item))}>
-            <ContentItem item={{ ...item, content: { ...item.content, displayOption: item.displayOption, aside } }} />
+        <div
+            key={index}
+            className={plain ? undefined : classNames("block", ...widthOf(item), typeClass(item))}
+        >
+            <ContentItem
+                item={{
+                    ...item,
+                    content: { ...item.content, displayOption: item.displayOption, aside },
+                }}
+            />
         </div>
     ));
 }
 
-const widthOf = ({ displayOption }: ContentAreaItem) => (displayOption ? [displayOption, columns[displayOption]] : []);
+const widthOf = ({ displayOption }: ContentAreaItem) =>
+    displayOption ? [displayOption, columns[displayOption]] : [];
 
 function typeClass(item: ContentAreaItem) {
     return "pageType" in item.content
@@ -39,5 +48,7 @@ function typeClass(item: ContentAreaItem) {
         : item.componentName.toLowerCase();
 }
 
-export const classNames = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
-export const isWide = ({ displayOption }: Placement) => displayOption === "full" || displayOption === "wide";
+export const classNames = (...names: (string | false | undefined)[]) =>
+    names.filter(Boolean).join(" ");
+export const isWide = ({ displayOption }: Placement) =>
+    displayOption === "full" || displayOption === "wide";

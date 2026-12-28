@@ -13,12 +13,18 @@ export function ContactBlock({ image, heading, contact, linkUrl, linkText, ope }
                         <br />
                         {contact.phoneLabel}: {contact.phone}
                         <br />
-                        {contact.emailLabel}: {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
+                        {contact.emailLabel}:{" "}
+                        {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
                     </p>
                 )}
             </div>
             {linkUrl && (
-                <a href={linkUrl} title={linkText ?? undefined} className="btn-blue" {...editable(ope, "LinkText")}>
+                <a
+                    href={linkUrl}
+                    title={linkText ?? undefined}
+                    className="btn-blue"
+                    {...editable(ope, "LinkText")}
+                >
                     {linkText}
                 </a>
             )}

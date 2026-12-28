@@ -7,6 +7,11 @@ export default defineConfig(({ command, isSsrBuild }) => ({
     server: { port: 5173, strictPort: true, origin: "http://localhost:5173", cors: true },
     build: isSsrBuild
         ? {}
-        : { outDir: "../wwwroot/dist", emptyOutDir: true, manifest: true, rollupOptions: { input: "src/main.ts" } },
+        : {
+              outDir: "../wwwroot/dist",
+              emptyOutDir: true,
+              manifest: true,
+              rollupOptions: { input: "src/main.ts" },
+          },
     ssr: command === "build" ? { noExternal: true } : {},
 }));

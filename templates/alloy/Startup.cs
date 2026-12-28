@@ -18,6 +18,9 @@ namespace Alloy.Mvc._1;
 
 public class Startup(IWebHostEnvironment environment)
 {
+    /// <summary>The widths an editor can give a block. ClientApp/src/parts/Area.tsx has the styles for them.</summary>
+    private static readonly string[] Widths = ["full", "wide", "half", "narrow"];
+
     public void ConfigureServices(IServiceCollection services)
     {
         services
@@ -29,10 +32,9 @@ public class Startup(IWebHostEnvironment environment)
                 : RegisterAdminUserBehaviors.Disabled)
             .AddEmbeddedLocalization<Startup>();
 
-        // The widths an editor can give a block. ClientApp/src/parts/Area.tsx has the styles for them.
         services.Configure<DisplayOptions>(options =>
         {
-            foreach (var width in new[] { "full", "wide", "half", "narrow" })
+            foreach (var width in Widths)
                 options.Add(width, $"/displayoptions/{width}", width, string.Empty, $"epi-icon__layout--{width}");
         });
 

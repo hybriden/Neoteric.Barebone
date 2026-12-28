@@ -4,7 +4,6 @@ using Alloy.Mvc._1.Models.Pages;
 using EPiServer.Data;
 using EPiServer.Framework.Localization;
 using EPiServer.SpecializedProperties;
-using EPiServer.Web.Mvc.Html;
 using EPiServer.Web.Routing;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
@@ -25,14 +24,16 @@ public record Site(
     UserLink? User,
     string? ReadOnlyMessage);
 
-/// <param name="Target">Where the link opens, if an editor has chosen something else than the same window.</param>
-/// <param name="Children">Only there for the page being shown and those above it.</param>
+/// <summary>
+/// A page in a menu. <c>Target</c> is where it opens, if an editor has chosen something else than the same window. <c>Children</c> are
+/// only there for the page being shown and those above it.
+/// </summary>
 public record MenuItem(string Name, string Url, string? Target, bool Selected, IReadOnlyList<MenuItem> Children);
 
-/// <param name="Url">Not there for a page that cannot be visited, or that is being shown.</param>
+/// <summary><c>Url</c> is not there for a page that cannot be visited, or that is being shown.</summary>
 public record Breadcrumb(string Name, string? Url);
 
-/// <param name="Property">The property on the start page that has the links.</param>
+/// <summary><c>Property</c> is the one on the start page that has the links.</summary>
 public record FooterColumn(string Heading, string Property, LinkItemCollection Links);
 
 /// <summary>Where to sign in, or out.</summary>

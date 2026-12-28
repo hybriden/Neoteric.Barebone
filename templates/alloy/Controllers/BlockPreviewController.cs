@@ -1,4 +1,5 @@
 #nullable enable
+using System.Globalization;
 using EPiServer.Framework.DataAnnotations;
 using EPiServer.Framework.Localization;
 using EPiServer.Framework.Web;
@@ -30,7 +31,7 @@ public class BlockPreviewController(IViewFactory views, DisplayOptions widths, L
 
         foreach (var width in widths)
         {
-            headings.Add(string.Format(localization.GetString("/preview/heading"), currentContent.Name, localization.GetString(width.Name)));
+            headings.Add(string.Format(CultureInfo.CurrentCulture, localization.GetString("/preview/heading"), currentContent.Name, localization.GetString(width.Name)));
             blocks.Items.Add(new ContentAreaItem
             {
                 ContentLink = currentContent.ContentLink,

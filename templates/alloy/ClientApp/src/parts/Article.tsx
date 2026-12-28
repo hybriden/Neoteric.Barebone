@@ -7,7 +7,15 @@ import { Layout, WithSubMenu } from "./Layout";
 export type ArticleProps = PageProps<StandardPage>;
 
 /** A page with a heading, text and blocks, beside the menu. */
-export function Article({ page, plain, children }: { page: ArticleProps; plain?: boolean; children?: ReactNode }) {
+export function Article({
+    page,
+    plain,
+    children,
+}: {
+    page: ArticleProps;
+    plain?: boolean;
+    children?: ReactNode;
+}) {
     return (
         <Layout {...page}>
             <WithSubMenu context={page.context}>

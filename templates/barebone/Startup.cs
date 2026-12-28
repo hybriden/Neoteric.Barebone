@@ -1,4 +1,6 @@
+#if (cms12)
 using EPiServer.Cms.Shell;
+#endif
 using EPiServer.Cms.Shell.UI;
 using EPiServer.Cms.UI.AspNetIdentity;
 using EPiServer.Data;
