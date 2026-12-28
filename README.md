@@ -178,7 +178,7 @@ dotnet run
 
 You get a start page, an article and a block, each a C# class and a React component with the same name. The database is created
 on the first start, and changes to components show at once, also in the editor. It needs .NET 10, Node 22.12 or later and SQL Server
-LocalDB.
+LocalDB. The npm packages, neoteric-barebone-react included, are installed by the first `dotnet run`.
 
 ## Add it to the site you have
 
@@ -239,18 +239,29 @@ public class DefaultPageController(IViewFactory views) : PageController<PageData
 <component-view view="Model" tag="main" />
 ```
 
-**4. Start your components** in the browser. With React, let
-[neoteric-barebone-react](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.React/README.md) do it. It finds
-components by file name, loads only those a page uses, and renders content areas, rich text and Visual Builder:
+**4. Start your components** in the browser. With React, install
+[neoteric-barebone-react](https://github.com/hybriden/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.React/README.md) in your
+front-end folder. The NuGet package does not do this for you:
+
+```
+npm install neoteric-barebone-react react react-dom
+```
+
+It finds components by file name, loads only those a page uses, and renders content areas, rich text and Visual Builder:
 
 ```ts
+// src/main.ts
 import { defineComponents } from 'neoteric-barebone-react';
 import { start } from 'neoteric-barebone-react/client';
 
 start(defineComponents(import.meta.glob('./content/**/*.tsx')));
 ```
 
-It is optional. This is all there is to starting them yourself, where `components` is your own list, by content type name:
+No front end yet? Run `dotnet new barebone` in an empty folder, copy `ClientApp` to your site, and replace the components in
+`src/content` with your own.
+
+neoteric-barebone-react is optional. This is all there is to starting components yourself, where `components` is your own list, by
+content type name:
 
 ```tsx
 import { createRoot, hydrateRoot } from 'react-dom/client';
@@ -271,7 +282,7 @@ their style sheets and what they import:
 ```html
 @addTagHelper *, Neoteric.Barebone
 
-<component-assets entry="src/main.tsx" />
+<component-assets entry="src/main.ts" />
 ```
 
 It reads the manifest Vite writes when `build.manifest` is on, and notices a new build without a restart. Components with files of their
