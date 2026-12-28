@@ -1,11 +1,13 @@
-import type { ArticleTeaser as Props } from "../content";
+import type { ArticleTeaserProps } from "../content";
 
-export function ArticleTeaser({ heading, intro, image, url }: Props) {
+type Props = ArticleTeaserProps & { contentUrl: string | null };
+
+export function ArticleTeaser({ heading, intro, image, contentUrl }: Props) {
     return (
         <section>
             {image && <img src={image} alt="" />}
             <h2>
-                <a href={url ?? undefined}>{heading}</a>
+                <a href={contentUrl ?? undefined}>{heading}</a>
             </h2>
             <p>{intro}</p>
         </section>

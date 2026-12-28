@@ -1,11 +1,18 @@
 using System.ComponentModel.DataAnnotations;
 using EPiServer.Core;
+#if (!cms12)
+using EPiServer.DataAbstraction;
+#endif
 using EPiServer.DataAnnotations;
 using EPiServer.Web;
 
 namespace Company.Site.Content;
 
+#if (cms12)
 [ContentType(DisplayName = "Hero", GUID = "7d0c1a52-3f0e-4b57-9f0b-6a4d6a3c1e03")]
+#else
+[ContentType(DisplayName = "Hero", GUID = "7d0c1a52-3f0e-4b57-9f0b-6a4d6a3c1e03", CompositionBehaviors = [CompositionBehavior.ElementEnabledKey])]
+#endif
 public class HeroBlock : BlockData
 {
     [Display(Order = 10)]

@@ -14,3 +14,13 @@ img {
     max-width: 100%;
     height: auto;
 }
+
+/* The rows and columns of Visual Builder */
+.row {
+    display: flex;
+    gap: 2rem;
+}
+
+.column {
+    flex: 1;
+}

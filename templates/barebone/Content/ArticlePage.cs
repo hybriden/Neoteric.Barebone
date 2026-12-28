@@ -28,10 +28,10 @@ public class ArticlePage : PageData
 }
 
 /// <summary>What an article looks like in a content area. Its component is ArticleTeaser.tsx.</summary>
-public class ArticleTeaser : PageTeaser<ArticlePage, ArticleTeaser.Model>
+public class ArticleTeaser : PageTeaser<ArticlePage, ArticleTeaserProps>
 {
-    public record Model(string? Heading, string? Intro, string? Image, string? Url);
-
-    public override Model Create(ArticlePage page, PropsScope scope) =>
-        new(page.Heading ?? page.Name, page.MainIntro, scope.UrlTo(page.Image), scope.UrlTo(page.ContentLink));
+    public override ArticleTeaserProps Create(ArticlePage page, PropsScope scope) =>
+        new(page.Heading ?? page.Name, page.MainIntro, scope.UrlTo(page.Image));
 }
+
+public record ArticleTeaserProps(string? Heading, string? Intro, string? Image);

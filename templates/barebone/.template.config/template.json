@@ -32,6 +32,11 @@
     "npm": { "identifier": "chain", "steps": ["lowerCaseInvariant", "npmSafe"] },
     "npmSafe": { "identifier": "replace", "pattern": "[^a-z0-9-]+", "replacement": "-" }
   },
-  "sources": [{ "modifiers": [{ "rename": { "gitignore.txt": ".gitignore" } }] }],
+  "sources": [{
+      "modifiers": [
+        { "rename": { "gitignore.txt": ".gitignore" } },
+        { "condition": "(cms12)", "exclude": ["Content/ExperiencePage.cs", "ClientApp/src/content/ExperiencePage.tsx", "ClientApp/src/content/Section.tsx"] }
+      ]
+    }],
   "primaryOutputs": [{ "path": "Company.Site.csproj" }]
 }

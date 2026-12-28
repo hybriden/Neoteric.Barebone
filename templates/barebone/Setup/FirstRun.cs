@@ -37,7 +37,7 @@ public class FirstRun : IInitializableModule
         if (applications.List().Any())
             return;
 
-        var site = new InProcessWebsite("company-site", CreateStartPage(context.Services.GetRequiredService<IContentRepository>()))
+        var site = new InProcessWebsite("site", CreateStartPage(context.Services.GetRequiredService<IContentRepository>()))
         {
             DisplayName = "Company.Site",
             Hosts = { new ApplicationHost("localhost:5000") }

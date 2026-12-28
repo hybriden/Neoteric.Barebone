@@ -18,6 +18,10 @@
     <!--#endif -->
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="nuget.config" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
   <!-- The components are built along with the site when it is published. While developing, Vite serves them as they are. -->
   <Target Name="InstallClient" BeforeTargets="Build" Inputs="ClientApp/package.json" Outputs="ClientApp/node_modules/.package-lock.json">
     <Exec Command="npm install --no-audit --no-fund" WorkingDirectory="ClientApp" />
