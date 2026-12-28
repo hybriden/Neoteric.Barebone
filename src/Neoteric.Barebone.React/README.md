@@ -15,13 +15,14 @@ npm install neoteric-barebone-react react react-dom
 // src/components.ts
 import { defineComponents } from "neoteric-barebone-react";
 
-export const components = defineComponents(import.meta.glob("./content/**/*.tsx", { eager: true }));
+export const components = defineComponents(import.meta.glob("./content/**/*.tsx"));
 ```
 
 **2. Start them** in the browser:
 
 ```ts
 // src/main.ts
+import "@vitejs/plugin-react/preamble"; // Shows changes at once in development
 import { start } from "neoteric-barebone-react/client";
 import { components } from "./components";
 
@@ -46,7 +47,7 @@ export function ArticlePage({ heading, mainBody, mainArea, ope }: Props) {
 }
 ```
 
-**4. Tell Vite where to start**, since a CMS site has no `index.html`:
+**4. Set up Vite.** This is for a `ClientApp` folder in the site:
 
 ```ts
 // vite.config.ts
@@ -54,13 +55,26 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig(({ command, isSsrBuild }) => ({
+    base: command === "build" ? "/dist/" : "/",
     plugins: [react()],
-    build: isSsrBuild ? {} : { manifest: true, rollupOptions: { input: "src/main.ts" } },
+    server: { port: 5173, strictPort: true, origin: "http://localhost:5173" },
+    build: isSsrBuild
+        ? {}
+        : {
+              outDir: "../wwwroot/dist",
+              emptyOutDir: true,
+              manifest: true,
+              rollupOptions: { input: "src/main.ts" },
+          },
     ssr: command === "build" ? { noExternal: true } : {}, // Only matters for server-side rendering
 }));
 ```
 
-Your layout has to load the result. Its name is in `dist/.vite/manifest.json`.
+**5. Load the result** in the `<head>` of your layout, with Barebone's tag helper:
+
+```html
+<component-assets entry="src/main.ts" />
+```
 
 ## Finding components
 
@@ -68,11 +82,27 @@ Your layout has to load the result. Its name is in `dist/.vite/manifest.json`.
   folder.
 - Export the component by that name, or as the default.
 - A file without a component, or two with the same name, is an error that says which file. Keep other files out of the folder,
-  or exclude them: `import.meta.glob(["./content/**/*.tsx", "!**/*.test.tsx"], { eager: true })`.
+  or exclude them: `import.meta.glob(["./content/**/*.tsx", "!**/*.test.tsx"])`.
 - Add others by name: `defineComponents({ ...import.meta.glob(…), Header })`.
 - If content has no component, it is left out, and the console says what is missing.
 
-All components end up in one bundle. Wrap large ones in React's `lazy` if they are not needed right away.
+Each component gets a file of its own, and a page only loads those it uses. `<component-assets>` makes the browser fetch them
+right away, style sheets included. For a small site, `import.meta.glob("./content/**/*.tsx", { eager: true })` puts everything
+in one file instead.
+
+## Sharing things between components
+
+Each `<component-view>` is rendered by itself. Give `start` and `createRender` a component to put around every one of them, for a
+store, a theme or `StrictMode`:
+
+```tsx
+const store = createStore();
+const Shared: Wrapper = ({ children }) => <Provider store={store}>{children}</Provider>;
+
+start(components, Shared);
+```
+
+On the server, create the store inside the wrapper (`useState(createStore)`), so that visitors do not share it.
 
 ## What you can show
 
@@ -126,6 +156,11 @@ export const render = await createDevRender(import.meta.dirname, "/src/entry-ser
 
 `ContentArea`, `RichText` and `Composition` need to know your components. `start` and `createRender` see to that. In a test,
 put `<ComponentsProvider components={components}>` around yours.
+
+## Versions
+
+React 18 or later, and Vite 5 or later. `@vitejs/plugin-react/preamble` is new in version 5.1 of the plugin. With an older one, use
+the [script in Vite's guide](https://vite.dev/guide/backend-integration) instead.
 
 ## Building
 

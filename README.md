@@ -239,6 +239,25 @@ for (const element of document.querySelectorAll<HTMLElement>('[data-view]')) {
 }
 ```
 
+**5. Load the script** in the `<head>` of your layout. With [Vite](https://vite.dev), `<component-assets>` finds the built files,
+their style sheets and what they import:
+
+```html
+@addTagHelper *, Neoteric.Barebone
+
+<component-assets entry="src/main.tsx" />
+```
+
+It reads the manifest Vite writes when `build.manifest` is on, and notices a new build without a restart. Components with files of their
+own are included when the page uses them, so nothing arrives late. Set `base` to `/dist/`
+and `build.outDir` to `wwwroot/dist` in Vite, or change `options.Assets`. Other attributes, such as `nonce`, are put on every
+element. To see changes as you make them, use Vite's own server in development:
+
+```csharp
+if (environment.IsDevelopment())
+    options.Assets.DevServer = "http://localhost:5173";
+```
+
 That is the whole setup, for the entire site.
 
 ## Recipes
@@ -520,6 +539,9 @@ Every public property is included, also computed ones, in camel case.
 | `TypeScriptPath` | Off | Where to write the types |
 | `OmitNulls` | Off | Leaves out empty props, so the default values of your components apply |
 | `EnumsAsNumbers` | Off | Writes enums as numbers |
+| `Assets.Manifest` | `wwwroot/dist/.vite/manifest.json` | What `<component-assets>` reads |
+| `Assets.BaseUrl` | `/dist/` | Where the built files are served from |
+| `Assets.DevServer` | Off | Uses Vite's development server instead |
 | `ServerRenderTimeout` | 5 s | How long to wait before leaving a component to the browser |
 | `ComponentName`, `TeaserName` | The type's name | How components are named |
 

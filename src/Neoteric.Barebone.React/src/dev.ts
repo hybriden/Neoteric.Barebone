@@ -9,6 +9,8 @@ import { createServer } from "vite";
 export async function createDevRender(root: string, entry = "/src/entry-server.tsx") {
     const vite = await createServer({
         root,
+        // Not shared with the server the browser uses, since each would overwrite what the other has prepared.
+        cacheDir: "node_modules/.vite/ssr",
         appType: "custom",
         server: { middlewareMode: true, hmr: false, ws: false },
     });

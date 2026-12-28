@@ -14,6 +14,8 @@ import { createRender } from "neoteric-barebone-react/server";
 const render = createRender(
     defineComponents({
         Text: (props: { text: string }) => h("b", null, props.text),
+        Link: (props: { text: string; contentUrl: string }) =>
+            h("a", { href: props.contentUrl }, props.text),
         Section: (props: { title: string; children: ReactNode }) =>
             h("section", { title: props.title }, props.children),
         Area: (props: { items: [] }) => h(ContentArea, props),
@@ -45,6 +47,12 @@ test("an unknown component is left out, and mentioned once", () => {
         ["constructor", "toString"],
     );
     warn.mock.restore();
+});
+
+test("a teaser gets the address of its page", () => {
+    const item = { componentName: "Link", content: { text: "a" }, contentUrl: "/a" };
+
+    assert.equal(render("Area", { items: [item] }), '<a href="/a">a</a>');
 });
 
 test("rich text keeps its markup, and blocks in it become components", () => {
@@ -94,12 +102,41 @@ test("a composition nests sections, layout and components", () => {
     );
 });
 
-test("ids are different in different views", () => {
-    assert.match(render("Id", {}) ?? "", /Id-/);
+test("ids are different in different views", async () => {
+    assert.match((await render("Id", {})) ?? "", /Id-/);
 });
 
 test("only properties that can be edited are marked", () => {
     assert.deepEqual(editable(["Heading"], "Heading"), { "data-epi-edit": "Heading" });
     assert.deepEqual(editable(["Heading"], "Other"), {});
     assert.deepEqual(editable(undefined, "Heading"), {});
+});
+
+test("only the components that are used are loaded, however deep they are", async () => {
+    const loaded: string[] = [];
+    const from = (name: string, component: object) => async () => {
+        loaded.push(name);
+        return { default: component };
+    };
+    const lazy = createRender(
+        defineComponents({
+            "./Area.tsx": from("Area", (props: { items: [] }) =>
+                h("div", null, h(ContentArea, props)),
+            ),
+            "./Text.tsx": from("Text", (props: { text: string }) => h("p", null, props.text)),
+            "./Unused.tsx": from("Unused", () => null),
+        }),
+    );
+    const nested = { componentName: "Area", content: { items: [text("a")] } };
+
+    const first = lazy("Area", { items: [nested] });
+    assert.ok(first instanceof Promise);
+    const html = await first;
+    assert.match(html ?? "", /<p>a<\/p>/);
+    assert.deepEqual(loaded, ["Area", "Text"]);
+    assert.equal(
+        lazy("Area", { items: [nested] }),
+        html,
+        "there is nothing to wait for the next time",
+    );
 });

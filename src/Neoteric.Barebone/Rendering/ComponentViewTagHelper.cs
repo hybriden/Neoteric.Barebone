@@ -39,11 +39,16 @@ public sealed class ComponentViewTagHelper(
     {
         ArgumentNullException.ThrowIfNull(output);
 
+        PageAssets.Of(ViewContext.HttpContext).Components.UnionWith([View.Component, .. View.NestedComponents]);
+
         var html = Server && renderer is not null ? await RenderAsync(renderer).ConfigureAwait(false) : null;
 
         output.TagName = Tag;
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Attributes.SetAttribute("data-view", View.Component);
+
+        if (View.NestedComponents.Count > 0)
+            output.Attributes.SetAttribute("data-view-uses", string.Join(' ', View.NestedComponents));
 
         if (!string.IsNullOrEmpty(html))
         {

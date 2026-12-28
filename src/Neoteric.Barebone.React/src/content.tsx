@@ -8,6 +8,8 @@ import { Named, parseProps } from "./view.tsx";
 export interface ContentItemProps {
     componentName: string;
     content: object;
+    /** The URL of a page. Its component gets it as well. */
+    contentUrl?: string | null;
 }
 
 /** A part of a Visual Builder experience. */
@@ -22,7 +24,13 @@ export interface CompositionPart {
 
 /** Shows one item, for when you want something around each. Otherwise, use `ContentArea`. */
 export function ContentItem({ item }: { item: ContentItemProps }) {
-    return <Named name={item.componentName} props={item.content} />;
+    const { componentName, content, contentUrl } = item;
+    return (
+        <Named
+            name={componentName}
+            props={contentUrl === undefined ? content : { ...content, contentUrl }}
+        />
+    );
 }
 
 /** Shows everything in a content area. */

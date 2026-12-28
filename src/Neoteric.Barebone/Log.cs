@@ -37,4 +37,10 @@ internal static partial class Log
 
     [LoggerMessage(11, LogLevel.Error, "Failed to write composition node {Key}; it is left out")]
     public static partial void CompositionNodeFailed(ILogger logger, Exception exception, string? key);
+
+    [LoggerMessage(12, LogLevel.Error, "Failed to read {Path}, so pages have no scripts or styles. Build the front end with build.manifest on")]
+    public static partial void ManifestUnreadable(ILogger logger, Exception exception, string path);
+
+    [LoggerMessage(13, LogLevel.Error, "{Entry} is not in {Path}, so pages have no scripts or styles from it. Is it an input in Vite's configuration?")]
+    public static partial void EntryMissing(ILogger logger, string entry, string path);
 }

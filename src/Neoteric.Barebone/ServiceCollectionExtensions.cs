@@ -39,6 +39,7 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton(scan);
         services.TryAddSingleton<BuiltInConverters>();
         services.TryAddSingleton<PropsContracts>();
+        services.TryAddSingleton<AssetManifest>();
         services.TryAddScoped<CmsBridge>();
         services.TryAddScoped<LinkResolver>();
         services.TryAddScoped<IContentVisibility, ContentVisibility>();

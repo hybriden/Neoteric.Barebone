@@ -27,6 +27,7 @@ internal sealed class Site
         var services = new ServiceCollection();
         services.AddLogging(logging => logging.AddProvider(Log));
         services.AddSingleton(Substitute.For<IHostApplicationLifetime>());
+        services.AddSingleton(Substitute.For<IHostEnvironment>());
         services.AddSingleton(Substitute.For<CategoryRepository>());
         services.AddSingleton(Loader);
         services.AddSingleton(Urls);

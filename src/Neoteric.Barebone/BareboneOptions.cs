@@ -44,6 +44,9 @@ public sealed class BareboneOptions
     /// <summary>How long to wait for server-side rendering before leaving a component to the browser.</summary>
     public TimeSpan ServerRenderTimeout { get; set; } = TimeSpan.FromSeconds(5);
 
+    /// <summary>Where <c>&lt;component-assets&gt;</c> finds the scripts and style sheets.</summary>
+    public AssetOptions Assets { get; } = new();
+
     /// <summary>Uses a converter for every value of its type, replacing any built-in one.</summary>
     /// <typeparam name="TConverter">The converter. Its constructor can take singleton services.</typeparam>
     /// <returns>These options.</returns>

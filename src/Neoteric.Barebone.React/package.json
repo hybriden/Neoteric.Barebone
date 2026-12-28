@@ -14,6 +14,20 @@
   ],
   "type": "module",
   "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "client": [
+        "./dist/client.d.ts"
+      ],
+      "server": [
+        "./dist/server.d.ts"
+      ],
+      "dev": [
+        "./dist/dev.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": "./dist/index.js",
     "./client": "./dist/client.js",
@@ -49,9 +63,9 @@
     "vite": "^8.4.6"
   },
   "peerDependencies": {
-    "react": ">=19",
-    "react-dom": ">=19",
-    "vite": ">=7"
+    "react": ">=18",
+    "react-dom": ">=18",
+    "vite": ">=5"
   },
   "peerDependenciesMeta": {
     "vite": {

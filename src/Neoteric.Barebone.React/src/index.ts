@@ -9,4 +9,4 @@ export {
     type Layout,
     RichText,
 } from "./content.tsx";
-export { ComponentsProvider } from "./view.tsx";
+export { ComponentsProvider, type Wrapper } from "./view.tsx";
