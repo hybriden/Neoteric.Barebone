@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 276" width="820" height="276" role="img" aria-labelledby="t d">
+  <title id="t">How to add a property</title>
+  <desc id="d">1. Add it to the content type in C#. 2. Start the site, and Barebone adds it to the TypeScript types. 3. Use it in the component.</desc>
+  <style>
+    svg { --bg: #ffffff; --edge: #d0d7de; --box: #f6f8fa; --ink: #1f2328; --soft: #59636e; --main: #0f766e; --tint: #e3f4f1 }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg: #0d1117; --edge: #3d444d; --box: #161b22; --ink: #f0f6fc; --soft: #a2abb5; --main: #2dd4bf; --tint: #0f2e2b }
+    }
+    text { font: 15px system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--ink) }
+    .b { font-weight: 600 } .s { fill: var(--soft); font-size: 14px } .m { fill: var(--main); font-weight: 600 }
+    .c { font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace; font-size: 13.5px }
+    .n { fill: var(--bg); font-weight: 600 }
+    .bg { fill: var(--bg); stroke: var(--edge) } .box { fill: var(--box); stroke: var(--edge) }
+    .own { fill: var(--tint); stroke: var(--main) } .in { fill: var(--bg); stroke: var(--main) }
+    .opt { fill: var(--box); stroke: var(--soft); stroke-dasharray: 5 4 } .dot { fill: var(--main) }
+    .line { fill: none; stroke: var(--soft); stroke-width: 1.75 } .dash { stroke-dasharray: 5 4 } .head { fill: var(--soft) }
+  </style>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" class="head"/></marker></defs>
+  <rect x="0.5" y="0.5" width="819" height="275" rx="12" class="bg"/>
+  <circle cx="44" cy="58" r="15" class="dot"/>
+  <text x="44" y="63" class="n" text-anchor="middle" xml:space="preserve">1</text>
+  <text x="76" y="53" class="b" xml:space="preserve">Add it in C#</text>
+  <text x="76" y="74" class="s" xml:space="preserve">In your content type</text>
+  <rect x="352" y="32" width="444" height="52" rx="8" class="box"/>
+  <text x="370" y="63" class="c" xml:space="preserve">public virtual string? Intro { get; set; }</text>
+  <circle cx="44" cy="142" r="15" class="dot"/>
+  <text x="44" y="147" class="n" text-anchor="middle" xml:space="preserve">2</text>
+  <text x="76" y="137" class="b" xml:space="preserve">Start the site</text>
+  <text x="76" y="158" class="s" xml:space="preserve">Barebone updates content.ts</text>
+  <rect x="352" y="116" width="444" height="52" rx="8" class="own"/>
+  <text x="370" y="147" class="c" xml:space="preserve">intro: string | null;</text>
+  <circle cx="44" cy="226" r="15" class="dot"/>
+  <text x="44" y="231" class="n" text-anchor="middle" xml:space="preserve">3</text>
+  <text x="76" y="221" class="b" xml:space="preserve">Use it</text>
+  <text x="76" y="242" class="s" xml:space="preserve">In your component</text>
+  <rect x="352" y="200" width="444" height="52" rx="8" class="box"/>
+  <text x="370" y="231" class="c" xml:space="preserve">&lt;p&gt;{intro}&lt;/p&gt;</text>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 262" width="820" height="262" role="img" aria-labelledby="t d">
+  <title id="t">What happens when someone visits a page</title>
+  <desc id="d">The CMS finds the page. Barebone turns it into props and leaves out what the visitor may not see. Node renders the HTML, which is optional. The browser shows the page and the components take over. Without Node, or when it is busy, the browser renders the components instead.</desc>
+  <style>
+    svg { --bg: #ffffff; --edge: #d0d7de; --box: #f6f8fa; --ink: #1f2328; --soft: #59636e; --main: #0f766e; --tint: #e3f4f1 }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg: #0d1117; --edge: #3d444d; --box: #161b22; --ink: #f0f6fc; --soft: #a2abb5; --main: #2dd4bf; --tint: #0f2e2b }
+    }
+    text { font: 15px system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--ink) }
+    .b { font-weight: 600 } .s { fill: var(--soft); font-size: 14px } .m { fill: var(--main); font-weight: 600 }
+    .c { font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace; font-size: 13.5px }
+    .n { fill: var(--bg); font-weight: 600 }
+    .bg { fill: var(--bg); stroke: var(--edge) } .box { fill: var(--box); stroke: var(--edge) }
+    .own { fill: var(--tint); stroke: var(--main) } .in { fill: var(--bg); stroke: var(--main) }
+    .opt { fill: var(--box); stroke: var(--soft); stroke-dasharray: 5 4 } .dot { fill: var(--main) }
+    .line { fill: none; stroke: var(--soft); stroke-width: 1.75 } .dash { stroke-dasharray: 5 4 } .head { fill: var(--soft) }
+  </style>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" class="head"/></marker></defs>
+  <rect x="0.5" y="0.5" width="819" height="261" rx="12" class="bg"/>
+  <text x="24" y="38" class="s" xml:space="preserve">Inside your site</text>
+  <rect x="24" y="64" width="152" height="112" rx="10" class="box"/>
+  <text x="40" y="94" class="b" xml:space="preserve">The CMS</text>
+  <text x="40" y="120" class="s" xml:space="preserve">Finds the page,</text>
+  <text x="40" y="140" class="s" xml:space="preserve">as it always has</text>
+  <rect x="216" y="64" width="176" height="112" rx="10" class="own"/>
+  <text x="232" y="94" class="m" xml:space="preserve">Barebone</text>
+  <text x="232" y="120" class="s" xml:space="preserve">Makes the props. Skips</text>
+  <text x="232" y="140" class="s" xml:space="preserve">what the visitor may</text>
+  <text x="232" y="160" class="s" xml:space="preserve">not see</text>
+  <rect x="432" y="64" width="160" height="112" rx="10" class="opt"/>
+  <text x="448" y="94" class="b" xml:space="preserve">Node (optional)</text>
+  <text x="448" y="120" class="s" xml:space="preserve">Turns the props</text>
+  <text x="448" y="140" class="s" xml:space="preserve">into HTML</text>
+  <text x="632" y="38" class="s" xml:space="preserve">The visitor's browser</text>
+  <rect x="632" y="64" width="164" height="112" rx="10" class="box"/>
+  <text x="648" y="94" class="b" xml:space="preserve">The page</text>
+  <text x="648" y="120" class="s" xml:space="preserve">Shown at once, then</text>
+  <text x="648" y="140" class="s" xml:space="preserve">your components</text>
+  <text x="648" y="160" class="s" xml:space="preserve">take over</text>
+  <path d="M176 120H214" class="line " marker-end="url(#arrow)"/>
+  <path d="M392 120H430" class="line " marker-end="url(#arrow)"/>
+  <path d="M592 120H630" class="line " marker-end="url(#arrow)"/>
+  <path d="M304 176V204Q304 214 314 214H704Q714 214 714 204V178" class="line dash" marker-end="url(#arrow)"/>
+  <text x="509" y="240" class="s" text-anchor="middle" xml:space="preserve">No Node, or Node is busy? The browser renders the components instead.</text>
+</svg>

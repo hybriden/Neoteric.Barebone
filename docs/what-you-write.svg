@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 290" width="820" height="290" role="img" aria-labelledby="t d">
+  <title id="t">What you write, and what Barebone does</title>
+  <desc id="d">You write a content type in C# and a component in TypeScript. Between them, Barebone writes the types when the site starts, and sends the content as props on every visit.</desc>
+  <style>
+    svg { --bg: #ffffff; --edge: #d0d7de; --box: #f6f8fa; --ink: #1f2328; --soft: #59636e; --main: #0f766e; --tint: #e3f4f1 }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg: #0d1117; --edge: #3d444d; --box: #161b22; --ink: #f0f6fc; --soft: #a2abb5; --main: #2dd4bf; --tint: #0f2e2b }
+    }
+    text { font: 15px system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--ink) }
+    .b { font-weight: 600 } .s { fill: var(--soft); font-size: 14px } .m { fill: var(--main); font-weight: 600 }
+    .c { font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace; font-size: 13.5px }
+    .n { fill: var(--bg); font-weight: 600 }
+    .bg { fill: var(--bg); stroke: var(--edge) } .box { fill: var(--box); stroke: var(--edge) }
+    .own { fill: var(--tint); stroke: var(--main) } .in { fill: var(--bg); stroke: var(--main) }
+    .opt { fill: var(--box); stroke: var(--soft); stroke-dasharray: 5 4 } .dot { fill: var(--main) }
+    .line { fill: none; stroke: var(--soft); stroke-width: 1.75 } .dash { stroke-dasharray: 5 4 } .head { fill: var(--soft) }
+  </style>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" class="head"/></marker></defs>
+  <rect x="0.5" y="0.5" width="819" height="289" rx="12" class="bg"/>
+  <text x="24" y="38" class="s" xml:space="preserve">You write</text>
+  <rect x="24" y="52" width="212" height="212" rx="10" class="box"/>
+  <text x="42" y="82" class="b" xml:space="preserve">ArticlePage.cs</text>
+  <text x="42" y="118" class="c" xml:space="preserve">Heading</text>
+  <text x="42" y="144" class="c" xml:space="preserve">Image</text>
+  <text x="42" y="170" class="c" xml:space="preserve">MainArea</text>
+  <text x="42" y="240" class="s" xml:space="preserve">What editors fill in</text>
+  <text x="284" y="38" class="m" xml:space="preserve">Barebone does</text>
+  <rect x="284" y="52" width="252" height="212" rx="10" class="own"/>
+  <rect x="300" y="68" width="220" height="82" rx="8" class="in"/>
+  <text x="316" y="95" class="b" xml:space="preserve">The types</text>
+  <text x="316" y="117" class="s" xml:space="preserve">content.ts, written when</text>
+  <text x="316" y="136" class="s" xml:space="preserve">the site starts</text>
+  <rect x="300" y="166" width="220" height="82" rx="8" class="in"/>
+  <text x="316" y="193" class="b" xml:space="preserve">The content</text>
+  <text x="316" y="215" class="s" xml:space="preserve">Sent as props, every time</text>
+  <text x="316" y="234" class="s" xml:space="preserve">a page is shown</text>
+  <text x="584" y="38" class="s" xml:space="preserve">You write</text>
+  <rect x="584" y="52" width="212" height="212" rx="10" class="box"/>
+  <text x="602" y="82" class="b" xml:space="preserve">ArticlePage.tsx</text>
+  <text x="602" y="118" class="c" xml:space="preserve">&lt;h1&gt;{heading}&lt;/h1&gt;</text>
+  <text x="602" y="144" class="c" xml:space="preserve">&lt;img src={image} /&gt;</text>
+  <text x="602" y="170" class="c" xml:space="preserve">&lt;ContentArea … /&gt;</text>
+  <text x="602" y="240" class="s" xml:space="preserve">What visitors see</text>
+  <path d="M236 109H298" class="line " marker-end="url(#arrow)"/>
+  <path d="M236 207H298" class="line " marker-end="url(#arrow)"/>
+  <path d="M520 109H582" class="line " marker-end="url(#arrow)"/>
+  <path d="M520 207H582" class="line " marker-end="url(#arrow)"/>
+</svg>

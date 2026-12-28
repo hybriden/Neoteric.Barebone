@@ -31,7 +31,9 @@ export const ArticlePage = ({ heading, image, mainArea }: Cms.PageProps<Cms.Arti
 );
 ```
 
-That is it. Add a property in C#, start the site, and it is in your component with the right type.
+That is it. Barebone does the rest:
+
+![You write a content type in C# and a component in TypeScript. Barebone writes the types when the site starts, and sends the content as props every time a page is shown.](https://raw.githubusercontent.com/hybriden/Neoteric.Barebone/main/docs/what-you-write.svg)
 
 - **Nothing to map.** Links become URLs, content areas become typed lists, and blocks inside blocks just work.
 - **Bugs show up in the build, not on the page.** Rename a property, and the compiler points to every component that used it.
@@ -70,6 +72,21 @@ with [a single component](#show-a-component-in-any-razor-view), such as the head
 
 <sub>The NuGet packages are on Optimizely's feed, `https://api.nuget.optimizely.com/v3/index.json`. A new version shows up there
 once Optimizely has approved it. Until then, `build.ps1` builds it into `artifacts`, which you can use as a package source.</sub>
+
+## How it works
+
+### Every day
+
+Need a new property? Add it in C#, and it is in your component with the right type:
+
+![1. Add the property to the content type in C#. 2. Start the site, and Barebone updates content.ts. 3. Use it in the component.](https://raw.githubusercontent.com/hybriden/Neoteric.Barebone/main/docs/add-a-property.svg)
+
+### When someone visits a page
+
+![The CMS finds the page, Barebone makes the props, Node turns them into HTML, and the browser shows the page. Without Node, or when it is busy, the browser renders the components instead.](https://raw.githubusercontent.com/hybriden/Neoteric.Barebone/main/docs/page-visit.svg)
+
+Everything runs inside the site you already have. There is no API to maintain and no second application to host. Node is only needed for
+[server rendering](#server-side-rendering), and Barebone starts and watches it for you.
 
 ## Is it right for your site?
 
