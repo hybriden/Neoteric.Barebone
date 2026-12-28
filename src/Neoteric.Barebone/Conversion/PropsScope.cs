@@ -92,8 +92,11 @@ public sealed class PropsScope
     /// <typeparam name="T">The type that decides the converter.</typeparam>
     /// <param name="writer">The writer to write to.</param>
     /// <param name="value">The value.</param>
-    public void Write<T>(PropsWriter writer, T? value) =>
+    public void Write<T>(PropsWriter writer, T? value)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
         _contracts.GetRequiredConverter<T>().WriteOrNull(writer, value, this);
+    }
 
     internal T Get<T>(Type type) => (T)_services.GetRequiredService(type);
 

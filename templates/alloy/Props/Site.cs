@@ -58,7 +58,7 @@ public class SiteSource(
             .Select(ancestor => ancestor.ContentLink)
             .TakeWhile(link => !link.CompareToIgnoreWorkID(ContentReference.StartPage) && !link.CompareToIgnoreWorkID(ContentReference.RootPage))
             .Reverse();
-        var path = loader.GetItems(above, new LoaderOptions { LanguageLoaderOption.FallbackWithMaster(page.Language) })
+        var path = loader.GetItems(above, [LanguageLoaderOption.FallbackWithMaster(page.Language)])
             .OfType<PageData>()
             .Append(page)
             .Where(item => item is not StartPage)

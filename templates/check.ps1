@@ -19,21 +19,7 @@ Set-Content "$folder/Directory.Build.props" @'
   </PropertyGroup>
 </Project>
 '@
-Set-Content "$folder/.editorconfig" @'
-root = true
-
-[*.cs]
-end_of_line = lf
-csharp_style_namespace_declarations = file_scoped:warning
-dotnet_diagnostic.IDE0005.severity = warning
-dotnet_diagnostic.IDE0044.severity = warning
-dotnet_diagnostic.IDE0051.severity = warning
-dotnet_diagnostic.IDE0052.severity = warning
-dotnet_diagnostic.IDE0055.severity = warning
-dotnet_diagnostic.IDE0059.severity = warning
-dotnet_diagnostic.IDE0060.severity = warning
-dotnet_diagnostic.IDE0161.severity = warning
-'@
+Copy-Item (Join-Path (Split-Path $PSScriptRoot) '.editorconfig') $folder
 
 try {
     $package = Get-Item "$artifacts/Neoteric.Barebone.Templates.*.nupkg" | Sort-Object LastWriteTime | Select-Object -Last 1

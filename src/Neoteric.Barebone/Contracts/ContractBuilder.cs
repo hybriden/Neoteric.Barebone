@@ -43,10 +43,14 @@ internal sealed class ContractBuilder(
         var properties = GetProperties(type, isContent);
 
         if (model is not null)
+        {
             AddModel(members, model);
+        }
         else
+        {
             foreach (var property in properties)
                 AddProperty(members, type, property, isContent);
+        }
 
         if (!isContent)
             return new PropsContract(type, members.All);

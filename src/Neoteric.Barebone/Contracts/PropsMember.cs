@@ -58,24 +58,17 @@ internal sealed class ComputedMember<TOwner, T>(
 /// The CMS serves content as proxies that intercept auto-properties and look the value up by name. For those, this goes
 /// straight to the stored value and skips the interceptor. A property with a getter of its own always has it called.
 /// </remarks>
-internal sealed class PropertyMember<TOwner, T> : PropsMember
+internal sealed class PropertyMember<TOwner, T>(
+    string name, PropertyInfo property, PropsConverter<T> converter, bool nullable, bool stored)
+    : PropsMember(name, converter, nullable)
 {
-    private readonly PropsConverter<T> _converter;
-    private readonly Func<TOwner, T?> _getter;
-    private readonly string? _editStep;
+    private readonly Func<TOwner, T?> _getter = typeof(TOwner).IsValueType
+        ? owner => (T?)property.GetValue(owner)
+        : property.GetMethod!.CreateDelegate<Func<TOwner, T?>>();
 
-    public PropertyMember(string name, PropertyInfo property, PropsConverter<T> converter, bool nullable, bool stored)
-        : base(name, converter, nullable)
-    {
-        _converter = converter;
-        _getter = typeof(TOwner).IsValueType
-            ? owner => (T?)property.GetValue(owner)
-            : property.GetMethod!.CreateDelegate<Func<TOwner, T?>>();
-        StoredName = stored ? property.Name : null;
-        _editStep = stored && typeof(BlockData).IsAssignableFrom(typeof(T)) ? $"{property.Name}." : null;
-    }
+    private readonly string? _editStep = stored && typeof(BlockData).IsAssignableFrom(typeof(T)) ? $"{property.Name}." : null;
 
-    public override string? StoredName { get; }
+    public override string? StoredName { get; } = stored ? property.Name : null;
 
     protected override void WriteValue(PropsWriter writer, object owner, PropsScope scope)
     {
@@ -83,7 +76,7 @@ internal sealed class PropertyMember<TOwner, T> : PropsMember
         if (_editStep is not null)
             scope.EditStep = _editStep;
 
-        _converter.WriteOrNull(writer, value, scope);
+        converter.WriteOrNull(writer, value, scope);
         scope.EditStep = null;
     }
 
@@ -93,8 +86,10 @@ internal sealed class PropertyMember<TOwner, T> : PropsMember
         {
             switch (stored.Value)
             {
-                case T value: return value;
-                case null: return default;
+                case T value:
+                    return value;
+                case null:
+                    return default;
             }
         }
 

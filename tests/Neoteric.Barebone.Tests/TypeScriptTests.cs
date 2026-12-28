@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Neoteric.Barebone.Contracts;
 using Neoteric.Barebone.TypeScript;
@@ -112,7 +111,7 @@ public class TypeScriptTests
     {
         var typeScript = Generator.Generate();
         var start = typeScript.IndexOf("interface ArticlePage {", StringComparison.Ordinal);
-        var declared = typeScript[start..typeScript.IndexOf('}', start)].Split('\n')
+        var declared = typeScript[start..].Split('}')[0].Split('\n')
             .Where(line => line.Contains(": ", StringComparison.Ordinal) && !line.Contains("?:", StringComparison.Ordinal))
             .Select(line => line.Trim().Split(':')[0]);
 

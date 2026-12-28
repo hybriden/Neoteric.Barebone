@@ -2,7 +2,6 @@ using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Neoteric.Barebone;
 using Neoteric.Barebone.Contracts;
 using Neoteric.Barebone.Conversion;
 using Neoteric.Barebone.TypeScript;

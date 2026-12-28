@@ -1,7 +1,5 @@
-using System.Security.Principal;
 using EPiServer;
 using EPiServer.Core;
-using EPiServer.Framework.Web;
 using EPiServer.Security;
 using EPiServer.Web;
 using Neoteric.Barebone.Conversion;

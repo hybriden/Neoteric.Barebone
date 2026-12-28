@@ -5,21 +5,18 @@ using System.Text.Json.Serialization;
 namespace Neoteric.Barebone.Json;
 
 /// <summary>
-/// A component's props, already serialized.
+/// A component's props, already serialized. A test might need to make them itself, and then vouches for their validity.
 /// </summary>
+/// <param name="utf8Json">The props as UTF-8 JSON.</param>
 /// <remarks>
 /// <see cref="JsonSerializer"/> copies it through verbatim, so it can be handed to any API that expects a props object
 /// and serializes it with System.Text.Json.
 /// </remarks>
 [JsonConverter(typeof(Passthrough))]
-public sealed class Props
+public sealed class Props(ReadOnlyMemory<byte> utf8Json)
 {
-    /// <summary>Wraps props that are already serialized, as a test might need to. The caller vouches for their validity.</summary>
-    /// <param name="utf8Json">The props as UTF-8 JSON.</param>
-    public Props(ReadOnlyMemory<byte> utf8Json) => Utf8Json = utf8Json;
-
     /// <summary>The props as UTF-8 JSON.</summary>
-    public ReadOnlyMemory<byte> Utf8Json { get; }
+    public ReadOnlyMemory<byte> Utf8Json { get; } = utf8Json;
 
     /// <summary>Decodes the props to a JSON string.</summary>
     /// <returns>The JSON.</returns>

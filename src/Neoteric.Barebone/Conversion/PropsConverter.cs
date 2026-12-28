@@ -81,9 +81,16 @@ public abstract class PropsMapper<T, TModel> : PropsConverter<T>
     public abstract TModel? Map(T value, PropsScope scope);
 
     /// <inheritdoc/>
-    public sealed override void Write(PropsWriter writer, T value, PropsScope scope) =>
+    public sealed override void Write(PropsWriter writer, T value, PropsScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
         scope.Write(writer, Map(value, scope));
+    }
 
     /// <inheritdoc/>
-    public sealed override string TypeScript(TypeScriptTypes types) => types.Of<TModel>();
+    public sealed override string TypeScript(TypeScriptTypes types)
+    {
+        ArgumentNullException.ThrowIfNull(types);
+        return types.Of<TModel>();
+    }
 }

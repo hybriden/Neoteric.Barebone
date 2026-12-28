@@ -1,5 +1,4 @@
 using System.Net;
-using System.Security.Principal;
 using System.Text.Json;
 using EPiServer.Core;
 using EPiServer.Core.Html.StringParsing;
@@ -7,6 +6,9 @@ using EPiServer.Personalization;
 using EPiServer.Security;
 using EPiServer.Web;
 using NSubstitute;
+#if CMS13
+using System.Security.Principal;
+#endif
 
 namespace Neoteric.Barebone.Tests;
 
@@ -112,8 +114,11 @@ public class RichTextTests
             part.Fragments.Add(fragment);
 
         if (!isForVisitor)
+        {
             _site.FragmentFilter.When(filter => filter.FilterAsync(Arg.Any<IList<IStringFragment>>(), Arg.Any<IPrincipal>()))
                 .Do(call => call.Arg<IList<IStringFragment>>().Remove(part));
+        }
+
         return part;
     }
 
@@ -133,7 +138,7 @@ public class RichTextTests
         _site.FragmentFilter.FilterAsync(default!, default!)
             .ReturnsForAnyArgs(call => actual.FilterAsync(call.Arg<IList<IStringFragment>>(), new GenericPrincipal(new GenericIdentity(""), null)));
 
-        return new ContentFragment(loader, Substitute.For<IPersonalizedFragmentMarkupGenerator>(), new DisplayOptions(),
+        return new ContentFragment(loader, Substitute.For<IPersonalizedFragmentMarkupGenerator>(), [],
             _site.Mode, new Dictionary<string, object>())
         {
             ContentLink = content.ContentLink
@@ -164,7 +169,7 @@ public class RichTextTests
         var access = Substitute.For<IContentAccessEvaluator>();
         access.HasAccess(default!, default!, default).ReturnsForAnyArgs(mayRead);
 
-        return new ContentFragment(loader, null, new DisplayOptions(), published,
+        return new ContentFragment(loader, null, [], published,
             Substitute.For<IContextModeResolver>(), access, new Dictionary<string, object>())
         {
             ContentLink = content.ContentLink

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json.Serialization;
 using EPiServer.Core;
 using EPiServer.DataAnnotations;
@@ -122,7 +121,7 @@ public class ArticleStats(RequestState request) : PropsExtension<ArticlePage, St
 {
     public override string Name => "stats";
 
-    public override Stats? GetValue(ArticlePage content, PropsScope scope) => 
+    public override Stats? GetValue(ArticlePage content, PropsScope scope) =>
         new((content.Heading?.Length ?? 0) + request.Extra, content.Related);
 }
 

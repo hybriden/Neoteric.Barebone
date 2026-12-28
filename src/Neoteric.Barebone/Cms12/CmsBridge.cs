@@ -4,7 +4,7 @@ using EPiServer.DataAbstraction;
 using EPiServer.Security;
 using EPiServer.Web;
 
-#pragma warning disable CA1822 // Not every member needs a service in every version.
+#pragma warning disable CA1822, IDE0060 // Not every member needs a service, or all it is given, in every version.
 
 namespace Neoteric.Barebone.Conversion;
 

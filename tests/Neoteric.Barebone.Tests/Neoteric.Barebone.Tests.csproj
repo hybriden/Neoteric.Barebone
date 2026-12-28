@@ -4,8 +4,10 @@
     <TargetFramework />
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsPackable>false</IsPackable>
+    <!-- Unused usings are only found along with the documentation. Tests need not have any, though. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- NU1608: NSubstitute needs a newer Castle.Core than CMS 12 asks for. Only the tests are affected. -->
-    <NoWarn>$(NoWarn);CA1304;CA1707;CA1822;CA1861;CA2012;NU1608</NoWarn>
+    <NoWarn>$(NoWarn);CS1591;CA1304;CA1707;CA1822;CA1861;CA2012;NU1608</NoWarn>
     <!-- CS0618: PageReference is on its way out in CMS 13, but the only choice in CMS 12. -->
     <NoWarn Condition="'$(CmsVersion)' == '13'">$(NoWarn);CS0618</NoWarn>
   </PropertyGroup>
