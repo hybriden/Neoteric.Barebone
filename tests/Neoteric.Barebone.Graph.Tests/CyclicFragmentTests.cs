@@ -85,6 +85,21 @@ public sealed class CyclicFragmentTests
         Assert.True(Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(5));
     }
 
+    /// <summary>Fragments in a circle, each deep in the one before. Too deep a query ends the process, so this has to be refused.</summary>
+    [Theory]
+    [InlineData(20, 190, true)]
+    [InlineData(20, 190, false)]
+    [InlineData(900, 0, true)]
+    [InlineData(900, 0, false)]
+    public void Those_made_to_exhaust_the_stack_are_refused(int count, int depth, bool backwards)
+    {
+        var fragments = Enumerable.Range(0, count).Select(i => i == count - 1
+            ? $" fragment F{i} on ArticlePage {{ Blocks {{ ...F0 }} }}"
+            : $" fragment F{i} on ArticlePage {{ {string.Concat(Enumerable.Repeat("... { ", depth))} ...F{i + 1} {new string('}', depth)} }}");
+        var query = $"{{ ArticlePage {{ items {{ ...F0 }} }} }}{string.Concat(backwards ? fragments.Reverse() : fragments)}";
+        Assert.Contains("nested deeper", Assert.Throws<GraphQueryException>(() => new Site().Ask(query)).Errors[0].Message, StringComparison.Ordinal);
+    }
+
     private static JsonElement First(JsonElement answer) =>
         answer.GetProperty("data").GetProperty("ArticlePage").GetProperty("items").EnumerateArray().First(item => item.GetProperty("Heading").GetString() == "P0");
 }

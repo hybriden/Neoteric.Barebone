@@ -7,7 +7,7 @@ interface Props {
     params: Promise<{ path?: string[] }>;
 }
 
-/** How many seconds a page is kept before it is made again, and so how old it can be. */
+/** How many seconds a page is kept. The first visitor after that still gets the old one, while a new one is made. */
 export const revalidate = 60;
 
 /** Pages are made the first time somebody visits them. */

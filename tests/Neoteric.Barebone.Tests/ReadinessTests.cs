@@ -130,6 +130,15 @@ public class ReadinessTests
     }
 
     [Fact]
+    public void One_published_language_is_enough_to_be_restricted()
+    {
+        _drafts.Add(Page(10, "Members"));
+        _restricted.UnionWith([_content[0], Page(10, "Members")]);
+
+        Assert.Single(Run().Restricted.Places);
+    }
+
+    [Fact]
     public void Lists_the_props_that_only_code_makes()
     {
         var code = Run().Code.Places;

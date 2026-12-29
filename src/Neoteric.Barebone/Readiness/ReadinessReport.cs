@@ -29,13 +29,13 @@ internal sealed class ReadinessReport
 
     public Finding Code { get; } = new(
         "Props that only C# makes",
-        "Extensions, converters, models, teasers and the page context. Each becomes a function in the front end, or a field you add to Graph.");
+        "Extensions, converters, models, teasers and the page context. Each becomes a function in the front end.");
 
     public Finding Controllers { get; } = new(
         "Controllers and view components of your own",
         "These render content, and what they do has to be done in a component.");
 
-    public Finding Failed { get; } = new("Content that could not be read", "Look at these before you upgrade or move.");
+    public Finding Failed { get; } = new("Content and content types that could not be read", "Look at these before you upgrade or move.");
 
     private IEnumerable<Finding> All => [Audiences, Forms, Restricted, BlocksInText, Code, Controllers, Failed];
 

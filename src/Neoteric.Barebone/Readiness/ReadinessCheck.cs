@@ -66,7 +66,7 @@ internal sealed partial class ReadinessCheck(
             place = PlaceOf(content);
 
             // Nobody without an account can read a draft either, whatever its access rights are.
-            if (content is PageData or IContentMedia && publishedState.IsPublished(content, PublishedStateCondition.None) && !access.HasAccess(content, Anonymous, AccessLevel.Read))
+            if (content is PageData or IContentMedia && versions.Any(version => publishedState.IsPublished(version, PublishedStateCondition.None)) && !access.HasAccess(content, Anonymous, AccessLevel.Read))
                 _restricted.Add(link.ID, (content.ParentLink?.ID ?? 0, place));
 
             if (IsForm(content.GetOriginalType()))
@@ -151,8 +151,20 @@ internal sealed partial class ReadinessCheck(
 
     private void CheckCode()
     {
-        foreach (var gap in new GraphMap(contracts, contracts.WithoutConverters(builtIn, scan), scan).Gaps())
-            _report.Code.Add($"`{gap.Component}`: {(gap.Members is { } members ? string.Join(", ", members.Select(member => $"`{member}`")) : $"all of `{gap.Model!.Name}`")}");
+        var map = new GraphMap(contracts, contracts.WithoutConverters(builtIn, scan), scan);
+        foreach (var type in scan.ContentTypes)
+        {
+            try
+            {
+                foreach (var gap in map.Gaps(type))
+                    _report.Code.Add($"`{gap.Component}`: {(gap.Members is { } members ? string.Join(", ", members.Select(member => $"`{member}`")) : $"all of `{gap.Model!.Name}`")}");
+            }
+            catch (Exception exception)
+            {
+                // Barebone has something against the type, which does not make the rest less useful.
+                _report.Failed.Add($"`{type.Name}`: {exception.GetBaseException().Message.ReplaceLineEndings(" ")}");
+            }
+        }
 
         if (scan.ContextType is { } context)
             _report.Code.Add($"Every page: `{context.Name}`");

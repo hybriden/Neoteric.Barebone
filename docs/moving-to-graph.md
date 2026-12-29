@@ -36,8 +36,11 @@ production database:
 dotnet run -- --Barebone:Readiness=readiness.md
 ```
 
-Barebone starts the site, reads all the content, writes `readiness.md` and stops the site. The check only reads, but a CMS site updates its
-content types whenever it starts, which is why you use a copy. The report says where you have:
+Barebone starts the site, reads all the content, writes `readiness.md` and stops the site. The check only reads, but the site does start. It
+updates the content types in the database, which is why you use a copy, and it can run scheduled jobs. If you have jobs that send something
+out, turn them off first with `services.Configure<SchedulerOptions>(options => options.Enabled = false)`.
+
+The report says where you have:
 
 | | Why it matters |
 |---|---|
@@ -48,7 +51,8 @@ content types whenever it starts, which is why you use a copy. The report says w
 | Props that only C# makes | You write them again as functions in the front end |
 | Your own controllers and view components | What they do has to be done in a component |
 
-If your site ignores the argument, set the environment variable `Barebone__Readiness` to the file name instead.
+If your site ignores the argument, set the environment variable `Barebone__Readiness` to the file name instead. Barebone ignores both when the
+environment is `Production`, so that a forgotten setting can't stop a live site.
 
 A long report is a good reason to stop at stage 4, where all of this still works. Run it again before stage 5, as the list of props grows
 while you replace views in stage 2.
@@ -114,15 +118,17 @@ You get a Next.js application that finds pages in Graph by their address, and sh
 
 1. **Let the CMS build write the types** for the front end too, with `<BareboneGraph>` in its project file.
 2. **Copy your components** to `src/content`. They get the same props as before.
-3. **Fill in what is missing** in `src/cms.ts`. TypeScript lists the props that only your C# code could make. Write a function for each, or
-   add a field to Graph with the conventions of `AddContentGraph`.
+3. **Fill in what is missing** in `src/cms.ts`. TypeScript lists the props that only your C# code could make. Write a function for each.
 
 What you had in `PageContext`, such as the menu, is one of these functions. It gets the address and language of the page, and can ask
 Graph for the rest.
 
 ### Move one address at a time
 
-Send all visitors to the front end. It shows the addresses you have listed in `src/proxy.ts`, and passes everything else on to the CMS site:
+First give the CMS site a host name of its own, such as `cms.mysite.com`, and make that the primary one in the CMS. The front end gets images
+and files from there. If the CMS has several sites, set `SITE_URL` in the front end as well.
+
+Then send all visitors to the front end. It shows the addresses you have listed in `src/proxy.ts`, and passes everything else on to the CMS site:
 
 ```ts
 const moved = [/^\/en\/articles\//];
@@ -156,8 +162,8 @@ We ran a site with Alloy's content through both, and compared the props. These d
 - Blocks in rich text are missing.
 - A page in a content area can have a `contentUrl` where it was `null` before.
 
-Pages are kept for a minute in the front end, so a change can take that long to reach visitors. You set the time in
-`src/app/[[...path]]/page.tsx`.
+The front end keeps each page for a minute. The first visitor after that still gets the old page, while a new one is made for the next. So
+on a page few people visit, a change shows up at the second visit. You set the time in `src/app/[[...path]]/page.tsx`.
 
 ### Finish
 

@@ -152,7 +152,7 @@ Optimizely is putting more work into headless, but says it has
 [no plans to drop MVC or Razor](https://docs.optimizely.com/cms-13/docs/faqs-for-cms-13), and those are what Barebone builds on. If
 you move to a separate front end later, you bring your components along.
 [The migration guide](https://github.com/neoteric-labs/Neoteric.Barebone/blob/main/docs/moving-to-graph.md) goes through it step by step,
-from CMS 12 and Razor. To find out what will be hard on your site, run `dotnet run -- --Barebone:Readiness=readiness.md`.
+from CMS 12 and Razor. It starts with a check that lists what will be hard on your site.
 
 ## Performance
 

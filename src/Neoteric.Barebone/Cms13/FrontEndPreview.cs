@@ -53,5 +53,6 @@ internal sealed class FrontEndPreviewResolver(IApplicationPreviewResolver inner,
     public Task<IReadOnlyDictionary<UrlFormatKey, string>> GetPreviewableTypesAsync(CancellationToken cancellationToken = default) =>
         inner.GetPreviewableTypesAsync(cancellationToken);
 
-    private bool IsFrontEnd(ApplicationPreview preview) => string.Equals(preview.ApplicationName, application, StringComparison.OrdinalIgnoreCase);
+    /// <summary>One without a URL has been turned off in the CMS.</summary>
+    private bool IsFrontEnd(ApplicationPreview preview) => !string.IsNullOrEmpty(preview.Url) && string.Equals(preview.ApplicationName, application, StringComparison.OrdinalIgnoreCase);
 }

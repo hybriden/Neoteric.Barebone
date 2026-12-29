@@ -44,6 +44,10 @@ public class FrontEndPreviewTests
         Assert.Equal("/site", await Shown(Article, Preview("site", ApplicationPreviewRelevance.MatchesApplication), Preview("other")));
 
     [Fact]
+    public async Task The_site_shows_it_when_the_preview_of_the_front_end_is_off() =>
+        Assert.Equal("/site", await Shown(Article, Preview("site", ApplicationPreviewRelevance.MatchesApplication), Preview("frontend") with { Url = "" }));
+
+    [Fact]
     public void Says_so_when_there_is_no_CMS_yet() =>
         Assert.Throws<InvalidOperationException>(() => new ServiceCollection().AddFrontEndPreview("frontend", _ => true));
 }

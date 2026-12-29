@@ -33,23 +33,23 @@ internal sealed class GraphMap(PropsContracts contracts, PropsContracts plain, A
     internal sealed record Gap(string Component, Type Type, IReadOnlyList<string>? Members, Type? Model);
 
     /// <summary>What a front end that gets its content from Graph has to make by itself.</summary>
-    public IEnumerable<Gap> Gaps()
+    public IEnumerable<Gap> Gaps() => scan.ContentTypes.SelectMany(Gaps);
+
+    /// <summary>The same for one content type.</summary>
+    public IEnumerable<Gap> Gaps(Type type)
     {
-        foreach (var type in scan.ContentTypes)
-        {
-            var contract = contracts.Get(type);
-            var missing = Missing(contract, contract.AllMembers);
-            if (missing.Count > 0)
-                yield return new(contract.Component, type, missing, null);
+        var contract = contracts.Get(type);
+        var missing = Missing(contract, contract.AllMembers);
+        if (missing.Count > 0)
+            yield return new(contract.Component, type, missing, null);
 
-            if (contract.Teaser is not { } teaser)
-                continue;
+        if (contract.Teaser is not { } teaser)
+            yield break;
 
-            if (teaser.Model is { } model)
-                yield return new(teaser.Component, type, null, model.Type);
-            else if (Missing(contract, teaser.AllMembers) is { Count: > 0 } missingInTeaser)
-                yield return new(teaser.Component, type, missingInTeaser, null);
-        }
+        if (teaser.Model is { } model)
+            yield return new(teaser.Component, type, null, model.Type);
+        else if (Missing(contract, teaser.AllMembers) is { Count: > 0 } missingInTeaser)
+            yield return new(teaser.Component, type, missingInTeaser, null);
     }
 
     public void Append(StringBuilder output, TypeScriptTypes types, bool omitNulls)
@@ -59,7 +59,7 @@ internal sealed class GraphMap(PropsContracts contracts, PropsContracts plain, A
 
         output.Append("\n/** What Graph has of the content types in `FromCode`, by the names of the props. */\nexport interface FromGraph {\n");
         foreach (var type in gaps.SelectMany(gap => gap).Select(gap => gap.Type).Distinct())
-            AppendContent(output, type, types);
+            AppendContent(output, type, types, omitNulls);
 
         output.Append("}\n\n/** What only the C# code knows, by the component that needs it: the content to go by, and the props to make from it. */\nexport interface FromCode {\n");
         foreach (var gap in gaps)
@@ -117,17 +117,20 @@ internal sealed class GraphMap(PropsContracts contracts, PropsContracts plain, A
     }
 
     /// <summary>What there is to go by: the properties by the names they have as props, and what the CMS knows about every item.</summary>
-    private void AppendContent(StringBuilder output, Type type, TypeScriptTypes types)
+    private void AppendContent(StringBuilder output, Type type, TypeScriptTypes types, bool omitNulls)
     {
         var contract = contracts.Get(type);
         output.Append(Invariant, $"    {Name(types.Declare(type))}: {{\n");
         foreach (var field in FieldsOf(contract))
-            output.Append(Invariant, $"        {Name(field.Name)}: {field.Converter.TypeScript(types)}{(field.Nullable ? " | null" : "")};\n");
+            AppendProp(field.Name, field.Converter, field.Nullable);
 
         foreach (var member in contract.AllMembers.Where(member => member.IsStandard))
-            output.Append(Invariant, $"        {Name(member.Name)}: {member.Converter.TypeScript(types)}{(member.Nullable ? " | null" : "")};\n");
+            AppendProp(member.Name, member.Converter, member.Nullable);
 
         output.Append("    };\n");
+
+        void AppendProp(string name, PropsConverter converter, bool nullable) =>
+            output.Append(Invariant, $"        {Name(name)}{(nullable && omitNulls ? "?" : "")}: {converter.TypeScript(types)}{(nullable && !omitNulls ? " | null" : "")};\n");
     }
 
     private static bool IsNullable(Type type, PropsConverter converter) =>

@@ -61,4 +61,10 @@ internal static partial class Log
 
     [LoggerMessage(19, LogLevel.Error, "Failed to check what it takes to move to Graph")]
     public static partial void ReadinessFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(20, LogLevel.Warning, "Barebone:Readiness is set, so the site only checks what it takes to move to Graph, and then stops")]
+    public static partial void ReadinessStarted(ILogger logger);
+
+    [LoggerMessage(21, LogLevel.Warning, "Barebone:Readiness is set, but ignored in the Production environment. Remove it, or set ASPNETCORE_ENVIRONMENT to Development to run the check")]
+    public static partial void ReadinessIgnored(ILogger logger);
 }

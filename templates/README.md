@@ -76,7 +76,7 @@ model or a teaser. Write it as a function there.
 
 **For previews,** go to *Settings > Applications* in the CMS and choose *Create Application*. Name it `Front end`, and leave the type as
 *Headless* and the start page as *New*. Under *Hostnames*, add `localhost:3000` as *Primary*, without HTTPS. The preview address is right
-as it is. An editor sees a page in the application it belongs to, so tell the CMS which content types the front end shows, after `AddCms`
+as it is. Leave the new start page unpublished, or it can turn up at the same address as your real one. An editor sees a page in the application it belongs to, so tell the CMS which content types the front end shows, after `AddCms`
 in `Startup.cs`:
 
 ```csharp
@@ -87,12 +87,15 @@ services.AddFrontEndPreview("frontend", type => type == typeof(ArticlePage));
 |---|---|
 | `src/content/`, `src/content.ts` | The components, and the types of their props |
 | `src/cms.ts` | Gets content from Graph, and does what the C# code did |
-| `src/app/[[...path]]/` | Shows every page, at the address it has in the CMS. Pages are kept for a minute |
+| `src/app/[[...path]]/` | Shows every page, at the address it has in the CMS. A page is made again when it is more than a minute old |
 | `src/app/preview/` | Shows an editor what they are working on |
 | `src/proxy.ts` | Which addresses the front end has taken over. The CMS site shows the rest, so you can move one part at a time |
 
 `npm run build` and `npm start` are for production. Set `GRAPH_KEY` and `CMS_URL` where you build and where you run it. Set `GRAPH_URL`
-only if Graph is not Optimizely's own service.
+only if Graph is not Optimizely's own service, and `SITE_URL` if the CMS has several sites.
+
+Next.js cuts off uploads larger than 10 MB on their way to the CMS site. If you have larger ones, raise
+[`experimental.proxyClientMaxBodySize`](https://nextjs.org/docs/app/api-reference/config/next-config-js/proxyClientMaxBodySize).
 
 [The migration guide](https://github.com/neoteric-labs/Neoteric.Barebone/blob/main/docs/moving-to-graph.md) has the whole way here from
 CMS 12 and Razor.

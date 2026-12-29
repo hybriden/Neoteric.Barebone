@@ -4,12 +4,13 @@ import { contentTypesOf, createAdapter } from "neoteric-barebone-react/graph";
 import { cache } from "react";
 import { contentMap, type FromCode } from "./content";
 
-const { GRAPH_KEY, GRAPH_URL } = process.env;
+const { GRAPH_KEY, GRAPH_URL, SITE_URL } = process.env;
 
 config({
     apiKey: GRAPH_KEY ?? "",
     graphUrl: GRAPH_URL,
     platform: "paas",
+    query: { host: SITE_URL },
     fragment: { richTextFormat: "html" },
 });
 initContentTypeRegistry(contentTypesOf(contentMap));

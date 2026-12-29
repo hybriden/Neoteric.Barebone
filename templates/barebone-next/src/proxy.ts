@@ -7,9 +7,13 @@ import { type NextRequest, NextResponse } from "next/server";
 const moved = [/^\//];
 
 export function proxy({ nextUrl }: NextRequest) {
-    return moved.some((address) => address.test(nextUrl.pathname))
-        ? NextResponse.next()
-        : NextResponse.rewrite(new URL(nextUrl.pathname + nextUrl.search, process.env.CMS_URL));
+    if (moved.some((address) => address.test(nextUrl.pathname))) {
+        return NextResponse.next();
+    }
+    const inCms = new URL(process.env.CMS_URL ?? "");
+    inCms.pathname = nextUrl.pathname;
+    inCms.search = nextUrl.search;
+    return NextResponse.rewrite(inCms);
 }
 
 export const config = { matcher: "/((?!_next/|preview/).*)" };

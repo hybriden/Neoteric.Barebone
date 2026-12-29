@@ -67,15 +67,18 @@ internal sealed class Validator
             throw new GraphQueryException($"The query is too complex. It has more than {MaxOperations} operations or {MaxFragments} fragments.", GraphError.Validation);
         }
         var heights = new Dictionary<string, int>(StringComparer.Ordinal);
+        var flatHeights = new Dictionary<string, int>(StringComparer.Ordinal);
         var groups = Groups();
         int? around = null;
         foreach (var name in _document.Fragments.Keys)
         {
             OfFragment(name, 0);
+            FlatFragment(name, 0);
         }
         foreach (var operation in _document.Operations)
         {
             Of(operation.Selections, 0);
+            Flat(operation.Selections, 0);
         }
 
         int Of(SelectionSet set, int level)
@@ -84,6 +87,10 @@ internal sealed class Validator
             var height = 0;
             foreach (var selection in set.Items)
             {
+                if (selection is FieldSelection { Selections: { } below })
+                {
+                    Flat(below, 0);
+                }
                 height = Math.Max(height, 1 + selection switch
                 {
                     FieldSelection { Selections: { } inner } => Of(inner, level + 1),
@@ -108,6 +115,38 @@ internal sealed class Validator
                 around = groups[name];
                 heights[name] = height = Of(fragment.Selections, level);
                 around = before;
+            }
+            Check(level + height);
+            return height;
+        }
+
+        // What is written inside each other without a field in between is all about the same object, however the fragments use each other.
+        int Flat(SelectionSet set, int level)
+        {
+            Check(level);
+            var height = 0;
+            foreach (var selection in set.Items)
+            {
+                height = Math.Max(height, selection switch
+                {
+                    InlineFragment inline => 1 + Flat(inline.Selections, level + 1),
+                    FragmentSpread spread => 1 + FlatFragment(spread.Name, level + 1),
+                    _ => 0,
+                });
+            }
+            return height;
+        }
+
+        int FlatFragment(string name, int level)
+        {
+            if (!flatHeights.TryGetValue(name, out var height))
+            {
+                if (!_document.Fragments.TryGetValue(name, out var fragment))
+                {
+                    return 0;
+                }
+                flatHeights[name] = 0; // One that is in itself without a field in between is refused later on.
+                flatHeights[name] = height = Flat(fragment.Selections, level);
             }
             Check(level + height);
             return height;

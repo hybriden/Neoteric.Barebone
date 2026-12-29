@@ -93,6 +93,7 @@ public partial class GraphMapTests
         });
         Assert.Contains("theme: [\"Theme\", \"int!\"]", Of("export const contentMap", "ArticlePage", typeScript), StringComparison.Ordinal);
         Assert.Contains("omitNulls: true", typeScript, StringComparison.Ordinal);
+        Assert.Contains("heading?: string; sortOrder: number;", Of("export interface FromGraph", "ArticlePage", typeScript), StringComparison.Ordinal);
     }
 
     [GeneratedRegex(@"\s+")]

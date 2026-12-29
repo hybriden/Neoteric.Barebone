@@ -51,11 +51,15 @@ try {
         throw 'templates/barebone-next/src/content.ts is not what the barebone template makes. Copy it from there.'
     }
 
+    $react = Join-Path (Split-Path $PSScriptRoot) 'src/Neoteric.Barebone.React'
     Push-Location $front
     try {
         # The npm package comes from here as well. The build only needs a key, not one that works.
-        npm pack "$PSScriptRoot/../src/Neoteric.Barebone.React" --pack-destination $folder --silent | Out-Null
-        npm install (Get-Item "$folder/neoteric-barebone-react-*.tgz").FullName --no-audit --no-fund --loglevel error
+        # npm on Windows evaluates its arguments again, so they can only be plain variables.
+        npm pack $react --pack-destination $folder --silent | Out-Null
+        if ($LASTEXITCODE) { throw 'neoteric-barebone-react cannot be packed.' }
+        $tarball = (Get-Item "$folder/neoteric-barebone-react-*.tgz").FullName
+        npm install $tarball --no-audit --no-fund --loglevel error
         if ($LASTEXITCODE) { throw 'The packages of barebone-next cannot be installed.' }
         $env:GRAPH_KEY = 'check'
         $env:CMS_URL = 'https://localhost:5000'

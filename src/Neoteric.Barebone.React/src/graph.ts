@@ -174,6 +174,19 @@ class Conversion {
         }
     }
 
+    /** A block that fails leaves its property empty, or a list without it. */
+    async #tryProps(type: TypeMap, item: GraphItem, place: Place): Promise<Props | null> {
+        try {
+            return await this.#propsOf(type, item, place);
+        } catch (error) {
+            console.error(
+                `Barebone: ${type.component} could not be converted, so it is not shown.`,
+                error,
+            );
+            return null;
+        }
+    }
+
     async #itemOf(type: TypeMap, item: GraphItem, place: Place): Promise<ContentItemProps> {
         const { displayOption, url } = objectOf(item["_metadata"]);
         const isPage = type.teaser !== undefined;
@@ -192,7 +205,13 @@ class Conversion {
             ),
         );
         const standard = this.#omitNulls(await this.#standardProps(type, item, place));
-        const content: Props = { ...this.#omitNulls(Object.fromEntries(fields)), ...standard };
+        // A property of the type's own goes before a standard one by the same name, also when it is empty.
+        const content: Props = {
+            ...Object.fromEntries(
+                Object.entries(standard).filter(([prop]) => !(prop in type.fields)),
+            ),
+            ...this.#omitNulls(Object.fromEntries(fields)),
+        };
 
         const component = place.asTeaser ? (type.teaser ?? type.component) : type.component;
         const made = this.#omitNulls(objectOf(await this.#run(component, content, item)));
@@ -330,7 +349,7 @@ class Conversion {
                 return this.#tryItem(value, { inside: place.inside });
             case "block": {
                 const block = this.#map.types[textOf(detail) ?? ""];
-                return block ? this.#propsOf(block, objectOf(value), place) : null;
+                return block ? this.#tryProps(block, objectOf(value), place) : null;
             }
             default:
                 return value;

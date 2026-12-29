@@ -18,6 +18,7 @@ internal sealed class BareboneStartup(
     BareboneOptions options,
     AssemblyScan scan,
     IServiceProvider services,
+    IHostEnvironment environment,
     ILogger<BareboneStartup> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -48,12 +49,19 @@ internal sealed class BareboneStartup(
         }
 
         if (services.GetService<IConfiguration>()?["Barebone:Readiness"] is { Length: > 0 } reportPath)
-            await WriteReadinessAsync(reportPath, stoppingToken).ConfigureAwait(false);
+        {
+            // The site stops afterwards, so a setting left behind must not take down one with visitors.
+            if (environment.IsProduction())
+                Log.ReadinessIgnored(logger);
+            else
+                await WriteReadinessAsync(reportPath, stoppingToken).ConfigureAwait(false);
+        }
     }
 
     /// <summary>For <c>dotnet run -- --Barebone:Readiness=readiness.md</c>. The site has nothing more to do after that.</summary>
     private async Task WriteReadinessAsync(string path, CancellationToken stoppingToken)
     {
+        Log.ReadinessStarted(logger);
         try
         {
             using var scope = services.CreateScope();

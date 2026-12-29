@@ -362,6 +362,52 @@ test("the SDK gets the content types from the map", () => {
     assert.deepEqual(types.get("ArticlePage")?.properties["Theme"], { type: "integer" });
 });
 
+test("a block that fails is left out, and the rest is still there", async (t) => {
+    const error = t.mock.method(console, "error", () => undefined);
+    const adapter = createAdapter<{ HeroBlock: { content: { title: string }; props: object } }>(
+        map,
+        {
+            HeroBlock: ({ title }) => {
+                if (title === "bad") {
+                    throw new Error("No");
+                }
+                return {};
+            },
+        },
+    );
+
+    const { props } = await adapter.toPage({
+        __typename: "ArticlePage",
+        Heading: "Hi",
+        Hero: { Title: "bad" },
+        Heroes: [{ Title: "good" }, { Title: "bad" }],
+    });
+
+    const { heading, hero, heroes }: Record<string, unknown> = { ...props };
+    assert.equal(heading, "Hi");
+    assert.equal(hero, null);
+    assert.deepEqual(heroes, [{ title: "good", area: [] }]);
+    assert.equal(error.mock.callCount(), 2);
+});
+
+test("a property of the type's own goes before a standard one by the same name", async () => {
+    const own = {
+        omitNulls: true,
+        types: {
+            Pdf: {
+                kind: "media",
+                component: "Pdf",
+                fields: { url: ["Url", "text"], locale: ["Locale", "text"] },
+            },
+        },
+    } as const satisfies ContentMap;
+
+    const [pdf] = await createAdapter<object>(own, {}).toItems([
+        { __typename: "Pdf", Url: "mine", _metadata: { locale: "en", url: { default: "/x.pdf" } } },
+    ]);
+    assert.deepEqual(pdf?.content, { url: "mine" });
+});
+
 test("TypeScript says what the C# code did that is missing", () => {
     // @ts-expect-error There is no EventTeaser, ArticleTeaser or PageContext.
     createAdapter<FromCode>(map, { EventPage: () => ({ title: "" }) });
