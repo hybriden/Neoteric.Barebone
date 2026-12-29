@@ -11,8 +11,8 @@ site is live all the way, and you can stop after any of them.
 | [4. Use Graph for search](#4-use-graph-for-search-and-listings) | 13 | React, in the CMS site | The CMS, and Graph for search |
 | [5. Move the front end out](#5-move-the-front-end-out) | 13 | Next.js | Graph |
 
-The components are the same from stage 2 to stage 5. That is the reason for this order: you rewrite the views once, while the CMS, the
-addresses and the content stay as they are.
+You rewrite the views once, in stage 2, while the CMS, the addresses and the content stay as they are. You keep those components to the
+end.
 
 **Consider stopping at stage 4.** You then have React, Visual Builder and Graph search in one application. Go on to stage 5 if a separate
 team has to release the front end on its own, if several sites or apps share the content, or if you want what Next.js has. In return you
@@ -49,7 +49,7 @@ The report says where you have:
 | Pages and files with restricted access | The front end only gets what everyone can read |
 | Blocks in rich text | Graph has the text around them, but not the blocks |
 | Props that only C# makes | You write them again as functions in the front end |
-| Your own controllers and view components | What they do has to be done in a component |
+| Your own controllers and view components | You move what they do into a component |
 
 If your site ignores the argument, set the environment variable `Barebone__Readiness` to the file name instead. Barebone ignores both when the
 environment is `Production`, so that a forgotten setting can't stop a live site.
@@ -68,7 +68,7 @@ Follow [the set-up](../README.md#set-it-up) to the end. Then replace the views f
 3. **The blocks that page type uses,** and then the next page type.
 
 An old view model that does real work can become a [`PropsModel`](../README.md#use-your-own-view-model). Try without one first. Content that
-goes straight from a property to a component needs no code in stage 5, and everything you put in C# has to be written again there.
+goes straight from a property to a component needs no code in stage 5, but you write what you put in C# again there.
 
 Keep Search & Navigation for now. Send the results to a component
 [from the controller](../README.md#send-data-from-a-controller).
@@ -80,7 +80,7 @@ You are done when the views folder only has the layout and `Component.cshtml`.
 Follow [Optimizely's upgrade guide](https://docs.optimizely.com/cms-13/docs/upgrade-to-cms-13), and change the version of the Barebone
 packages from `12.*` to `13.*`. Your components stay as they are. Take care with these:
 
-- **Back up the database.** The first start changes it, and there is no way back.
+- **Back up the database.** The first start changes it, and only a backup can undo that.
 - **Add visitor groups.** Without `AddVisitorGroupsMvc()`, CMS 13 shows personalized text to everyone, and doesn't warn you. Add
   `AddVisitorGroupsUI()` as well, so that editors can work with them.
 - **Have the new search ready.** Search & Navigation stops working the moment you upgrade, so do stage 4 in the same release if you use it.

@@ -48,8 +48,8 @@ Parts of this template come from Alloy, under the Apache License 2.0. See `NOTIC
 
 ## A front end in Next.js
 
-For a CMS 13 site made with `barebone` or `barebone-alloy`, or any other site with Barebone, when the front end is to be hosted by
-itself. It gets the content from Optimizely Graph, and shows it with the components you already have.
+Use this when you want to host the front end of a CMS 13 site by itself. It gets the content from Optimizely Graph, and shows it with the
+components you already have. The CMS site can come from `barebone` or `barebone-alloy`, or be your own with Barebone in it.
 
 ```
 dotnet new barebone-next -n MySite.Web
@@ -75,9 +75,11 @@ Open http://localhost:3000. If TypeScript says that something is missing in `src
 model or a teaser. Write it as a function there.
 
 **For previews,** go to *Settings > Applications* in the CMS and choose *Create Application*. Name it `Front end`, and leave the type as
-*Headless* and the start page as *New*. Under *Hostnames*, add `localhost:3000` as *Primary*, without HTTPS. The preview address is right
-as it is. Leave the new start page unpublished, or it can turn up at the same address as your real one. An editor sees a page in the application it belongs to, so tell the CMS which content types the front end shows, after `AddCms`
-in `Startup.cs`:
+*Headless* and the start page as *New*. Under *Hostnames*, add `localhost:3000` as *Primary*, without HTTPS. Keep the preview address it
+suggests. Leave the new start page unpublished, or it can turn up at the same address as your real one.
+
+An editor sees a page in the application it belongs to. Tell the CMS which content types the front end shows, after `AddCms` in
+`Startup.cs`:
 
 ```csharp
 services.AddFrontEndPreview("frontend", type => type == typeof(ArticlePage));
@@ -86,8 +88,8 @@ services.AddFrontEndPreview("frontend", type => type == typeof(ArticlePage));
 | | |
 |---|---|
 | `src/content/`, `src/content.ts` | The components, and the types of their props |
-| `src/cms.ts` | Gets content from Graph, and does what the C# code did |
-| `src/app/[[...path]]/` | Shows every page, at the address it has in the CMS. A page is made again when it is more than a minute old |
+| `src/cms.ts` | Gets content from Graph, sends visitors on from shortcuts, and does what the C# code did |
+| `src/app/[[...path]]/` | Shows every page, at the address it has in the CMS. Next.js keeps a page for a minute before it makes a new one |
 | `src/app/preview/` | Shows an editor what they are working on |
 | `src/proxy.ts` | Which addresses the front end has taken over. The CMS site shows the rest, so you can move one part at a time |
 

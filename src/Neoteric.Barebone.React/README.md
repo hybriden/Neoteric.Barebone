@@ -203,6 +203,8 @@ const { componentName, props } = await adapter.toPage(found);
 are missing, and what they have to return. A function can be asynchronous. `adapter.toItems` does the same for a list, such as a search
 result, and gives you what `<ContentArea>` takes.
 
+`getContentByPath` can also find a shortcut to the page you asked for. `src/cms.ts` in the Next.js template shows how to tell them apart.
+
 Some values differ from what Barebone gives you in the CMS site. Dates are in UTC, addresses of files start with the host of the CMS,
 `contentLink` and `parentLink` are keys, and blocks in rich text are missing, as Graph doesn't have them.
 
