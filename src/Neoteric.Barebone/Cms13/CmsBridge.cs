@@ -44,6 +44,9 @@ internal sealed class CmsBridge(
     public bool MayRead(IContentData? block) =>
         block is not IContent content || access.HasAccess(content, principal.Principal, AccessLevel.Read);
 
+    /// <summary>Whether an editor has chosen who gets to see a block in a text.</summary>
+    public static bool IsForAudience(ContentFragment fragment) => fragment.RoleIdentities?.Any() == true;
+
     public string? DescriptionOf(Category category) => localization.GetCategoryDescription(category);
 
     public string ToAbsolute(string path) => VirtualPathUtilityEx.ToAbsoluteOrSame(path);

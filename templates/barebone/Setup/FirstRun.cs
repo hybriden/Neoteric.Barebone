@@ -49,7 +49,7 @@ public class FirstRun : IInitializableModule
         var site = new InProcessWebsite("site", CreateStartPage(services.GetRequiredService<IContentRepository>()))
         {
             DisplayName = "Company.Site",
-            Hosts = { new ApplicationHost("localhost:5000") }
+            Hosts = { new ApplicationHost("localhost:5000") { PreferredUrlScheme = UrlScheme.Https } }
         };
         applications.SaveAsync(site).GetAwaiter().GetResult();
         applications.MakeDefaultAsync(site, true).GetAwaiter().GetResult();

@@ -27,6 +27,9 @@ internal sealed class CmsBridge(IPrincipalAccessor principal, IVirtualPathResolv
         return fragments;
     }
 
+    /// <summary>Whether an editor has chosen who gets to see a block in a text.</summary>
+    public static bool IsForAudience(ContentFragment fragment) => (fragment.GetSecurityDescriptor() as IRoleSecurityDescriptor)?.RoleIdentities?.Any() == true;
+
     public string? DescriptionOf(Category category) => category.LocalizedDescription;
 
     public string ToAbsolute(string path) => virtualPaths.ToAbsoluteOrSame(path);

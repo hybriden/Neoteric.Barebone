@@ -6,7 +6,7 @@
     <CmsVersion Condition="$(MSBuildProjectName.StartsWith('Neoteric.Barebone.Graph'))">13</CmsVersion>
     <CmsPackageVersion Condition="'$(CmsPackageVersion)' == '' and '$(CmsVersion)' == '12'">[12.22.4,13)</CmsPackageVersion>
     <CmsPackageVersion Condition="'$(CmsPackageVersion)' == '' and '$(CmsVersion)' == '13'">[13.0.2,14)</CmsPackageVersion>
-    <VersionPrefix>$(CmsVersion).4.2</VersionPrefix>
+    <VersionPrefix>$(CmsVersion).5.0</VersionPrefix>
     <DefineConstants>$(DefineConstants);CMS$(CmsVersion)</DefineConstants>
     <!-- Kept apart, so that building for one version never picks up what was built for the other. -->
     <BaseIntermediateOutputPath>obj/cms$(CmsVersion)/</BaseIntermediateOutputPath>

@@ -1,13 +1,17 @@
+using System.Text;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Neoteric.Barebone.Contracts;
+using Neoteric.Barebone.Readiness;
 using Neoteric.Barebone.TypeScript;
 
 namespace Neoteric.Barebone;
 
 /// <summary>
 /// Builds every contract once the application is up, so that mistakes surface in the log rather than on a page, and the
-/// first visitor does not wait for it. Then writes the TypeScript definitions, if asked to.
+/// first visitor does not wait for it. Then writes the TypeScript definitions, or a readiness report, if asked to.
 /// </summary>
 internal sealed class BareboneStartup(
     IHostApplicationLifetime lifetime,
@@ -42,5 +46,27 @@ internal sealed class BareboneStartup(
         {
             Log.StartupFailed(logger, exception);
         }
+
+        if (services.GetService<IConfiguration>()?["Barebone:Readiness"] is { Length: > 0 } reportPath)
+            await WriteReadinessAsync(reportPath, stoppingToken).ConfigureAwait(false);
+    }
+
+    /// <summary>For <c>dotnet run -- --Barebone:Readiness=readiness.md</c>. The site has nothing more to do after that.</summary>
+    private async Task WriteReadinessAsync(string path, CancellationToken stoppingToken)
+    {
+        try
+        {
+            using var scope = services.CreateScope();
+            var report = ActivatorUtilities.CreateInstance<ReadinessCheck>(scope.ServiceProvider).Run(stoppingToken);
+            await File.WriteAllTextAsync(path, report.ToMarkdown(), new UTF8Encoding(false), stoppingToken).ConfigureAwait(false);
+            Log.ReadinessWritten(logger, Path.GetFullPath(path));
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            Log.ReadinessFailed(logger, exception);
+            Environment.ExitCode = 1;
+        }
+
+        lifetime.StopApplication();
     }
 }

@@ -206,7 +206,8 @@ internal sealed partial class GraphEvents(
             {
                 await index.ReadVersions(lifetime.ApplicationStopping).ConfigureAwait(false);
             }
-            catch (Exception problem)
+            // It cannot be finished once the site has begun to stop.
+            catch (Exception problem) when (!lifetime.ApplicationStopping.IsCancellationRequested)
             {
                 LogNotReady(problem);
             }

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
+import { initContentTypeRegistry } from "@optimizely/cms-sdk";
 import { type ContentMap, contentTypesOf, createAdapter } from "neoteric-barebone-react/graph";
 
 const map = {
@@ -336,6 +337,9 @@ test("an editor can edit the blocks that belong to the page, but not shared ones
 });
 
 test("the SDK gets the content types from the map", () => {
+    // Also has TypeScript check that they fit.
+    initContentTypeRegistry(contentTypesOf(map));
+
     const types = new Map(contentTypesOf(map).map((type) => [type.key, type]));
 
     assert.deepEqual(types.get("HeroBlock"), {
@@ -345,12 +349,15 @@ test("the SDK gets the content types from the map", () => {
         compositionBehaviors: ["sectionEnabled", "elementEnabled"],
         properties: {
             Title: { type: "string" },
-            Area: { type: "array", items: { type: "content" } },
+            Area: { type: "array", items: { type: "content", restrictedTypes: [] } },
         },
     });
     assert.deepEqual(types.get("ArticlePage")?.properties["Heroes"], {
         type: "array",
-        items: { type: "component", contentType: { key: "HeroBlock" } },
+        items: {
+            type: "component",
+            contentType: { key: "HeroBlock", displayName: "HeroBlock", baseType: "_component" },
+        },
     });
     assert.deepEqual(types.get("ArticlePage")?.properties["Theme"], { type: "integer" });
 });

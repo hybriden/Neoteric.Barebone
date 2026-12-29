@@ -55,4 +55,10 @@ internal static partial class Log
 
     [LoggerMessage(17, LogLevel.Warning, "{Types} are all shown by the component '{Component}', though their props differ. Rename all but one, or give them other components with BareboneOptions.ComponentName")]
     public static partial void ComponentShared(ILogger logger, string types, string component);
+
+    [LoggerMessage(18, LogLevel.Information, "Wrote what it takes to move to Graph to {Path}")]
+    public static partial void ReadinessWritten(ILogger logger, string path);
+
+    [LoggerMessage(19, LogLevel.Error, "Failed to check what it takes to move to Graph")]
+    public static partial void ReadinessFailed(ILogger logger, Exception exception);
 }

@@ -136,7 +136,9 @@ index to update, and personalization works. It [doesn't on a headless CMS 13 sit
 Graph is still a good fit for search, long listings and content from other systems, and you can
 [pass the results to a component](#send-data-from-a-controller).
 
-If a separate application renders your pages, use Graph and skip Barebone.
+If a separate application renders your pages, it gets them from Graph. Barebone can still write the types, and
+[neoteric-barebone-react](https://github.com/neoteric-labs/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.React/README.md#content-from-graph)
+turns the answers into the same props. `dotnet new barebone-next` gives you such a front end in Next.js.
 
 On CMS 13 you need Graph for Content Manager, external content, DAM assets, content variations and AI on site content. Search &
 Navigation is gone too, so search takes Graph or another provider. If you are on CMS 12 and don't need Graph now, Optimizely recommends
@@ -147,8 +149,10 @@ own, [Neoteric.Barebone.Graph](https://github.com/neoteric-labs/Neoteric.Barebon
 Barebone doesn't need it or install it.
 
 Optimizely is putting more work into headless, but says it has
-[no plans to drop MVC or Razor](https://docs.optimizely.com/cms-13/docs/faqs-for-cms-13), and those are what Barebone builds on. Your
-components only know about props, so you could move them to a separate front end later.
+[no plans to drop MVC or Razor](https://docs.optimizely.com/cms-13/docs/faqs-for-cms-13), and those are what Barebone builds on. If
+you move to a separate front end later, you bring your components along.
+[The migration guide](https://github.com/neoteric-labs/Neoteric.Barebone/blob/main/docs/moving-to-graph.md) goes through it step by step,
+from CMS 12 and Razor. To find out what will be hard on your site, run `dotnet run -- --Barebone:Readiness=readiness.md`.
 
 ## Performance
 
@@ -603,6 +607,9 @@ Pages have `contentLink`, `parentLink`, `startPublish`, `changed` and `locale` i
 If two shared blocks contain each other, Barebone stops where the first one repeats.
 
 You can put the props in a `<script>` element as they are. If you put them in an attribute, let Razor encode them.
+
+For a front end in another project, add `<BareboneGraph>` with the path of its `content.ts`. That file also says where each prop is in
+Graph, and which props only your C# code can make. You can have one of the two, or both.
 
 ### Options
 

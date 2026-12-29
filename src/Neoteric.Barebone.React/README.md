@@ -172,6 +172,40 @@ if (environment.IsDevelopment())
 
 Pass the path of your entry if it is not `/src/entry-server.ts`, and `false` after it if you would rather run `vite` yourself.
 
+## Content from Graph
+
+If your front end is a separate application, it gets the content from Optimizely Graph instead of from Barebone. `createAdapter` turns the
+answers into the props your components already have. `dotnet new barebone-next` sets this up for Next.js.
+
+Let the build of the CMS site write the types to the front end. This is in its project file:
+
+```xml
+<BareboneGraph>../MySite.Web/src/content.ts</BareboneGraph>
+```
+
+```ts
+import { config, getClient, initContentTypeRegistry } from "@optimizely/cms-sdk";
+import { contentTypesOf, createAdapter } from "neoteric-barebone-react/graph";
+import { contentMap, type FromCode } from "./content";
+
+config({ apiKey: process.env.GRAPH_KEY!, platform: "paas", fragment: { richTextFormat: "html" } });
+initContentTypeRegistry(contentTypesOf(contentMap)); // So you don't need `config pull`
+
+const adapter = createAdapter<FromCode>(contentMap, {
+    ArticleTeaser: ({ heading, mainIntro }) => ({ heading, intro: mainIntro }),
+});
+
+const [found] = await getClient().getContentByPath("/en/articles/first/");
+const { componentName, props } = await adapter.toPage(found);
+```
+
+`FromCode` has what only your C# code knew, such as extensions, models and teasers. Write a function for each. TypeScript says which ones
+are missing, and what they have to return. A function can be asynchronous. `adapter.toItems` does the same for a list, such as a search
+result, and gives you what `<ContentArea>` takes.
+
+Some values differ from what Barebone gives you in the CMS site. Dates are in UTC, addresses of files start with the host of the CMS,
+`contentLink` and `parentLink` are keys, and blocks in rich text are missing, as Graph doesn't have them.
+
 ## Testing a component
 
 `ContentArea`, `RichText` and `Composition` need to know your components. `start` and `createRender` see to that. In a test,

@@ -32,10 +32,39 @@ try {
             $config = $config.Replace('</packageSourceMapping>', '<packageSource key="local"><package pattern="Neoteric.Barebone" /><package pattern="Neoteric.Barebone.*" /></packageSource></packageSourceMapping>')
             Set-Content "$site/nuget.config" $config
 
+            if ($template -eq 'barebone' -and $cms -eq 13) {
+                # The front end below starts with the types of this site.
+                (Get-Content "$site/Check.Site.csproj" -Raw).Replace('<DefaultItemExcludes>', "<BareboneGraph>$folder/content.ts</BareboneGraph><DefaultItemExcludes>") | Set-Content "$site/Check.Site.csproj"
+            }
+
             Write-Host "Checking $template for CMS $cms"
             dotnet build $site -v q -nologo
             if ($LASTEXITCODE) { throw "$template for CMS $cms is not clean." }
         }
+    }
+
+    Write-Host 'Checking barebone-next'
+    $front = "$folder/barebone-next"
+    dotnet new barebone-next -n Check.Front -o $front --debug:custom-hive "$folder/hive" | Out-Null
+    if ($LASTEXITCODE) { throw 'barebone-next cannot be made.' }
+    if (Compare-Object (Get-Content "$folder/content.ts") (Get-Content "$front/src/content.ts")) {
+        throw 'templates/barebone-next/src/content.ts is not what the barebone template makes. Copy it from there.'
+    }
+
+    Push-Location $front
+    try {
+        # The npm package comes from here as well. The build only needs a key, not one that works.
+        npm pack "$PSScriptRoot/../src/Neoteric.Barebone.React" --pack-destination $folder --silent | Out-Null
+        npm install (Get-Item "$folder/neoteric-barebone-react-*.tgz").FullName --no-audit --no-fund --loglevel error
+        if ($LASTEXITCODE) { throw 'The packages of barebone-next cannot be installed.' }
+        $env:GRAPH_KEY = 'check'
+        $env:CMS_URL = 'https://localhost:5000'
+        npm run build --silent
+        if ($LASTEXITCODE) { throw 'barebone-next cannot be built.' }
+    }
+    finally {
+        Pop-Location
+        Remove-Item Env:GRAPH_KEY, Env:CMS_URL -ErrorAction SilentlyContinue
     }
 }
 finally {

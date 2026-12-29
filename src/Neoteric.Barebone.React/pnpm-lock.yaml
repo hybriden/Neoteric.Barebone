@@ -15,6 +15,9 @@ importers:
         specifier: ^6.1.15
         version: 6.1.15(@types/react@19.3.4)(react@19.3.1)
     devDependencies:
+      '@optimizely/cms-sdk':
+        specifier: ^3.1.0
+        version: 3.1.0(react@19.3.1)
       '@types/jsdom':
         specifier: '*'
         version: 30.0.0
@@ -79,6 +82,22 @@ packages:
       oxc-resolver:
         optional: true
       typescript:
+        optional: true
+
+  '@opentelemetry/api@1.10.0':
+    resolution: {integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==}
+    engines: {node: '>=8.0.0'}
+
+  '@optimizely/cms-sdk@3.1.0':
+    resolution: {integrity: sha512-RamcJjQbWmbb/Xa408av0vW6tNhj0a5IhRBrx9wh+Tt1w8ELBxXjZ5WMXcWKOBK0KMYjeUjccg+lE3yPrrLtMA==}
+    engines: {node: '>=22.23.4'}
+    peerDependencies:
+      next: '>=14.0.0'
+      react: '>=19.0.0'
+    peerDependenciesMeta:
+      next:
+        optional: true
+      react:
         optional: true
 
   '@oxc-project/types@0.164.0':
@@ -985,6 +1004,14 @@ snapshots:
   '@interlace/eslint-devkit@2.5.7(typescript@7.1.2)':
     optionalDependencies:
       typescript: 7.1.2
+
+  '@opentelemetry/api@1.10.0': {}
+
+  '@optimizely/cms-sdk@3.1.0(react@19.3.1)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+    optionalDependencies:
+      react: 19.3.1
 
   '@oxc-project/types@0.164.0': {}
 

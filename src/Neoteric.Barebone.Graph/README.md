@@ -112,6 +112,7 @@ Anyone with the single key can send a query, so the package refuses those that a
 | Length of one text to search for | 20,000 characters |
 | Length of a `like` pattern | 1,000 characters |
 | Nesting | 200 levels, with fragments written out |
+| Blocks inside blocks, with fragments that contain themselves | 10 levels |
 | Lists inside lists in the type of a variable | 5 levels |
 | Time | 15 seconds, when the caller has the single key |
 

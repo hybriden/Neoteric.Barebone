@@ -137,6 +137,8 @@ internal sealed class Site
         return new FixedContentArea(items);
     }
 
+    public static ContentArea AreaOf(params IEnumerable<ContentAreaItem> items) => new FixedContentArea([.. items]);
+
     public static IList<ContentAreaItem> ItemsIn(ContentArea area) =>
 #if CMS13
         area.Items!;
@@ -189,9 +191,8 @@ internal sealed class Site
 
     private sealed class FixedContentArea(List<ContentAreaItem> items) : ContentArea
     {
-#if CMS13
         public override IList<ContentAreaItem> Items => items;
-#else
+#if !CMS13
         public override IEnumerable<ContentAreaItem> FilteredItems => items;
 #endif
     }

@@ -2,9 +2,9 @@
   <PropertyGroup>
     <PackageType>Template</PackageType>
     <PackageId>Neoteric.Barebone.Templates</PackageId>
-    <Version>1.3.3</Version>
-    <Description>A new Optimizely CMS 12 or 13 site with React components, ready to run: dotnet new barebone. Or Alloy: dotnet new barebone-alloy</Description>
-    <PackageTags>Optimizely;OptimizelyCMS;React;dotnet-new;template</PackageTags>
+    <Version>1.4.0</Version>
+    <Description>A new Optimizely CMS 12 or 13 site with React components, ready to run: dotnet new barebone. Or Alloy: dotnet new barebone-alloy. Or a Next.js front end for it: dotnet new barebone-next</Description>
+    <PackageTags>Optimizely;OptimizelyCMS;React;NextJS;dotnet-new;template</PackageTags>
     <PackageLicenseExpression>MIT AND Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeBuildOutput>false</IncludeBuildOutput>
@@ -17,6 +17,10 @@
   <ItemGroup>
     <Content Include="barebone/**" Exclude="barebone/**/node_modules/**;barebone/**/bin/**;barebone/**/obj/**;barebone/**/dist/**" PackagePath="content/barebone" />
     <Content Include="alloy/**" Exclude="alloy/**/node_modules/**;alloy/**/bin/**;alloy/**/obj/**;alloy/**/dist/**;alloy/ClientApp/src/content.ts" PackagePath="content/alloy" />
+    <Content Include="barebone-next/**" Exclude="barebone-next/**/node_modules/**;barebone-next/**/.next/**" PackagePath="content/barebone-next" />
+    <!-- The front end has the same components as the site it is for. -->
+    <Content Include="barebone/ClientApp/src/content/*.tsx" PackagePath="content/barebone-next/src/content/" />
+    <Content Include="barebone/ClientApp/src/site.css" PackagePath="content/barebone-next/src/" />
     <!-- The sites start with the rules Barebone itself is held to. -->
     <Content Include="../.editorconfig;../.gitattributes" PackagePath="content/barebone/;content/alloy/" />
     <None Include="NOTICE.txt;LICENSE-Apache-2.0.txt" Pack="true" PackagePath="/" />

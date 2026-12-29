@@ -425,7 +425,7 @@ export function contentTypesOf(map: ContentMap): SdkContentType[] {
             displayName: key,
             baseType: baseTypes[type.kind],
             ...(type.kind === "block" && {
-                compositionBehaviors: ["sectionEnabled", "elementEnabled"],
+                compositionBehaviors: ["sectionEnabled" as const, "elementEnabled" as const],
             }),
             properties: Object.fromEntries(
                 Object.values(type.fields).map(([name, kind, detail]) => [
@@ -436,15 +436,37 @@ export function contentTypesOf(map: ContentMap): SdkContentType[] {
         }));
 }
 
+type SdkValue =
+    | {
+          type:
+              | "string"
+              | "integer"
+              | "float"
+              | "boolean"
+              | "dateTime"
+              | "richText"
+              | "url"
+              | "link";
+      }
+    | { type: "content"; restrictedTypes: string[] }
+    | { type: "contentReference"; restrictedTypes: string[] }
+    | { type: "component"; contentType: SdkBlock };
+
+interface SdkBlock {
+    key: string;
+    displayName: string;
+    baseType: "_component";
+}
+
 interface SdkContentType {
     key: string;
     displayName: string;
-    baseType: string;
-    compositionBehaviors?: string[];
-    properties: Record<string, object>;
+    baseType: (typeof baseTypes)[TypeMap["kind"]];
+    compositionBehaviors?: ("sectionEnabled" | "elementEnabled")[];
+    properties: Record<string, SdkValue | { type: "array"; items: SdkValue }>;
 }
 
-const baseTypes: Readonly<Record<TypeMap["kind"], string>> = {
+const baseTypes = {
     page: "_page",
     experience: "_experience",
     section: "_section",
@@ -453,40 +475,33 @@ const baseTypes: Readonly<Record<TypeMap["kind"], string>> = {
     video: "_video",
     media: "_media",
     other: "_component",
-};
+} as const satisfies Readonly<Record<TypeMap["kind"], string>>;
 
-const propertyTypes: Readonly<Record<string, string>> = {
-    text: "string",
-    int: "integer",
-    float: "float",
-    bool: "boolean",
-    date: "dateTime",
-    html: "richText",
-    url: "url",
-    link: "link",
-    item: "content",
-    enum: "integer",
-};
+const values = {
+    text: { type: "string" },
+    int: { type: "integer" },
+    float: { type: "float" },
+    bool: { type: "boolean" },
+    date: { type: "dateTime" },
+    html: { type: "richText" },
+    url: { type: "url" },
+    link: { type: "link" },
+    enum: { type: "integer" },
+    item: { type: "content", restrictedTypes: [] },
+    // The address is all it takes, not the file as well.
+    reference: { type: "contentReference", restrictedTypes: ["_image", "_video", "_media"] },
+} satisfies Readonly<Record<Exclude<Value, "block">, SdkValue>>;
 
-function propertyOf(kind: Kind, detail: Field[2]): object {
-    const type = kind.replace("!", "");
-    if (type === "area") {
-        return { type: "array", items: { type: "content" } };
-    }
-    if (type.endsWith("[]")) {
-        return { type: "array", items: elementOf(type.slice(0, -2), detail) };
-    }
-    return elementOf(type, detail);
+function propertyOf(kind: Kind, detail: Field[2]): SdkContentType["properties"][string] {
+    const isList = kind.includes("[]") || kind.startsWith("area");
+    const type = kind.replace(/[[\]!]/g, "").replace("area", "item");
+    const key = typeof detail === "string" ? detail : "";
+    const value: SdkValue = isValue(type)
+        ? values[type]
+        : { type: "component", contentType: { key, displayName: key, baseType: "_component" } };
+    return isList ? { type: "array", items: value } : value;
 }
 
-function elementOf(type: string, detail: Field[2]): object {
-    switch (type) {
-        case "block":
-            return { type: "component", contentType: { key: detail } };
-        case "reference":
-            // The address is all it takes, not the file as well.
-            return { type: "contentReference", restrictedTypes: ["_image", "_video", "_media"] };
-        default:
-            return { type: propertyTypes[type] };
-    }
+function isValue(type: string): type is keyof typeof values {
+    return type in values;
 }

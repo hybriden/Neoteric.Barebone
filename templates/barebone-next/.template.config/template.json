@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Hans Christian Thjømøe, Neoteric",
+  "classifications": ["Web", "CMS", "Optimizely", "React", "Next.js"],
+  "identity": "Neoteric.Barebone.Next",
+  "name": "Next.js front end for an Optimizely CMS site with Barebone",
+  "description": "A Next.js front end that gets its content from Optimizely Graph, and shows it with the components of a Barebone site on CMS 13.",
+  "shortName": "barebone-next",
+  "sourceName": "Company.Front",
+  "preferNameDirectory": true,
+  "tags": { "type": "project" },
+  "symbols": {
+    "clientName": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "npm",
+      "replaces": "company-front"
+    }
+  },
+  "forms": {
+    "npm": { "identifier": "chain", "steps": ["lowerCaseInvariant", "npmSafe"] },
+    "npmSafe": { "identifier": "replace", "pattern": "[^a-z0-9-]+", "replacement": "-" }
+  },
+  "sources": [{ "modifiers": [{ "rename": { "gitignore.txt": ".gitignore", "env.txt": ".env.development" } }] }]
+}
