@@ -142,6 +142,10 @@ On CMS 13 you need Graph for Content Manager, external content, DAM assets, cont
 Navigation is gone too, so search takes Graph or another provider. If you are on CMS 12 and don't need Graph now, Optimizely recommends
 that you [wait until you have upgraded](https://docs.optimizely.com/cms-13/docs/faqs-for-cms-13).
 
+On CMS 13 you can also let the site answer Graph queries itself, for example while you develop or in tests. That takes a package of its
+own, [Neoteric.Barebone.Graph](https://github.com/neoteric-labs/Neoteric.Barebone/blob/main/src/Neoteric.Barebone.Graph/README.md).
+Barebone doesn't need it or install it.
+
 Optimizely is putting more work into headless, but says it has
 [no plans to drop MVC or Razor](https://docs.optimizely.com/cms-13/docs/faqs-for-cms-13), and those are what Barebone builds on. Your
 components only know about props, so you could move them to a separate front end later.
@@ -620,7 +624,7 @@ You can put the props in a `<script>` element as they are. If you put them in an
 ## Building
 
 `build.ps1` runs the tests and builds the packages for both CMS versions, on .NET 10 and 11. To work on one version, pass
-`-p:CmsVersion=12` or `-p:CmsVersion=13` to `dotnet`. The default is 13. The code that differs is in the `Cms12` and `Cms13` folders.
+`-p:CmsVersion=12` or `-p:CmsVersion=13` to `dotnet`. The default is 13. The Graph package is only built for CMS 13. The code that differs is in the `Cms12` and `Cms13` folders.
 
 ## Licence
 

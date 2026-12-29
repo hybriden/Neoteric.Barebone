@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Graph</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#d9dce1, #363a42); --soft: light-dark(#f5f6f8, #1d2025); --back: light-dark(#fff, #15171b); --text: light-dark(#1c2026, #e4e6ea); --quiet: light-dark(#5f6773, #9aa1ad); --mark: light-dark(#0b5cad, #7db7f5); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; display: grid; grid-template: auto 1fr / 1fr 1fr 300px; background: var(--back); color: var(--text); font: 14px/1.5 system-ui, sans-serif; }
+  header { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 15px; margin: 0; }
+  #state { color: var(--quiet); font-variant-numeric: tabular-nums; }
+  button { font: inherit; padding: 4px 14px; border: 1px solid var(--mark); border-radius: 4px; background: var(--mark); color: var(--back); cursor: pointer; }
+  button.link { border: 0; padding: 0; background: none; color: var(--mark); text-align: left; }
+  :focus-visible { outline: 2px solid var(--mark); outline-offset: 1px; }
+  section { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--line); }
+  label { padding: 6px 16px; color: var(--quiet); background: var(--soft); border-bottom: 1px solid var(--line); font-size: 12px; }
+  textarea, pre { margin: 0; padding: 12px 16px; border: 0; font: 13px/1.6 ui-monospace, Consolas, monospace; tab-size: 2; background: none; color: inherit; }
+  textarea { resize: none; flex: 3; outline-offset: -2px; }
+  #variables { flex: 1; min-height: 80px; }
+  #variables, section label + textarea + label { border-top: 1px solid var(--line); }
+  pre { flex: 1; overflow: auto; }
+  aside { overflow: auto; padding: 12px 16px; font-size: 13px; }
+  aside input { width: 100%; font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--back); color: inherit; }
+  aside h2 { font-size: 14px; margin: 12px 0 4px; overflow-wrap: anywhere; }
+  aside ul { list-style: none; padding: 0; margin: 8px 0; }
+  aside li { padding: 2px 0; overflow-wrap: anywhere; }
+  aside p { margin: 4px 0; color: var(--quiet); }
+  @media (max-width: 900px) { body { grid-template: auto 45vh 45vh auto / 1fr; } }
+</style>
+</head>
+<body>
+<header><h1>Graph</h1><button id="run" title="Ctrl+Enter">Run</button><span id="state" role="status"></span></header>
+<section><label for="query">Query</label><textarea id="query" spellcheck="false" autofocus></textarea><label for="variables">Variables, as JSON</label><textarea id="variables" spellcheck="false"></textarea></section>
+<section><label>Answer</label><pre id="answer" tabindex="0"></pre></section>
+<aside><input id="find" type="search" placeholder="Find a type" aria-label="Find a type"><div id="docs"></div></aside>
+<script>
+  const $ = id => document.getElementById(id);
+  const given = new URLSearchParams(location.search);
+  const example = '{\n  _Page(limit: 5, orderBy: { _metadata: { displayName: ASC } }) {\n    total\n    items {\n      _metadata { displayName types url { default } }\n    }\n  }\n}\n';
+  const make = (name, text, act) => { const made = document.createElement(name); made.textContent = text; if (act) { made.className = 'link'; made.onclick = act; } return made; };
+
+  async function ask(body) {
+    const key = given.get('auth');
+    const answer = await fetch('../content/v2', { method: 'POST', headers: { 'content-type': 'application/json', ...(key && { authorization: 'epi-single ' + key }) }, body: JSON.stringify(body) });
+    return answer.json();
+  }
+
+  async function run() {
+    $('state').textContent = 'Asking…';
+    const started = performance.now();
+    try {
+      const variables = $('variables').value.trim() ? JSON.parse($('variables').value) : undefined;
+      const answer = await ask({ query: $('query').value, variables });
+      $('answer').textContent = JSON.stringify(answer, null, 2);
+      $('state').textContent = (answer.errors ? 'Not answered. ' : '') + Math.round(performance.now() - started) + ' ms';
+    } catch (problem) {
+      $('answer').textContent = problem.message;
+      $('state').textContent = 'Not answered';
+    }
+  }
+
+  let types = new Map();
+  const written = type => type.kind === 'NON_NULL' ? written(type.ofType) + '!' : type.kind === 'LIST' ? '[' + written(type.ofType) + ']' : type.name;
+  const named = type => type.ofType ? named(type.ofType) : type.name;
+
+  function show(name) {
+    const type = types.get(name), list = make('ul', '');
+    for (const field of type.fields ?? type.inputFields ?? type.enumValues ?? []) {
+      const item = make('li', field.name);
+      if (field.type) item.append(': ', make('button', written(field.type), () => show(named(field.type))));
+      if (field.args?.length) {
+        const args = make('p', '');
+        field.args.forEach((arg, i) => args.append(i ? ', ' : '', arg.name + ': ', make('button', written(arg.type), () => show(named(arg.type)))));
+        item.append(args);
+      }
+      list.append(item);
+    }
+    $('docs').replaceChildren(make('h2', name), make('p', type.description ?? ''), list);
+  }
+
+  function find() {
+    const wanted = $('find').value.toLowerCase(), list = make('ul', '');
+    for (const name of [...types.keys()].filter(name => !name.startsWith('__') && name.toLowerCase().includes(wanted)).slice(0, 200)) {
+      const item = make('li', '');
+      item.append(make('button', name, () => show(name)));
+      list.append(item);
+    }
+    $('docs').replaceChildren(list);
+  }
+
+  $('query').value = given.get('query') ?? example;
+  $('variables').value = given.get('variables') ?? '';
+  $('run').onclick = run;
+  $('find').oninput = find;
+  addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); run(); } });
+  const type = 'fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name } } } }';
+  ask({ query: type + ' { __schema { types { kind name description fields { name type { ...T } args { name type { ...T } } } inputFields { name type { ...T } } enumValues { name } } } }' })
+    .then(answer => {
+      if (!answer.data) { $('answer').textContent = JSON.stringify(answer, null, 2); return; }
+      types = new Map(answer.data.__schema.types.map(type => [type.name, type]));
+      show('Query');
+    }, problem => $('state').textContent = problem.message);
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Optimizely Graph, answered by the CMS itself. Same endpoint, same schema, same queries, no external service. For CMS 13.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>Optimizely;OptimizelyCMS;CMS13;OptimizelyGraph;GraphQL;headless</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="EPiServer.CMS.AspNetCore.Templating" Version="$(CmsPackageVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Http/Explorer.html" />
+    <InternalsVisibleTo Include="Neoteric.Barebone.Graph.Tests" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

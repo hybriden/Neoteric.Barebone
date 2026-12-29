@@ -1,6 +1,8 @@
 <Solution>
   <Project Path="src/Neoteric.Barebone/Neoteric.Barebone.csproj" />
+  <Project Path="src/Neoteric.Barebone.Graph/Neoteric.Barebone.Graph.csproj" />
   <Project Path="src/Neoteric.Barebone.Node/Neoteric.Barebone.Node.csproj" />
+  <Project Path="tests/Neoteric.Barebone.Graph.Tests/Neoteric.Barebone.Graph.Tests.csproj" />
   <Project Path="tests/Neoteric.Barebone.Node.Tests/Neoteric.Barebone.Node.Tests.csproj" />
   <Project Path="tests/Neoteric.Barebone.Tests/Neoteric.Barebone.Tests.csproj" />
 </Solution>

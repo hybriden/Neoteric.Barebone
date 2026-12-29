@@ -1,7 +1,9 @@
-<Project>
+<Project TreatAsLocalProperty="CmsVersion">
   <PropertyGroup>
     <!-- One codebase, one package line per CMS version. The first part of the version says which CMS it is for. -->
     <CmsVersion Condition="'$(CmsVersion)' == ''">13</CmsVersion>
+    <!-- Graph is for CMS 13 only, also when the rest is built for CMS 12. -->
+    <CmsVersion Condition="$(MSBuildProjectName.StartsWith('Neoteric.Barebone.Graph'))">13</CmsVersion>
     <CmsPackageVersion Condition="'$(CmsPackageVersion)' == '' and '$(CmsVersion)' == '12'">[12.22.4,13)</CmsPackageVersion>
     <CmsPackageVersion Condition="'$(CmsPackageVersion)' == '' and '$(CmsVersion)' == '13'">[13.0.2,14)</CmsPackageVersion>
     <VersionPrefix>$(CmsVersion).4.2</VersionPrefix>
