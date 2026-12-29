@@ -4,6 +4,11 @@
 
       <BareboneTypeScript>ClientApp/src/content.ts</BareboneTypeScript>
 
+    For a front end of its own, which gets its content from Optimizely Graph, BareboneGraph writes the same definitions along with where
+    everything is in Graph:
+
+      <BareboneGraph>../frontend/src/content.ts</BareboneGraph>
+
     It sets up the site's services to read its options, but does not start it. BareboneEnvironment is the environment it does so in.
   -->
   <PropertyGroup>
@@ -17,18 +22,18 @@
   <Target Name="WriteBareboneTypeScript"
           AfterTargets="CopyFilesToOutputDirectory"
           DependsOnTargets="GenerateBuildRuntimeConfigurationFiles;GenerateBuildDependencyFile;_ForgetBareboneTypeScript"
-          Condition="'$(BareboneTypeScript)' != '' and '$(TargetPath)' != '' and '$(DesignTimeBuild)' != 'true'"
-          Inputs="@(IntermediateAssembly);@(ReferencePath);$(MSBuildProjectFullPath);$(BareboneTypeScript)"
+          Condition="'$(BareboneTypeScript)$(BareboneGraph)' != '' and '$(TargetPath)' != '' and '$(DesignTimeBuild)' != 'true'"
+          Inputs="@(IntermediateAssembly);@(ReferencePath);$(MSBuildProjectFullPath);$(BareboneTypeScript);$(BareboneGraph)"
           Outputs="$(_BareboneStamp)">
     <Exec Command="&quot;$(_BareboneDotnet)&quot; exec &quot;$(TargetPath)&quot;"
           WorkingDirectory="$(MSBuildProjectDirectory)"
-          EnvironmentVariables="DOTNET_STARTUP_HOOKS=$(TargetDir)Neoteric.Barebone.dll;BAREBONE_TYPESCRIPT=$(BareboneTypeScript);DOTNET_ENVIRONMENT=$(BareboneEnvironment);ASPNETCORE_ENVIRONMENT=$(BareboneEnvironment)"
+          EnvironmentVariables="DOTNET_STARTUP_HOOKS=$(TargetDir)Neoteric.Barebone.dll;BAREBONE_TYPESCRIPT=$(BareboneTypeScript);BAREBONE_GRAPH=$(BareboneGraph);DOTNET_ENVIRONMENT=$(BareboneEnvironment);ASPNETCORE_ENVIRONMENT=$(BareboneEnvironment)"
           StandardOutputImportance="low"
           Timeout="120000" />
     <Touch Files="$(_BareboneStamp)" AlwaysCreate="true" />
   </Target>
 
-  <Target Name="_ForgetBareboneTypeScript" Condition="!Exists('$(BareboneTypeScript)')">
+  <Target Name="_ForgetBareboneTypeScript" Condition="('$(BareboneTypeScript)' != '' and !Exists('$(BareboneTypeScript)')) or ('$(BareboneGraph)' != '' and !Exists('$(BareboneGraph)'))">
     <Delete Files="$(_BareboneStamp)" />
   </Target>
 </Project>

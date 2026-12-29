@@ -36,6 +36,9 @@ public abstract class PropsConverter
     /// <summary>Whether what it writes is an object with the properties of the type.</summary>
     internal virtual bool WritesProperties => false;
 
+    /// <summary>What Optimizely Graph has that this can be made from, or <c>null</c> if it takes the converter itself.</summary>
+    internal virtual GraphShape? GraphShape => null;
+
     internal abstract void WriteObject(PropsWriter writer, object value, PropsScope scope);
 }
 

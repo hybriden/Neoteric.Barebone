@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json;
 using Neoteric.Barebone.Json;
 
@@ -33,6 +34,9 @@ internal sealed class PropsContract
 
     /// <summary>What replaces the properties of this content, if it has a <see cref="PropsModel{TContent, TModel}"/>.</summary>
     public ContentModel? Model { get; init; }
+
+    /// <summary>The properties editors fill in, also those a model replaces, and the props they are by default.</summary>
+    public IReadOnlyList<(PropertyInfo Property, string Name)> Stored { get; init; } = [];
 
     /// <summary>Every prop, in the order they are written.</summary>
     public IEnumerable<PropsMember> AllMembers => [.. Model?.Members ?? [], .. Members];

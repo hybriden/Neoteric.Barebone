@@ -10,6 +10,8 @@ namespace Neoteric.Barebone.Conversion;
 /// </summary>
 internal sealed class ContentAreaConverter(IContentAreaLoader loader) : PropsConverter<ContentArea>
 {
+    internal override GraphShape? GraphShape { get; } = new("area");
+
     internal override ReadOnlySpan<byte> NullJson => "[]"u8;
 
     public override void Write(PropsWriter writer, ContentArea value, PropsScope scope)
@@ -41,6 +43,8 @@ internal sealed class ContentAreaConverter(IContentAreaLoader loader) : PropsCon
 
 internal sealed class ContentAreaItemConverter(IContentAreaLoader loader) : PropsConverter<ContentAreaItem>
 {
+    internal override GraphShape? GraphShape { get; } = new("item");
+
     public override bool MayWriteNull => true;
 
     public override void Write(PropsWriter writer, ContentAreaItem value, PropsScope scope)

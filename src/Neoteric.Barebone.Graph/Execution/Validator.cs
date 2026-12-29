@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Neoteric.Barebone.Graph.Language;
 using Neoteric.Barebone.Graph.Schema;
 
@@ -23,8 +24,11 @@ internal sealed class Validator
     private readonly List<GraphError> _errors = [];
     private readonly Dictionary<string, List<VariableUse>> _usesIn = new(StringComparer.Ordinal);
     private readonly Dictionary<string, HashSet<string>> _spreadsIn = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, HashSet<string>> _directIn = new(StringComparer.Ordinal);
     private List<VariableUse> _uses = [];
     private HashSet<string> _spreads = [];
+    private HashSet<string> _direct = [];
+    private int _fieldsAround;
     private readonly Dictionary<ValueNode, string> _texts = new(ReferenceEqualityComparer.Instance);
     private readonly CancellationToken _cancelled;
     private int _compared;
@@ -63,7 +67,8 @@ internal sealed class Validator
             throw new GraphQueryException($"The query is too complex. It has more than {MaxOperations} operations or {MaxFragments} fragments.", GraphError.Validation);
         }
         var heights = new Dictionary<string, int>(StringComparer.Ordinal);
-        var open = new HashSet<string>(StringComparer.Ordinal);
+        var groups = Groups();
+        int? around = null;
         foreach (var name in _document.Fragments.Keys)
         {
             OfFragment(name, 0);
@@ -83,7 +88,8 @@ internal sealed class Validator
                 {
                     FieldSelection { Selections: { } inner } => Of(inner, level + 1),
                     InlineFragment inline => Of(inline.Selections, level + 1),
-                    FragmentSpread spread => OfFragment(spread.Name, level + 1),
+                    // Fragments that use each other go on for as long as there is content, and have no depth of their own.
+                    FragmentSpread spread when around is null || groups.GetValueOrDefault(spread.Name, -1) != around => OfFragment(spread.Name, level + 1),
                     _ => 0,
                 });
             }
@@ -94,14 +100,14 @@ internal sealed class Validator
         {
             if (!heights.TryGetValue(name, out var height))
             {
-                // One that uses itself is reported later, in better words.
-                if (!_document.Fragments.TryGetValue(name, out var fragment) || !open.Add(name))
+                if (!_document.Fragments.TryGetValue(name, out var fragment))
                 {
                     return 0;
                 }
-                height = Of(fragment.Selections, level);
-                open.Remove(name);
-                heights[name] = height;
+                var before = around;
+                around = groups[name];
+                heights[name] = height = Of(fragment.Selections, level);
+                around = before;
             }
             Check(level + height);
             return height;
@@ -116,12 +122,66 @@ internal sealed class Validator
         }
     }
 
+    /// <summary>
+    /// Gives fragments that use each other, directly or through others, the same number.
+    /// https://en.wikipedia.org/wiki/Tarjan%27s_strongly_connected_components_algorithm
+    /// </summary>
+    private Dictionary<string, int> Groups()
+    {
+        var groups = new Dictionary<string, int>(StringComparer.Ordinal);
+        var order = new Dictionary<string, int>(StringComparer.Ordinal);
+        var open = new Stack<string>();
+        foreach (var name in _document.Fragments.Keys.Where(name => !order.ContainsKey(name)))
+        {
+            Visit(name);
+        }
+        return groups;
+
+        int Visit(string name)
+        {
+            var first = order[name] = order.Count;
+            var own = first;
+            open.Push(name);
+            foreach (var next in Spreads(_document.Fragments[name].Selections).Distinct(StringComparer.Ordinal).Where(_document.Fragments.ContainsKey))
+            {
+                if (!order.TryGetValue(next, out var earlier))
+                {
+                    first = Math.Min(first, Visit(next));
+                }
+                else if (!groups.ContainsKey(next))
+                {
+                    first = Math.Min(first, earlier);
+                }
+            }
+            if (first == own)
+            {
+                string member;
+                do
+                {
+                    member = open.Pop();
+                    groups[member] = own;
+                }
+                while (member != name);
+            }
+            return first;
+        }
+
+        static IEnumerable<string> Spreads(SelectionSet set) => set.Items.SelectMany(item => item switch
+        {
+            FieldSelection { Selections: { } inner } => Spreads(inner),
+            InlineFragment inline => Spreads(inline.Selections),
+            FragmentSpread spread => [spread.Name],
+            _ => [],
+        });
+    }
+
     private void Run()
     {
         foreach (var fragment in _document.Fragments.Values)
         {
             _usesIn[fragment.Name] = _uses = [];
             _spreadsIn[fragment.Name] = _spreads = [];
+            _directIn[fragment.Name] = _direct = [];
             if (Condition(fragment.On, $"Fragment \"{fragment.Name}\" cannot condition on non composite type", fragment.Location) is { } type)
             {
                 Directives(fragment.Directives, "FRAGMENT_DEFINITION");
@@ -149,6 +209,7 @@ internal sealed class Validator
             }
             _uses = [];
             _spreads = [];
+            _direct = [];
             Directives(operation.Directives, "QUERY");
             Selections(operation.Selections, _schema.Query);
             var reached = Reach(_spreads);
@@ -167,8 +228,10 @@ internal sealed class Validator
             {
                 IReadOnlyList<(SelectionSet Set, GraphType Type)> all = [(operation.Selections, _schema.Query)];
                 _compared = 0;
+                _done.Clear();
                 SameFields(all);
                 _compared = 0;
+                _done.Clear();
                 SameShapes(all);
             }
         }
@@ -205,6 +268,10 @@ internal sealed class Validator
                         break;
                     }
                     _spreads.Add(spread.Name);
+                    if (_fieldsAround == 0)
+                    {
+                        _direct.Add(spread.Name);
+                    }
                     if (_schema.Types.TryGetValue(fragment.On, out var on) && on.IsComposite && !on.Overlaps(parent))
                     {
                         Error($"Fragment \"{spread.Name}\" cannot be spread here as objects of type \"{parent}\" can never be of type \"{on}\".", spread.Location);
@@ -231,7 +298,9 @@ internal sealed class Validator
         {
             if (selection.Selections is not null)
             {
+                _fieldsAround++;
                 Selections(selection.Selections, type);
+                _fieldsAround--;
             }
             else if (!selection.Directives.Any(directive => directive.Name == "recursive"))
             {
@@ -393,11 +462,28 @@ internal sealed class Validator
         return type;
     }
 
+    /// <summary>
+    /// A fragment can use itself further down, in the content of the content. Content comes to an end, but the schema and what is asked
+    /// about a search do not, and neither does a fragment that uses itself in the same place.
+    /// </summary>
     private void Cycles()
+    {
+        Cycles(_directIn);
+        if (_errors.Count == 0)
+        {
+            Cycles(_spreadsIn.Where(pair => !IsContent(pair.Key)).ToDictionary(pair => pair.Key, pair => pair.Value.Where(name => !IsContent(name)).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal));
+        }
+
+        bool IsContent(string fragment) =>
+            _document.Fragments.TryGetValue(fragment, out var known) && known.On is var on
+            && !on.StartsWith("__", StringComparison.Ordinal) && !on.EndsWith("Facet", StringComparison.Ordinal) && !on.EndsWith("Autocomplete", StringComparison.Ordinal);
+    }
+
+    private void Cycles(Dictionary<string, HashSet<string>> spreadsIn)
     {
         var done = new HashSet<string>(StringComparer.Ordinal);
         var path = new List<string>();
-        foreach (var name in _document.Fragments.Keys)
+        foreach (var name in spreadsIn.Keys)
         {
             Visit(name);
         }
@@ -411,7 +497,7 @@ internal sealed class Validator
                 Error($"Cannot spread fragment \"{name}\" within itself{(via.Length > 0 ? $" via {via}" : "")}.", _document.Fragments[name].Location);
                 return;
             }
-            if (done.Contains(name) || !_spreadsIn.TryGetValue(name, out var spreads))
+            if (done.Contains(name) || !spreadsIn.TryGetValue(name, out var spreads))
             {
                 return;
             }
@@ -445,6 +531,10 @@ internal sealed class Validator
     /// <summary>Two fields under the same name in the answer have to be the same field, unless no object can have both.</summary>
     private void SameFields(IReadOnlyList<(SelectionSet Set, GraphType Type)> sets)
     {
+        if (IsDone(sets))
+        {
+            return;
+        }
         foreach (var (key, fields) in Collect(sets))
         {
             // An object has one type, so what is selected of another object type never meets this. What is selected of an interface can meet anything.
@@ -477,6 +567,10 @@ internal sealed class Validator
     /// <summary>Whatever object it is, a name in the answer always has the same kind of value.</summary>
     private void SameShapes(IReadOnlyList<(SelectionSet Set, GraphType Type)> sets)
     {
+        if (IsDone(sets))
+        {
+            return;
+        }
         foreach (var (key, fields) in Collect(sets))
         {
             var (first, definition, _) = fields[0];
@@ -493,6 +587,39 @@ internal sealed class Validator
                 SameShapes(inner);
             }
         }
+    }
+
+    private readonly HashSet<string> _done = new(StringComparer.Ordinal);
+    private readonly Dictionary<object, int> _ids = [];
+
+    /// <summary>
+    /// Whether the same selections have been compared already. That is what ends it for a fragment that uses itself, and it saves much
+    /// for generated queries, which select the same fragments in one content area after the other.
+    /// </summary>
+    private bool IsDone(IReadOnlyList<(SelectionSet Set, GraphType Type)> sets)
+    {
+        if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
+        {
+            throw new GraphQueryException("The query is too complex. Its fragments use each other in too many ways.", GraphError.Validation);
+        }
+        return !_done.Add(string.Join(' ', sets.Select(set => $"{Id(Content(set.Set))}:{Id(set.Type)}").Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)));
+
+        int Id(object of) => _ids.TryGetValue(of, out var id) ? id : _ids[of] = _ids.Count;
+
+        // Those with nothing but fragments are the same when the fragments are.
+        static object Content(SelectionSet set) => set.Items.All(item => item is FragmentSpread or FieldSelection { Name: "__typename", Alias: null })
+            ? string.Join(' ', set.Items.Select(item => (item as FragmentSpread)?.Name).Order(StringComparer.Ordinal))
+            : new Same(set);
+    }
+
+    /// <summary>One selection set, whatever others look like.</summary>
+    private sealed class Same(SelectionSet set)
+    {
+        private readonly SelectionSet _set = set;
+
+        public override bool Equals(object? obj) => obj is Same other && ReferenceEquals(_set, other._set);
+
+        public override int GetHashCode() => RuntimeHelpers.GetHashCode(_set);
     }
 
     private static List<(SelectionSet Set, GraphType Type)> Inside(List<CollectedField> fields) =>

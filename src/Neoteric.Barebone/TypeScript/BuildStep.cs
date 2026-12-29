@@ -14,11 +14,7 @@ using Neoteric.Barebone.TypeScript;
 internal static class StartupHook
 #pragma warning restore CA1050
 {
-    internal static void Initialize()
-    {
-        if (Environment.GetEnvironmentVariable(BuildStep.PathVariable) is { Length: > 0 } path)
-            BuildStep.WaitForHost(path);
-    }
+    internal static void Initialize() => BuildStep.WaitForHost();
 }
 
 namespace Neoteric.Barebone.TypeScript
@@ -27,15 +23,21 @@ namespace Neoteric.Barebone.TypeScript
     /// Writes the TypeScript during a build. The site's own code sets up the services, as only that knows the options.
     /// Then this takes over, so nothing is ever started: not the CMS, its database or a web server.
     /// </summary>
-    internal sealed class BuildStep(string path, TextWriter output) : IObserver<DiagnosticListener>, IObserver<KeyValuePair<string, object?>>
+    internal sealed class BuildStep(string? path, TextWriter output, string? graphPath = null) : IObserver<DiagnosticListener>, IObserver<KeyValuePair<string, object?>>
     {
-        public const string PathVariable = "BAREBONE_TYPESCRIPT";
+        private const string PathVariable = "BAREBONE_TYPESCRIPT";
+        private const string GraphPathVariable = "BAREBONE_GRAPH";
 
         private bool _done;
 
-        public static void WaitForHost(string path)
+        /// <summary>Does nothing unless the build has said where to write.</summary>
+        public static void WaitForHost()
         {
-            var step = new BuildStep(path, Console.Out);
+            var (path, graphPath) = (Read(PathVariable), Read(GraphPathVariable));
+            if (path is null && graphPath is null)
+                return;
+
+            var step = new BuildStep(path, Console.Out, graphPath);
             DiagnosticListener.AllListeners.Subscribe(step);
 
             AppDomain.CurrentDomain.UnhandledException += (_, e) =>
@@ -52,6 +54,8 @@ namespace Neoteric.Barebone.TypeScript
                 Environment.ExitCode = 1;
             };
         }
+
+        private static string? Read(string variable) => Environment.GetEnvironmentVariable(variable) is { Length: > 0 } value ? value : null;
 
         public void OnNext(DiagnosticListener value)
         {
@@ -102,8 +106,14 @@ namespace Neoteric.Barebone.TypeScript
                 if (succeeded)
                     contracts.WarnAboutSharedComponents(scan.ContentTypes);
 
-                if (succeeded && new TypeScriptGenerator(options, contracts, scan).WriteFileAsync(path, CancellationToken.None).GetAwaiter().GetResult())
-                    output.WriteLine($"Wrote TypeScript definitions to {path}");
+                if (succeeded && path is not null)
+                    Write(new TypeScriptGenerator(options, contracts, scan), path);
+
+                if (succeeded && graphPath is not null)
+                {
+                    var graph = new GraphMap(contracts, contracts.WithoutConverters(services.GetRequiredService<BuiltInConverters>(), scan), scan);
+                    Write(new TypeScriptGenerator(options, contracts, scan, graph), graphPath);
+                }
 
                 return succeeded;
             }
@@ -111,6 +121,12 @@ namespace Neoteric.Barebone.TypeScript
             {
                 return Fail(2, $"The TypeScript could not be written: {Describe(exception)}");
             }
+        }
+
+        private void Write(TypeScriptGenerator generator, string file)
+        {
+            if (generator.WriteFileAsync(file, CancellationToken.None).GetAwaiter().GetResult())
+                output.WriteLine($"Wrote TypeScript definitions to {file}");
         }
 
         private void Exit(int code)

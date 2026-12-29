@@ -12,6 +12,8 @@ namespace Neoteric.Barebone.Conversion;
 /// </summary>
 internal sealed class XhtmlConverter : PropsConverter<XhtmlString>
 {
+    internal override GraphShape? GraphShape { get; } = new("html");
+
     public override string TypeScript(TypeScriptTypes types) => "string";
 
     public override void Write(PropsWriter writer, XhtmlString value, PropsScope scope)

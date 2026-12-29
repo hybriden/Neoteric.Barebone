@@ -16,6 +16,9 @@ internal abstract class PropsMember(string name, PropsConverter converter, bool 
     /// <summary>Whether consumers must expect <c>null</c>.</summary>
     public bool Nullable { get; } = !converter.HidesNull && (nullable || converter.MayWriteNull);
 
+    /// <summary>Whether this is something the CMS knows about every item of its kind, rather than a property.</summary>
+    public bool IsStandard { get; init; }
+
     /// <summary>The name of the CMS property behind this prop, if there is one. Editors can edit those on the page.</summary>
     public virtual string? StoredName => null;
 

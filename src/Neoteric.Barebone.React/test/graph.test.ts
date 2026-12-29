@@ -1,0 +1,366 @@
+import assert from "node:assert/strict";
+import { mock, test } from "node:test";
+import { type ContentMap, contentTypesOf, createAdapter } from "neoteric-barebone-react/graph";
+
+const map = {
+    omitNulls: false,
+    types: {
+        ArticlePage: {
+            kind: "page",
+            component: "ArticlePage",
+            teaser: "ArticleTeaser",
+            fields: {
+                heading: ["Heading", "text"],
+                seoTitle: ["MetaTitle", "text"],
+                count: ["Count", "int!"],
+                rating: ["Rating", "float"],
+                visible: ["Visible", "bool!"],
+                when: ["When", "date"],
+                theme: ["Theme", "enum!", { "0": "Light", "1": "Dark" }],
+                body: ["Body", "html"],
+                image: ["Image", "reference"],
+                more: ["More", "url"],
+                links: ["Links", "link[]!"],
+                hero: ["Hero", "block!", "HeroBlock"],
+                heroes: ["Heroes", "block[]!", "HeroBlock"],
+                area: ["Area", "area!"],
+            },
+        },
+        EventPage: {
+            kind: "page",
+            component: "EventPage",
+            teaser: "EventTeaser",
+            model: true,
+            teaserModel: true,
+            fields: { heading: ["Heading", "text"] },
+        },
+        HeroBlock: {
+            kind: "block",
+            component: "HeroBlock",
+            fields: { title: ["Title", "text"], area: ["Area", "area!"] },
+        },
+        ImageFile: { kind: "image", component: "ImageFile", fields: {} },
+        GridSection: {
+            kind: "section",
+            component: "GridSection",
+            fields: { theme: ["Theme", "text"] },
+        },
+        Landing: {
+            kind: "experience",
+            component: "Landing",
+            teaser: "LandingTeaser",
+            fields: { heading: ["Heading", "text"] },
+        },
+    },
+} as const satisfies ContentMap;
+
+interface FromCode {
+    EventPage: {
+        content: { heading: string | null; contentLink: string };
+        props: { title: string };
+    };
+    EventTeaser: { content: { heading: string | null }; props: { title: string } };
+    ArticleTeaser: { content: { area: object[] }; props: { items: number } };
+    PageContext: { content: { url: string | null; locale: string }; props: { home: string } };
+}
+
+const adapter = createAdapter<FromCode>(map, {
+    EventPage: ({ heading, contentLink }) => ({ title: `${heading} ${contentLink}` }),
+    EventTeaser: async ({ heading }) => ({ title: `Teaser ${heading}` }),
+    ArticleTeaser: ({ area }) => ({ items: area.length }),
+    PageContext: ({ url, locale }) => ({ home: `${locale}:${url}` }),
+});
+
+const metadata = (key: string, more: object = {}) => ({
+    key,
+    container: "parent",
+    locale: "en",
+    published: "2026-01-02T03:04:05.120Z",
+    lastModified: "2026-01-02T03:04:05.000Z",
+    url: { default: `/en/${key}/` },
+    ...more,
+});
+const standard = (key: string) => ({
+    locale: "en",
+    contentLink: key,
+    parentLink: "parent",
+    startPublish: "2026-01-02T03:04:05.12Z",
+    changed: "2026-01-02T03:04:05Z",
+});
+const hero = (title: string, more: object = {}) => ({
+    __typename: "HeroBlock",
+    Title: title,
+    ...more,
+});
+const article = (key: string, more: object = {}) => ({
+    __typename: "ArticlePage",
+    _metadata: metadata(key),
+    ...more,
+});
+
+const emptyArticle = {
+    heading: null,
+    seoTitle: null,
+    count: 0,
+    rating: null,
+    visible: false,
+    when: null,
+    theme: "Light",
+    body: null,
+    image: null,
+    more: null,
+    links: [],
+    hero: { title: null, area: [] },
+    heroes: [],
+};
+
+test("a page gets the props C# would have given it", async () => {
+    const page = await adapter.toPage(
+        article("a", {
+            Heading: "Hi",
+            MetaTitle: "Title",
+            Count: 3,
+            Rating: 1.5,
+            Visible: true,
+            When: "2026-05-17T12:00:00.100Z",
+            Theme: 1,
+            Body: { html: "<p>x</p>" },
+            Image: { key: "i", url: { default: "/i.png" } },
+            More: { default: "/more/" },
+            Links: [
+                { text: "A", title: null, target: "_blank", url: { default: "/a/" } },
+                { text: "Hidden", url: { default: null } },
+            ],
+            Hero: { __typename: "HeroBlockProperty", Title: "Local" },
+            Heroes: [{ Title: "One" }, { Title: "Two" }],
+            Area: [
+                hero("Shared", { _metadata: { key: "h", displayOption: "wide" } }),
+                { __typename: "ImageFile", _metadata: metadata("img", { locale: null }) },
+                null,
+            ],
+        }),
+    );
+
+    assert.deepEqual(page, {
+        componentName: "ArticlePage",
+        props: {
+            heading: "Hi",
+            seoTitle: "Title",
+            count: 3,
+            rating: 1.5,
+            visible: true,
+            when: "2026-05-17T12:00:00.1Z",
+            theme: "Dark",
+            body: "<p>x</p>",
+            image: "/i.png",
+            more: "/more/",
+            links: [{ href: "/a/", text: "A", title: null, target: "_blank" }],
+            hero: { title: "Local", area: [] },
+            heroes: [
+                { title: "One", area: [] },
+                { title: "Two", area: [] },
+            ],
+            area: [
+                {
+                    componentName: "HeroBlock",
+                    displayOption: "wide",
+                    content: { title: "Shared", area: [] },
+                },
+                { componentName: "ImageFile", content: { locale: "", url: "/en/img/" } },
+            ],
+            ...standard("a"),
+            context: { home: "en:/en/a/" },
+        },
+    });
+});
+
+test("what nobody has filled in is what it is in C#", async () => {
+    const { props } = await adapter.toPage(article("a"));
+    assert.deepEqual(props, {
+        ...emptyArticle,
+        area: [],
+        ...standard("a"),
+        context: { home: "en:/en/a/" },
+    });
+});
+
+test("nulls are left out when the site leaves them out", async () => {
+    const { props } = await createAdapter<object>({ ...map, omitNulls: true }, {}).toPage(
+        article("a"),
+    );
+    assert.equal("heading" in props, false);
+    assert.equal("count" in props, true);
+});
+
+test("a page in a content area is a teaser, without content areas of its own", async () => {
+    const page = article("b", { Heading: "B", Area: [hero("x"), hero("y")] });
+
+    assert.deepEqual(await adapter.toItems([page]), [
+        {
+            componentName: "ArticleTeaser",
+            contentUrl: "/en/b/",
+            content: { ...emptyArticle, heading: "B", ...standard("b"), items: 2 },
+        },
+    ]);
+});
+
+test("a model replaces the properties, and a teaser model everything", async () => {
+    const event = { __typename: "EventPage", _metadata: metadata("e"), Heading: "Party" };
+
+    assert.deepEqual(await adapter.toPage(event), {
+        componentName: "EventPage",
+        props: { ...standard("e"), title: "Party e", context: { home: "en:/en/e/" } },
+    });
+    assert.deepEqual(await adapter.toItems([event]), [
+        { componentName: "EventTeaser", contentUrl: "/en/e/", content: { title: "Teaser Party" } },
+    ]);
+});
+
+test("content that is in itself, unknown or broken is left out, and the rest is still there", async () => {
+    const warn = mock.method(console, "warn", () => undefined);
+    const error = mock.method(console, "error", () => undefined);
+    const failing = createAdapter<{ HeroBlock: { content: object; props: object } }>(map, {
+        HeroBlock: () => {
+            throw new Error("Oops");
+        },
+    });
+    const image = { __typename: "ImageFile", _metadata: metadata("i") };
+
+    const inItself = await adapter.toPage(
+        article("a", { Area: [article("a"), article("b", { Area: [article("a")] })] }),
+    );
+    assert.deepEqual(Object.entries(inItself.props).find(([name]) => name === "area")?.[1], [
+        {
+            componentName: "ArticleTeaser",
+            contentUrl: "/en/b/",
+            content: { ...emptyArticle, ...standard("b"), items: 0 },
+        },
+    ]);
+
+    const items = await failing.toItems([hero("x"), { __typename: "constructor" }, image]);
+    assert.deepEqual(
+        items.map((item) => item.componentName),
+        ["ImageFile"],
+    );
+    assert.match(String(warn.mock.calls[0]?.arguments[0]), /constructor is not in the content map/);
+    assert.match(String(error.mock.calls[0]?.arguments[0]), /HeroBlock could not be converted/);
+    await assert.rejects(adapter.toPage({ __typename: "Nope" }), /Nope is not in the content map/);
+
+    warn.mock.restore();
+    error.mock.restore();
+});
+
+test("an experience keeps its layout, and only an editor gets the names of the properties", async () => {
+    const node = (nodeType: string, more: object) => ({
+        key: nodeType,
+        nodeType,
+        layoutType: null,
+        displayName: "Name",
+        displayTemplateKey: null,
+        displaySettings: [{ key: "color", value: "red" }],
+        ...more,
+    });
+    const landing = {
+        __typename: "Landing",
+        _metadata: metadata("l"),
+        Heading: "L",
+        composition: node("experience", {
+            nodes: [
+                node("section", {
+                    component: { __typename: "GridSection", Theme: "dark" },
+                    nodes: [
+                        node("component", { component: hero("In") }),
+                        node("component", { component: null }),
+                    ],
+                }),
+            ],
+        }),
+    };
+    const part = (nodeType: string, item: object | null, nodes: object[]) => ({
+        key: nodeType,
+        nodeType,
+        layoutType: null,
+        name: "Name",
+        displayTemplateKey: null,
+        displaySettings: { color: "red" },
+        item,
+        nodes,
+    });
+    const expected = (ope: (...names: string[]) => object) => ({
+        heading: "L",
+        composition: part("experience", null, [
+            part(
+                "section",
+                {
+                    componentName: "GridSection",
+                    content: { theme: "dark", composition: null, ...ope("Theme") },
+                },
+                [
+                    part(
+                        "component",
+                        {
+                            componentName: "HeroBlock",
+                            content: { title: "In", area: [], ...ope("Title", "Area") },
+                        },
+                        [],
+                    ),
+                ],
+            ),
+        ]),
+        ...standard("l"),
+        ...ope("Heading"),
+        context: { home: "en:/en/l/" },
+    });
+
+    assert.deepEqual(
+        (await adapter.toPage(landing)).props,
+        expected(() => ({})),
+    );
+    assert.deepEqual(
+        (await adapter.toPage({ ...landing, __context: { edit: true } })).props,
+        expected((...ope) => ({ ope })),
+    );
+});
+
+test("an editor can edit the blocks that belong to the page, but not shared ones", async () => {
+    const { props } = await adapter.toPage(
+        article("a", { __context: { edit: true }, Area: [hero("Shared")] }),
+    );
+    const { ope, hero: local, area } = Object.fromEntries(Object.entries(props));
+
+    assert.ok(Array.isArray(ope) && ope.includes("MetaTitle"));
+    assert.deepEqual(local, { title: null, area: [], ope: ["Hero.Title", "Hero.Area"] });
+    assert.deepEqual(area, [
+        { componentName: "HeroBlock", content: { title: "Shared", area: [] } },
+    ]);
+});
+
+test("the SDK gets the content types from the map", () => {
+    const types = new Map(contentTypesOf(map).map((type) => [type.key, type]));
+
+    assert.deepEqual(types.get("HeroBlock"), {
+        key: "HeroBlock",
+        displayName: "HeroBlock",
+        baseType: "_component",
+        compositionBehaviors: ["sectionEnabled", "elementEnabled"],
+        properties: {
+            Title: { type: "string" },
+            Area: { type: "array", items: { type: "content" } },
+        },
+    });
+    assert.deepEqual(types.get("ArticlePage")?.properties["Heroes"], {
+        type: "array",
+        items: { type: "component", contentType: { key: "HeroBlock" } },
+    });
+    assert.deepEqual(types.get("ArticlePage")?.properties["Theme"], { type: "integer" });
+});
+
+test("TypeScript says what the C# code did that is missing", () => {
+    // @ts-expect-error There is no EventTeaser, ArticleTeaser or PageContext.
+    createAdapter<FromCode>(map, { EventPage: () => ({ title: "" }) });
+
+    createAdapter<Pick<FromCode, "EventPage">>(map, {
+        // @ts-expect-error The title is a number.
+        EventPage: () => ({ title: 1 }),
+    });
+});

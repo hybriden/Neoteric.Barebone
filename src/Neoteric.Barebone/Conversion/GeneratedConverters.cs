@@ -14,6 +14,8 @@ internal sealed class NullableConverter<T>(PropsConverter<T> inner) : PropsConve
 {
     internal override bool IsGenerated => true;
 
+    internal override GraphShape? GraphShape => inner.GraphShape;
+
     public override bool MayWriteNull => true;
 
     public override void Write(PropsWriter writer, T? value, PropsScope scope) =>
@@ -25,6 +27,8 @@ internal sealed class NullableConverter<T>(PropsConverter<T> inner) : PropsConve
 internal sealed class UpcastConverter<T, TBase>(PropsConverter<TBase> inner) : PropsConverter<T> where T : class, TBase
 {
     internal override bool IsGenerated => true;
+
+    internal override GraphShape? GraphShape => inner.GraphShape;
 
     public override bool MayWriteNull => inner.MayWriteNull;
 
@@ -39,6 +43,10 @@ internal sealed class EnumConverter<T> : PropsConverter<T> where T : struct, Enu
 {
     internal override bool IsGenerated => true;
 
+    internal override GraphShape? GraphShape { get; } = typeof(T).IsDefined(typeof(FlagsAttribute), false)
+        ? null
+        : new("enum", $"{{ {string.Join(", ", Enum.GetValues<T>().Distinct().Select(value => $"{JsonSerializer.Serialize(value.ToString("D"))}: {JsonSerializer.Serialize(value.ToString())}"))} }}");
+
     public override void Write(PropsWriter writer, T value, PropsScope scope) => writer.WriteString(value.ToString());
 
     public override string TypeScript(TypeScriptTypes types) =>
@@ -50,6 +58,8 @@ internal sealed class EnumConverter<T> : PropsConverter<T> where T : struct, Enu
 internal sealed class EnumNumberConverter<T> : PropsConverter<T> where T : struct, Enum
 {
     internal override bool IsGenerated => true;
+
+    internal override GraphShape? GraphShape { get; } = new("int");
 
     public override void Write(PropsWriter writer, T value, PropsScope scope) =>
         writer.WriteRaw(Encoding.UTF8.GetBytes(value.ToString("D")));
@@ -69,6 +79,8 @@ internal sealed class ListConverter<TList, T>(PropsConverter<T> element) : Props
     private static readonly bool HoldsContent = typeof(IContentData).IsAssignableFrom(typeof(T));
 
     internal override bool IsGenerated => true;
+
+    internal override GraphShape? GraphShape => element.GraphShape?.ToList();
 
     internal override ReadOnlySpan<byte> NullJson => "[]"u8;
 
@@ -196,6 +208,10 @@ internal sealed class ObjectConverter<T>(PropsContracts contracts) : PropsConver
 internal sealed class ContentConverter<T> : PropsConverter<T> where T : IContentData
 {
     internal override bool IsGenerated => true;
+
+    internal override GraphShape? GraphShape { get; } = typeof(BlockData).IsAssignableFrom(typeof(T)) && !typeof(T).IsAbstract
+        ? new("block", JsonSerializer.Serialize(typeof(T).Name))
+        : null;
 
     public override void Write(PropsWriter writer, T value, PropsScope scope)
     {

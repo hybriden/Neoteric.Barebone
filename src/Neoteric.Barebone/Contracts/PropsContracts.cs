@@ -6,6 +6,7 @@ using EPiServer;
 using EPiServer.Core;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Neoteric.Barebone.Conversion;
 
 namespace Neoteric.Barebone.Contracts;
@@ -50,6 +51,10 @@ internal sealed class PropsContracts
             _converters[converter.ValueType] = converter;
         }
     }
+
+    /// <summary>The same contracts, as they would be if the site had no converters of its own.</summary>
+    public PropsContracts WithoutConverters(BuiltInConverters builtIn, AssemblyScan scan) =>
+        new(new BareboneOptions { EnumsAsNumbers = _options.EnumsAsNumbers, OmitNulls = _options.OmitNulls, ComponentName = _options.ComponentName, TeaserName = _options.TeaserName }, builtIn, scan, _services, NullLogger<PropsContracts>.Instance, _building);
 
     /// <summary>
     /// Creates something to ask what it writes. A build is not a real site, and may lack the settings and services it needs.

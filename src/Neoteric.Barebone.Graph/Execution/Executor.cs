@@ -19,6 +19,9 @@ internal sealed class Executor : IDisposable
     private const int MaxObjects = 250_000;
     private const long MaxBytes = 32 * 1024 * 1024;
 
+    /// <summary>From content to the content in it. The same as in Optimizely Graph, and what ends a fragment that uses itself.</summary>
+    private const int MaxNesting = 10;
+
     /// <summary>In the query itself. Each of these can go through all content.</summary>
     private const int MaxSearches = 100;
 
@@ -244,7 +247,7 @@ internal sealed class Executor : IDisposable
         Object(hit.Document.Root, field.Inner!, "", new Position(hit.Document, hit.Score, result, depth));
 
     /// <summary>The document being written, and the search that found it.</summary>
-    private readonly record struct Position(Document Document, double Score, SearchResult Result, int Depth);
+    private readonly record struct Position(Document Document, double Score, SearchResult Result, int Depth, int Nesting = 0);
 
     private void Object(Node node, Selected selected, string path, Position at)
     {
@@ -313,8 +316,8 @@ internal sealed class Executor : IDisposable
             case Node node when type.IsComposite && _reader.CanSee(node):
                 Object(node, field.Inner!, path, at);
                 break;
-            case DocumentReference reference when type.IsComposite && _snapshot.Find(reference.Id) is { } document && _reader.CanSee(document.Visibility):
-                Object(document.Root, field.Inner!, "", at with { Document = document });
+            case DocumentReference reference when type.IsComposite && at.Nesting < MaxNesting && _snapshot.Find(reference.Id) is { } document && _reader.CanSee(document.Visibility):
+                Object(document.Root, field.Inner!, "", at with { Document = document, Nesting = at.Nesting + 1 });
                 break;
             case Node or DocumentReference:
                 _json.WriteNullValue();

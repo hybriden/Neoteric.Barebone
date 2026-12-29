@@ -40,7 +40,7 @@ internal sealed class ContractBuilder(
         var members = new MemberList(type);
 
         var model = isContent ? FindMostDerived(_parts.Value.Models, static model => model.ContentType, type, "model") : null;
-        var properties = GetProperties(type, isContent);
+        var properties = GetProperties(type, isContent).ToList();
 
         if (model is not null)
         {
@@ -79,6 +79,7 @@ internal sealed class ContractBuilder(
         return new PropsContract(type, own, editable)
         {
             Component = NameFrom(options.ComponentName, type),
+            Stored = [.. properties.Where(IsStoredByCms).DistinctBy(property => property.Name).Select(property => (property, PropNameOf(property)))],
             Model = contentModel,
             Teaser = typeof(PageData).IsAssignableFrom(type) ? BuildTeaser(type, own, contentModel) : null
         };
@@ -117,8 +118,7 @@ internal sealed class ContractBuilder(
             return;
         }
 
-        var name = property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name
-            ?? JsonNamingPolicy.CamelCase.ConvertName(property.Name);
+        var name = PropNameOf(property);
         var stored = isContent && IsStored(property);
 
         // The CMS has null for what nobody has filled in, whatever C# says and whatever the property is set to. Except for blocks.
@@ -130,9 +130,16 @@ internal sealed class ContractBuilder(
             typeof(PropertyMember<,>), [type, property.PropertyType], name, property, converter, nullable, stored));
     }
 
+    private static string PropNameOf(PropertyInfo property) =>
+        property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? JsonNamingPolicy.CamelCase.ConvertName(property.Name);
+
     // Not inherited: an override with logic in it still counts as computed when what it overrides is not.
     private static bool IsStored(PropertyInfo property) =>
         property.SetMethod is not null && property.GetMethod!.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false);
+
+    /// <summary>Whether the CMS has a value for the property, whatever the code makes of it. The rule is the CMS's own.</summary>
+    private static bool IsStoredByCms(PropertyInfo property) =>
+        property is { GetMethod: { IsVirtual: true, IsFinal: false }, SetMethod.IsPublic: true };
 
     private void AddModel(MemberList members, PropsModel model)
     {
@@ -220,7 +227,7 @@ internal sealed class ContractBuilder(
 
         PropsMember? Computed<TOwner, T>(string name, Func<TOwner, PropsScope, T?> getValue, bool nullable = false) =>
             typeof(TOwner).IsAssignableFrom(type)
-                ? new ComputedMember<TOwner, T>(name, contracts.GetRequiredConverter<T>(), nullable, getValue)
+                ? new ComputedMember<TOwner, T>(name, contracts.GetRequiredConverter<T>(), nullable, getValue) { IsStandard = true }
                 : null;
 
         static string Id(ContentReference? reference) => (reference?.ID ?? 0).ToString(CultureInfo.InvariantCulture);

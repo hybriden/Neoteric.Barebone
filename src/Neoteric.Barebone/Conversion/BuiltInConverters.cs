@@ -51,6 +51,8 @@ internal sealed class BuiltInConverters(IContentAreaLoader contentAreaLoader, Ca
 
 internal sealed class StringConverter : PropsConverter<string>
 {
+    internal override GraphShape? GraphShape { get; } = new("text");
+
     public override void Write(PropsWriter writer, string value, PropsScope scope) => writer.WriteString(value);
 
     public override string TypeScript(TypeScriptTypes types) => "string";
@@ -58,6 +60,8 @@ internal sealed class StringConverter : PropsConverter<string>
 
 internal sealed class BooleanConverter : PropsConverter<bool>
 {
+    internal override GraphShape? GraphShape { get; } = new("bool");
+
     public override void Write(PropsWriter writer, bool value, PropsScope scope) => writer.WriteBoolean(value);
 
     public override string TypeScript(TypeScriptTypes types) => "boolean";
@@ -65,6 +69,8 @@ internal sealed class BooleanConverter : PropsConverter<bool>
 
 internal sealed class NumberConverter<T> : PropsConverter<T> where T : struct, INumberBase<T>
 {
+    internal override GraphShape? GraphShape { get; } = new(typeof(T) == typeof(float) || typeof(T) == typeof(double) || typeof(T) == typeof(decimal) ? "float" : "int");
+
     public override void Write(PropsWriter writer, T value, PropsScope scope) => writer.WriteNumber(value);
 
     public override string TypeScript(TypeScriptTypes types) => "number";
@@ -80,6 +86,8 @@ internal sealed class FormattedConverter<T>(string format) : PropsConverter<T> w
 /// <summary>Writes dates in ISO 8601, without the trailing zeros of the round-trip format.</summary>
 internal sealed class DateTimeConverter : PropsConverter<DateTime>
 {
+    internal override GraphShape? GraphShape { get; } = new("date");
+
     public override void Write(PropsWriter writer, DateTime value, PropsScope scope) =>
         writer.WriteFormatted(value, "yyyy-MM-ddTHH:mm:ss.FFFFFFFK");
 
@@ -109,6 +117,8 @@ internal sealed class JsonElementConverter : PropsConverter<JsonElement>
 
 internal sealed class UrlConverter : PropsConverter<Url>
 {
+    internal override GraphShape? GraphShape { get; } = new("url");
+
     public override bool MayWriteNull => true;
 
     public override void Write(PropsWriter writer, Url value, PropsScope scope) =>
@@ -119,6 +129,8 @@ internal sealed class UrlConverter : PropsConverter<Url>
 
 internal sealed class ContentReferenceConverter : PropsConverter<ContentReference>
 {
+    internal override GraphShape? GraphShape { get; } = new("reference");
+
     public override bool MayWriteNull => true;
 
     public override void Write(PropsWriter writer, ContentReference value, PropsScope scope) =>
@@ -129,6 +141,8 @@ internal sealed class ContentReferenceConverter : PropsConverter<ContentReferenc
 
 internal sealed class LinkItemConverter : PropsMapper<LinkItem, Link>
 {
+    internal override GraphShape? GraphShape { get; } = new("link");
+
     public override Link? Map(LinkItem value, PropsScope scope) =>
         scope.UrlTo(value.Href) is { } href ? new Link(href, value.Text, value.Title, value.Target) : null;
 }

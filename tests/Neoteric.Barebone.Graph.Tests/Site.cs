@@ -35,19 +35,19 @@ internal sealed class Site
 
     private readonly List<Entry> _entries = [];
 
-    public Site Page(string name, Action<Node>? fill = null, Visibility? visibility = null, string language = "en")
+    public Site Page(string name, Action<Node>? fill = null, Visibility? visibility = null, string language = "en", Guid? key = null)
     {
-        var key = Guid.NewGuid();
+        key ??= Guid.NewGuid();
         var number = _entries.Count + 1;
         var root = new Node("ArticlePage")
         {
-            ["_metadata"] = new Node("InstanceMetadata") { ["key"] = key.ToString("N"), ["displayName"] = name, ["locale"] = language, ["status"] = "Published", ["types"] = new object?[] { "ArticlePage", "_Page", "_Content" } },
+            ["_metadata"] = new Node("InstanceMetadata") { ["key"] = key.Value.ToString("N"), ["displayName"] = name, ["locale"] = language, ["status"] = "Published", ["types"] = new object?[] { "ArticlePage", "_Page", "_Content" } },
         };
         fill?.Invoke(root);
         var document = new Document
         {
             Id = $"{key}_{language}_Published",
-            Key = key,
+            Key = key.Value,
             Root = root,
             Types = ["ArticlePage", "_Page", "_Content", "_Item"],
             Visibility = visibility ?? Public,
@@ -57,9 +57,13 @@ internal sealed class Site
         };
         IReadOnlyList<Document> published = document.Visibility.IsPublished ? [document] : [];
         IReadOnlyList<Document> others = document.Visibility.IsPublished ? [] : [document];
-        _entries.Add(new Entry(new ContentReference(number), key, null, null, published, () => others, new VersionRoom(new BareboneGraphOptions())));
+        _entries.Add(new Entry(new ContentReference(number), key.Value, null, null, published, () => others, new VersionRoom(new BareboneGraphOptions())));
         return this;
     }
+
+    public static Guid KeyOf(int page) => new(page + 1, 0, 0, new byte[8]);
+
+    public static string IdOf(int page) => $"{KeyOf(page)}_en_Published";
 
     public static Node Block(string title, string html, Visibility? visibility = null) => new("TextBlock") { Visibility = visibility, ["Title"] = title, ["Body"] = RichText(html) };
 
