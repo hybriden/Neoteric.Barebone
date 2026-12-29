@@ -8,10 +8,13 @@ content has to stay on your own servers. To move to the service, change the gate
 
 You can install it without the other Barebone packages, and none of them install this one.
 
+**This is a preview.** We tested it with Optimizely's own packages, SDKs and the CMS 13.8 interface, but have not compared its answers with
+the Graph service itself. Try your queries against the service before you go live there.
+
 ## Install
 
 ```bash
-dotnet add package Neoteric.Barebone.Graph
+dotnet add package Neoteric.Barebone.Graph --prerelease
 ```
 
 ```csharp

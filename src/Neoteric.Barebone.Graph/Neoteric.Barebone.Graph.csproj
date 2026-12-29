@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <!-- Until somebody has compared it with the Graph service itself. -->
+    <VersionSuffix>preview.1</VersionSuffix>
     <Description>Optimizely Graph, answered by the CMS itself. Same endpoint, same schema, same queries, no external service. For CMS 13.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
