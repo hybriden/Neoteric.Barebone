@@ -210,7 +210,7 @@ internal sealed class ContentConverter<T> : PropsConverter<T> where T : IContent
     internal override bool IsGenerated => true;
 
     internal override GraphShape? GraphShape { get; } = typeof(BlockData).IsAssignableFrom(typeof(T)) && !typeof(T).IsAbstract
-        ? new("block", JsonSerializer.Serialize(typeof(T).Name))
+        ? new("block", JsonSerializer.Serialize(typeof(T).Name), typeof(T))
         : null;
 
     public override void Write(PropsWriter writer, T value, PropsScope scope)

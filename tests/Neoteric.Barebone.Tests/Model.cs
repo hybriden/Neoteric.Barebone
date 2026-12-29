@@ -15,6 +15,7 @@ public enum Theme
     Dark
 }
 
+[ContentType]
 public class ArticlePage : PageData
 {
     public virtual string? Heading { get; set; }
@@ -43,6 +44,7 @@ public class ArticlePage : PageData
     public string Shout => (Heading ?? "").ToUpperInvariant();
 }
 
+[ContentType]
 public class NewsPage : ArticlePage
 {
     public override string? Heading
@@ -74,18 +76,21 @@ public class TextsConverter<TResources> : PropsConverter<Texts<TResources>>
         $"{{ {string.Join("; ", typeof(TResources).GetProperties().Select(property => $"{property.Name}: string"))} }}";
 }
 
+[ContentType]
 public class PlainPage : PageData
 {
     public virtual string? Heading { get; set; }
     public virtual ContentArea? MainArea { get; set; }
 }
 
+[ContentType]
 public class HeroBlock : BlockData
 {
     public virtual string? Title { get; set; }
     public virtual ContentArea? Nested { get; set; }
 }
 
+[ContentType]
 public class SharedBlock : HeroBlock, IContent
 {
     public ContentReference ContentLink { get; set; } = ContentReference.EmptyReference;
@@ -95,6 +100,7 @@ public class SharedBlock : HeroBlock, IContent
     public bool IsDeleted { get; set; }
 }
 
+[ContentType]
 public class BrokenBlock : BlockData
 {
     public virtual string Before { get; set; } = "before";
@@ -138,6 +144,7 @@ public class NewsTeaser : PageTeaser<NewsPage, Teaser>
 }
 
 /// <summary>Has a name that means something else in TypeScript, and props that are hard to get right.</summary>
+[ContentType]
 public class Record : BlockData
 {
     public virtual string NeverFilledIn { get; set; } = "";
@@ -150,6 +157,7 @@ public class Record : BlockData
     public Point[,]? Grid => null;
 }
 
+[ContentType]
 public class LocalPart : BlockData;
 
 public record struct Point(int X, int Y);
@@ -162,6 +170,7 @@ public record Box<T>(T Content)
     public record Lid(T Under);
 }
 
+[ContentType]
 public class OfferBlock : BlockData
 {
     public virtual string? Heading { get; set; }
@@ -174,8 +183,10 @@ public class OfferBlock : BlockData
     public virtual Uri? NothingConvertsThis { get; set; }
 }
 
+[ContentType]
 public class SpecialOfferBlock : OfferBlock;
 
+[ContentType]
 public class LastOfferBlock : OfferBlock;
 
 public record Offer(string? Title, string PriceText, ContentReference? Target, IEnumerable<string> Details);
@@ -205,11 +216,13 @@ public class OfferCampaign : PropsExtension<OfferBlock, string>
     public override string GetValue(OfferBlock content, PropsScope scope) => "Summer";
 }
 
+[ContentType]
 public class OfferPage : PageData
 {
     public virtual IList<OfferBlock>? Offers { get; set; }
 }
 
+[ContentType]
 public class SharedOfferBlock : OfferBlock, IContent
 {
     public ContentReference ContentLink { get; set; } = ContentReference.EmptyReference;
@@ -219,6 +232,7 @@ public class SharedOfferBlock : OfferBlock, IContent
     public bool IsDeleted { get; set; }
 }
 
+[ContentType]
 public class EventPage : PageData
 {
     public virtual string? Heading { get; set; }
@@ -246,6 +260,7 @@ public class SiteContextSource : PageContext<SiteContext>
             : new(new SiteContext("Site", [new("Home", [new("Child", [])])], new Dictionary<string, string> { ["readMore"] = "Les mer" }));
 }
 
+[ContentType]
 public class NestingBlock : BlockData
 {
     public virtual string? Heading { get; set; }
@@ -253,10 +268,23 @@ public class NestingBlock : BlockData
     public virtual IList<NestingBlock>? List { get; set; }
 }
 
+[ContentType]
 public class NestingPage : PageData
 {
     public virtual string? Heading { get; set; }
     public virtual NestingBlock? Outer { get; set; }
     public virtual OfferBlock? Offer { get; set; }
     public virtual ContentArea? Area { get; set; }
+}
+
+/// <summary>A base class somebody forgot to make abstract. The CMS does not know it.</summary>
+public class NotAContentType : BlockData
+{
+    public virtual string? Heading { get; set; }
+}
+
+[ContentType]
+public class OddPage : PageData
+{
+    public virtual NotAContentType? Odd { get; set; }
 }

@@ -10,6 +10,7 @@ const map = {
             kind: "page",
             component: "ArticlePage",
             teaser: "ArticleTeaser",
+            teaserCode: "some",
             fields: {
                 heading: ["Heading", "text"],
                 seoTitle: ["MetaTitle", "text"],
@@ -31,13 +32,14 @@ const map = {
             kind: "page",
             component: "EventPage",
             teaser: "EventTeaser",
-            model: true,
-            teaserModel: true,
+            code: "all",
+            teaserCode: "all",
             fields: { heading: ["Heading", "text"] },
         },
         HeroBlock: {
             kind: "block",
             component: "HeroBlock",
+            code: "some",
             fields: { title: ["Title", "text"], area: ["Area", "area!"] },
         },
         ImageFile: { kind: "image", component: "ImageFile", fields: {} },
@@ -416,4 +418,68 @@ test("TypeScript says what the C# code did that is missing", () => {
         // @ts-expect-error The title is a number.
         EventPage: () => ({ title: 1 }),
     });
+});
+
+test("a page is still there when its own code or the shared data fails", async (t) => {
+    const error = t.mock.method(console, "error", () => undefined);
+    const fail = () => {
+        throw new Error("No");
+    };
+    const page = { ...map.types.ArticlePage, code: "some" } as const;
+    const adapter = createAdapter<{
+        ArticlePage: { content: object; props: object };
+        PageContext: { content: object; props: object };
+    }>(
+        { ...map, types: { ...map.types, ArticlePage: page } },
+        {
+            ArticlePage: fail,
+            PageContext: async () => fail(),
+        },
+    );
+
+    const { props } = await adapter.toPage(article("a", { Heading: "Hi" }));
+
+    assert.deepEqual(props, {
+        ...emptyArticle,
+        heading: "Hi",
+        area: [],
+        ...standard("a"),
+        context: null,
+    });
+    assert.equal(error.mock.callCount(), 2);
+});
+
+test("code runs only for the types that need it, also when others have the same component", async () => {
+    const shared = {
+        omitNulls: false,
+        types: {
+            OfferBlock: {
+                kind: "block",
+                component: "Card",
+                code: "some",
+                fields: { price: ["Price", "float!"] },
+            },
+            TextBlock: { kind: "block", component: "Card", fields: { text: ["Text", "text"] } },
+        },
+    } as const satisfies ContentMap;
+
+    const items = await createAdapter<{
+        Card: { content: { price: number }; props: { priceText: string } };
+    }>(shared, { Card: ({ price }) => ({ priceText: price.toFixed(2) }) }).toItems([
+        { __typename: "OfferBlock", Price: 5 },
+        { __typename: "TextBlock", Text: "Hi" },
+    ]);
+
+    assert.deepEqual(items, [
+        { componentName: "Card", content: { price: 5, priceText: "5.00" } },
+        { componentName: "Card", content: { text: "Hi" } },
+    ]);
+});
+
+test("nulls are left out of links as well", async () => {
+    const { props } = await createAdapter<object>({ ...map, omitNulls: true }, {}).toPage(
+        article("a", { Links: [{ text: "A", title: null, url: { default: "/a/" } }] }),
+    );
+    const { links }: Record<string, unknown> = { ...props };
+    assert.deepEqual(links, [{ href: "/a/", text: "A" }]);
 });

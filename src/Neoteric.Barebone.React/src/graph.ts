@@ -38,9 +38,9 @@ interface TypeMap {
         | "other";
     readonly component: string;
     readonly teaser?: string;
-    /** Whether C# code makes all of the props. */
-    readonly model?: boolean;
-    readonly teaserModel?: boolean;
+    /** How many of the props C# code makes, if any. */
+    readonly code?: "some" | "all";
+    readonly teaserCode?: "some" | "all";
     readonly fields: Readonly<Record<string, Field>>;
 }
 
@@ -102,6 +102,8 @@ interface Place {
     /** What goes before the names of its properties for an editor to find them, or `undefined` where they cannot be edited. */
     editPath?: string;
     asTeaser?: boolean;
+    /** Whether it is the page itself, which is shown even if some of its props cannot be made. */
+    asPage?: boolean;
     inComposition?: boolean;
     /** The keys of the content it is in, to stop at content that is in itself. */
     inside: readonly string[];
@@ -128,10 +130,11 @@ class Conversion {
         const isEdited = objectOf(item["__context"])["edit"] === true;
         const props = await this.#propsOf(type, item, {
             inside: keysOf(item),
+            asPage: true,
             ...(isEdited && { editPath: "" }),
         });
         const { url, locale } = objectOf(item["_metadata"]);
-        const context = await this.#run("PageContext", { url: urlOf(url), locale }, item);
+        const context = await this.#tryRun("PageContext", { url: urlOf(url), locale }, item);
         return { componentName: type.component, props: { ...props, context } };
     }
 
@@ -214,8 +217,10 @@ class Conversion {
         };
 
         const component = place.asTeaser ? (type.teaser ?? type.component) : type.component;
-        const made = this.#omitNulls(objectOf(await this.#run(component, content, item)));
-        if (place.asTeaser && type.teaserModel) {
+        const code = place.asTeaser ? type.teaserCode : type.code;
+        // Another type can have the same component, and its function knows nothing of this one.
+        const made = code ? this.#omitNulls(await this.#make(component, content, item, place)) : {};
+        if (place.asTeaser && code === "all") {
             return made;
         }
 
@@ -227,7 +232,7 @@ class Conversion {
             }
         }
         return {
-            ...(type.model ? standard : content),
+            ...(code === "all" ? standard : content),
             ...made,
             ...(place.editPath !== undefined && {
                 ope: Object.values(type.fields).map(([name]) => `${place.editPath}${name}`),
@@ -342,7 +347,7 @@ class Conversion {
             case "reference":
                 return urlOf(objectOf(value)["url"]);
             case "link":
-                return linkOf(objectOf(value));
+                return this.#linkOf(objectOf(value));
             case "enum":
                 return enumOf(value, detail);
             case "item":
@@ -359,6 +364,38 @@ class Conversion {
     async #run(component: string, content: Props, item: GraphItem): Promise<unknown> {
         const make = this.#code.get(component);
         return isFunction(make) ? make(content, item) : undefined;
+    }
+
+    async #make(component: string, content: Props, item: GraphItem, place: Place): Promise<Props> {
+        const made = place.asPage
+            ? this.#tryRun(component, content, item)
+            : this.#run(component, content, item);
+        return objectOf(await made);
+    }
+
+    /** A page without some of its props beats no page. */
+    async #tryRun(component: string, content: Props, item: GraphItem): Promise<unknown> {
+        try {
+            return await this.#run(component, content, item);
+        } catch (error) {
+            console.error(
+                `Barebone: The function for ${component} failed, so the page is shown without what it makes.`,
+                error,
+            );
+            return null;
+        }
+    }
+
+    #linkOf({ url, text, title, target }: GraphItem): Props | null {
+        const href = urlOf(url);
+        return href === null
+            ? null
+            : this.#omitNulls({
+                  href,
+                  text: textOf(text),
+                  title: textOf(title),
+                  target: textOf(target),
+              });
     }
 
     #typeOf(item: GraphItem): TypeMap | undefined {
@@ -428,11 +465,6 @@ function dateOf(value: unknown): string | null {
 function enumOf(value: unknown, names: Field[2]): string | null {
     const number = typeof value === "number" ? `${value}` : textOf(value);
     return number !== null && typeof names === "object" ? (names[number] ?? number) : null;
-}
-
-function linkOf({ url, text, title, target }: GraphItem) {
-    const href = urlOf(url);
-    return href && { href, text: textOf(text), title: textOf(title), target: textOf(target) };
 }
 
 /** The content types as `initContentTypeRegistry` in `@optimizely/cms-sdk` wants them, so that nothing has to be pulled from the CMS. */

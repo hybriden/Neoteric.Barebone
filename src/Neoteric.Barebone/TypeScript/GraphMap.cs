@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using EPiServer.Core;
+using EPiServer.DataAnnotations;
 using Neoteric.Barebone.Contracts;
 
 namespace Neoteric.Barebone.TypeScript;
@@ -32,12 +33,12 @@ internal sealed class GraphMap(PropsContracts contracts, PropsContracts plain, A
     /// <param name="Model">The model of the teaser, if that is what they are for.</param>
     internal sealed record Gap(string Component, Type Type, IReadOnlyList<string>? Members, Type? Model);
 
-    /// <summary>What a front end that gets its content from Graph has to make by itself.</summary>
-    public IEnumerable<Gap> Gaps() => scan.ContentTypes.SelectMany(Gaps);
-
-    /// <summary>The same for one content type.</summary>
+    /// <summary>What a front end that gets its content from Graph has to make by itself for a content type.</summary>
     public IEnumerable<Gap> Gaps(Type type)
     {
+        if (!IsContentType(type))
+            yield break;
+
         var contract = contracts.Get(type);
         var missing = Missing(contract, contract.AllMembers);
         if (missing.Count > 0)
@@ -54,8 +55,10 @@ internal sealed class GraphMap(PropsContracts contracts, PropsContracts plain, A
 
     public void Append(StringBuilder output, TypeScriptTypes types, bool omitNulls)
     {
-        // Several types can have the same component, and then its function gets any of them.
-        var gaps = Gaps().ToLookup(gap => gap.Component);
+        var contentTypes = ContentTypes();
+
+        // Several types can have the same component, and then its function gets any of those that need it.
+        var gaps = contentTypes.SelectMany(Gaps).ToLookup(gap => gap.Component);
 
         output.Append("\n/** What Graph has of the content types in `FromCode`, by the names of the props. */\nexport interface FromGraph {\n");
         foreach (var type in gaps.SelectMany(gap => gap).Select(gap => gap.Type).Distinct())
@@ -74,11 +77,27 @@ internal sealed class GraphMap(PropsContracts contracts, PropsContracts plain, A
 
         output.Append("}\n\n/** Where the props are in Optimizely Graph. */\nexport const contentMap = {\n");
         output.Append(Invariant, $"    omitNulls: {(omitNulls ? "true" : "false")},\n    types: {{\n");
-        foreach (var type in scan.ContentTypes.DistinctBy(type => type.Name))
+        foreach (var type in contentTypes.DistinctBy(type => type.Name))
             AppendType(output, type);
 
         output.Append("    },\n} as const satisfies ContentMap;\n");
     }
+
+    /// <summary>What the site has, along with the blocks in them that come from somewhere else.</summary>
+    private List<Type> ContentTypes()
+    {
+        var found = scan.ContentTypes.FindAll(IsContentType);
+        var known = found.ToHashSet();
+
+        // Grows along the way, as those blocks can have others in them.
+        for (var i = 0; i < found.Count; i++)
+            found.AddRange(FieldsOf(contracts.Get(found[i])).Select(field => field.Shape.Block).OfType<Type>().Where(known.Add));
+
+        return found;
+    }
+
+    /// <summary>Whether the CMS knows it, and with that Graph. It does not look for the attribute on a base class either.</summary>
+    private static bool IsContentType(Type type) => type.IsDefined(typeof(ContentTypeAttribute), inherit: false);
 
     private void AppendType(StringBuilder output, Type type)
     {
@@ -87,17 +106,20 @@ internal sealed class GraphMap(PropsContracts contracts, PropsContracts plain, A
         if (contract.Teaser is { } teaser)
             output.Append(Invariant, $"            teaser: {Quote(teaser.Component)},\n");
 
-        if (contract.Model is not null)
-            output.Append("            model: true,\n");
-
-        if (contract.Teaser?.Model is not null)
-            output.Append("            teaserModel: true,\n");
+        AppendCode("code", contract.Model is not null, contract.AllMembers);
+        AppendCode("teaserCode", contract.Teaser?.Model is not null, contract.Teaser?.AllMembers ?? []);
 
         output.Append("            fields: {\n");
         foreach (var field in FieldsOf(contract))
             output.Append(Invariant, $"                {Name(field.Name)}: [{Quote(field.StoredName)}, {Quote(field.Shape.Kind + (field.Nullable ? "" : "!"))}{(field.Shape.Detail is { } detail ? $", {detail}" : "")}],\n");
 
         output.Append("            },\n        },\n");
+
+        void AppendCode(string name, bool all, IEnumerable<PropsMember> members)
+        {
+            if (all || Missing(contract, members).Count > 0)
+                output.Append(Invariant, $"            {name}: {(all ? "\"all\"" : "\"some\"")},\n");
+        }
     }
 
     private List<Field> FieldsOf(PropsContract contract) =>
@@ -106,7 +128,7 @@ internal sealed class GraphMap(PropsContracts contracts, PropsContracts plain, A
            where IsInGraph(stored.Property)
            let converter = plain.GetConverter(stored.Property.PropertyType)
            let shape = converter?.GraphShape
-           where shape is not null
+           where shape is not null && (shape.Block is null || IsContentType(shape.Block))
            select new Field(stored.Name, stored.Property.Name, shape, converter!, IsNullable(stored.Property.PropertyType, converter!))
     ];
 
@@ -149,7 +171,7 @@ internal sealed class GraphMap(PropsContracts contracts, PropsContracts plain, A
 
     private static bool IsInGraph(PropertyInfo property) =>
 #if CMS13
-        property.GetCustomAttribute<EPiServer.DataAnnotations.IndexingTypeAttribute>() is not { IndexingType: EPiServer.DataAbstraction.IndexingType.Disabled };
+        property.GetCustomAttribute<IndexingTypeAttribute>() is not { IndexingType: EPiServer.DataAbstraction.IndexingType.Disabled };
 #else
         !property.Name.StartsWith('_');
 #endif

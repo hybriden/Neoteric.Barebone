@@ -10,11 +10,14 @@ public partial class GraphMapTests
 {
     private static readonly string TypeScript = Generate();
 
-    private static string Generate(Action<BareboneOptions>? configure = null)
+    private static string Generate(Action<BareboneOptions>? configure = null, Type? fromElsewhere = null)
     {
         var services = new Site(configure).Services;
         var contracts = services.GetRequiredService<PropsContracts>();
         var scan = services.GetRequiredService<AssemblyScan>();
+        if (fromElsewhere is not null)
+            scan.ContentTypes.Remove(fromElsewhere);
+
         var map = new GraphMap(contracts, contracts.WithoutConverters(services.GetRequiredService<BuiltInConverters>(), scan), scan);
         return new TypeScriptGenerator(services.GetRequiredService<BareboneOptions>(), contracts, scan, map).Generate();
     }
@@ -71,9 +74,24 @@ public partial class GraphMapTests
     [Fact]
     public void Says_what_a_model_replaces()
     {
-        Assert.Contains("model: true", Of("export const contentMap", "OfferBlock"), StringComparison.Ordinal);
-        Assert.Contains("teaserModel: true", Of("export const contentMap", "ArticlePage"), StringComparison.Ordinal);
-        Assert.DoesNotContain(" model: true", " " + Of("export const contentMap", "ArticlePage"), StringComparison.Ordinal);
+        Assert.Contains("code: \"all\"", Of("export const contentMap", "OfferBlock"), StringComparison.Ordinal);
+        Assert.Contains(" code: \"some\", teaserCode: \"all\"", Of("export const contentMap", "ArticlePage"), StringComparison.Ordinal);
+        Assert.DoesNotContain("ode:", Of("export const contentMap", "PlainPage"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Leaves_out_what_the_CMS_does_not_know()
+    {
+        Assert.DoesNotContain("NotAContentType: {", TypeScript, StringComparison.Ordinal);
+        Assert.DoesNotContain("odd:", Of("export const contentMap", "OddPage"), StringComparison.Ordinal);
+        Assert.Contains("Pick<OddPage, \"odd\">", Of("export interface FromCode", "OddPage"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Has_the_blocks_that_come_from_elsewhere()
+    {
+        var typeScript = Generate(fromElsewhere: typeof(HeroBlock));
+        Assert.Contains("title: [\"Title\", \"text\"]", Of("export const contentMap", "HeroBlock", typeScript), StringComparison.Ordinal);
     }
 
     [Fact]

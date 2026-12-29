@@ -146,7 +146,7 @@ export const contentMap = {
             kind: "page",
             component: "ArticlePage",
             teaser: "ArticleTeaser",
-            teaserModel: true,
+            teaserCode: "all",
             fields: {
                 heading: ["Heading", "text"],
                 mainIntro: ["MainIntro", "text"],
